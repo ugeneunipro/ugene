@@ -7,6 +7,6 @@
             mode="2"
             split="True"
     />
-    <compare-docs doc1="!common_data_dir!bedtools/gcout01.h" doc2="!tmp_data_dir!gcov_bed_test_0001.h"/>
+    <compare-docs by_lines="true" doc1="!common_data_dir!bedtools/gcout01.h" doc2="!tmp_data_dir!gcov_bed_test_0001.h"/>
 
 </multi-test>

@@ -6,6 +6,6 @@
             in="!common_data_dir!cmdline/external-tool-support/fastqc/1000gsample.fastq"
             out_file="!tmp_data_dir!fastqc1/1000gsample_fastqc.html"
     />
-    <compare-docs doc1="!common_data_dir!cmdline/external-tool-support/fastqc/out1.html" doc2="!tmp_data_dir!fastqc1/1000gsample_fastqc.html" first_n_lines="50"/>
+    <compare-docs by_lines="true" doc1="!common_data_dir!cmdline/external-tool-support/fastqc/out1.html" doc2="!tmp_data_dir!fastqc1/1000gsample_fastqc.html" first_n_lines="50"/>
     <remove-temp-dir url="fastqc1"/>
 </multi-test>

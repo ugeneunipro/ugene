@@ -7,6 +7,6 @@
             out-format="gff"
             report="1"
     />
-    <compare-docs doc1="!common_data_dir!bedtools/out21.gff" doc2="!tmp_data_dir!bedtools_test_00021_intersect.gff"/>
+    <compare-docs by_lines="true" doc1="!common_data_dir!bedtools/out21.gff" doc2="!tmp_data_dir!bedtools_test_00021_intersect.gff"/>
 
 </multi-test>
