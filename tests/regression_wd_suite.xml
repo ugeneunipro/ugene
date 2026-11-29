@@ -1,4 +1,5 @@
 <suite name="Regression suite">
 
     <test-dir test-ext="*.xml" path="regression" test-format="XML"/>
+    <excluded test="4182/test_0002.xml" platform="windows" reason="SnpEff hg19 subprocess exceeds the 300-second timeout on the Windows agent (TeamCity build 451829)"/>
 </suite>

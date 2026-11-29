@@ -6,6 +6,6 @@
             out_name="gcov_bed_test_0001.bg"
             mode="3"
     />
-    <compare-docs doc1="!common_data_dir!bedtools/gcout01.bg" doc2="!tmp_data_dir!gcov_bed_test_0001.bg"/>
+    <compare-docs by_lines="true" doc1="!common_data_dir!bedtools/gcout01.bg" doc2="!tmp_data_dir!gcov_bed_test_0001.bg"/>
 
 </multi-test>

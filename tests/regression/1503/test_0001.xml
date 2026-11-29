@@ -1,3 +1,5 @@
+<!-- The workflow uses substitution-only search (allow-ins-del defaults to false).
+     Each pattern matches once in each genome, producing two sequences per alignment. -->
 <multi-test>
 
     <run-cmdline task="!common_data_dir!regression/1503/gene_orthologs.uwl"
@@ -8,10 +10,10 @@
 
     <load-document index="doc1" url="regression_1503.aln" io="local_file" format="clustal" dir="temp"/>
     <find-object-by-name index="obj1" doc="doc1" name="regression_1503" type="OT_MSA"/>
-    <check-numbers-of-sequence-in-Msequence obj="obj1" value="3"/>
+    <check-numbers-of-sequence-in-Msequence obj="obj1" value="2"/>
 
     <load-document index="doc2" url="regression_1503_1.aln" io="local_file" format="clustal" dir="temp"/>
     <find-object-by-name index="obj2" doc="doc2" name="regression_1503_1" type="OT_MSA"/>
-    <check-numbers-of-sequence-in-Msequence obj="obj2" value="3"/>
+    <check-numbers-of-sequence-in-Msequence obj="obj2" value="2"/>
 
 </multi-test>

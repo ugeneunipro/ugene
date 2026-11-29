@@ -7,5 +7,5 @@
             out="!tmp_data_dir!multiplexer_0001.txt"
             rule="1"
     />
-    <compare-docs doc1="cmdline/multiplexer/result_1_1_n_eq_m.txt" doc2="multiplexer_0001.txt" temp="2"/>
+    <compare-docs doc1="cmdline/multiplexer/result_1_1_n_eq_m.txt" doc2="multiplexer_0001.txt" temp="2" by_lines="true"/>
 </multi-test>

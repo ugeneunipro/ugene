@@ -8,6 +8,6 @@
             report="2"
             min-overlap="30"
     />
-    <compare-docs doc1="!common_data_dir!bedtools/out20.bed" doc2="!tmp_data_dir!bedtools_test_00020_intersect.bed"/>
+    <compare-docs by_lines="true" doc1="!common_data_dir!bedtools/out20.bed" doc2="!tmp_data_dir!bedtools_test_00020_intersect.bed"/>
 
 </multi-test>
