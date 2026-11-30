@@ -1405,6 +1405,7 @@ tools/trimmomatic
 tools/vcftools
 transl_ru.qm
 transl_tr.qm
+transl_zh.qm
 ugenecl.exe
 ugenedb.dll
 ugenem.exe

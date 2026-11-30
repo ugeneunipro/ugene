@@ -1478,6 +1478,7 @@ Unipro UGENE.app/Contents/MacOS/tools/trimmomatic
 Unipro UGENE.app/Contents/MacOS/tools/vcftools
 Unipro UGENE.app/Contents/MacOS/transl_ru.qm
 Unipro UGENE.app/Contents/MacOS/transl_tr.qm
+Unipro UGENE.app/Contents/MacOS/transl_zh.qm
 Unipro UGENE.app/Contents/MacOS/ugene
 Unipro UGENE.app/Contents/MacOS/ugenecl
 Unipro UGENE.app/Contents/MacOS/ugenem

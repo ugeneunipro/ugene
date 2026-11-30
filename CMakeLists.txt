@@ -188,7 +188,7 @@ add_subdirectory(src/plugins_3rdparty/variants)
 
 # Generate translations.
 find_package(Qt6LinguistTools REQUIRED)
-set(LANGUAGES "RU" "TR")
+set(LANGUAGES "RU" "TR" "ZH")
 foreach (LANG IN LISTS LANGUAGES)
     string(TOLOWER ${LANG} LANG_LOWER)
     set(TRANSLATIONS_VAR GLOBAL_TRANSLATIONS_${LANG})
@@ -208,7 +208,7 @@ if (NOT WIN32)
 endif ()
 
 # Update translation build target.
-set(ALL_TS_FILES ${GLOBAL_TRANSLATIONS_RU} ${GLOBAL_TRANSLATIONS_TR})
+set(ALL_TS_FILES ${GLOBAL_TRANSLATIONS_RU} ${GLOBAL_TRANSLATIONS_TR} ${GLOBAL_TRANSLATIONS_ZH})
 add_custom_target(update_all_translations)
 
 foreach (TS_FILE IN LISTS ALL_TS_FILES)
