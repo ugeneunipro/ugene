@@ -360,8 +360,6 @@ QString GTUtilsSequenceView::getSeqName(ADVSingleSequenceWidget* seqWidget) {
     return result;
 }
 
-#define MIN_ANNOTATION_WIDTH 5
-
 void GTUtilsSequenceView::moveMouseToAnnotationInDetView(
     const QString& annotationName,
     int annotationRegionStartPos,
@@ -479,18 +477,13 @@ void GTUtilsSequenceView::clickAnnotationPan(const QString& name, int startPos, 
         GTGlobals::sleep();
     }
 
-    U2Region visibleLocation = r.intersect(vr);
-    U2Region y = pan->getAnnotationYRange(a, 0, as);
+    const U2Region x = pan->getAnnotationXRange(a, 0, as);
+    const U2Region y = pan->getAnnotationYRange(a, 0, as);
+    GT_CHECK(!x.isEmpty() && !y.isEmpty(), "Annotation has no visible area");
 
-    float start = visibleLocation.startPos;
-    float end = visibleLocation.endPos();
-    float x1f = (float)(start - vr.startPos) * pan->getCurrentScale();
-    float x2f = (float)(end - vr.startPos) * pan->getCurrentScale();
-
-    int rw = qMax(MIN_ANNOTATION_WIDTH, qRound(x2f - x1f));
-    int x1 = qRound(x1f);
-
-    QRect annotationRect(x1, y.startPos, rw, y.length);
+    // Use the renderer's coordinates, including its minimum annotation width and
+    // rounding: a separately calculated rectangle can miss single-base annotations.
+    const QRect annotationRect(x.startPos, y.startPos, x.length, y.length);
     auto move2Point = pan->mapToGlobal(annotationRect.center());
     if (clickOffsetX != 0) {
         move2Point = QPoint(move2Point.x() + clickOffsetX, move2Point.y());

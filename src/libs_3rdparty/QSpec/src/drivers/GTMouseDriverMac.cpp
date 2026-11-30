@@ -80,7 +80,6 @@ bool GTMouseDriver::moveTo(const QPoint& p) {
 }
 
 bool GTMouseDriver::press(Qt::MouseButton button) {
-    bp |= button;
     QPoint mousePos = QCursor::pos();
     CGEventType eventType;
     CGMouseButton btn;
@@ -103,6 +102,7 @@ bool GTMouseDriver::press(Qt::MouseButton button) {
     CGEventSetIntegerValueField(event, kCGMouseEventClickState, 1);
 
     CGEventPost(kCGSessionEventTap, event);
+    bp |= button;
     GTGlobals::sleep(10);
     CFRelease(event);
 
@@ -110,7 +110,6 @@ bool GTMouseDriver::press(Qt::MouseButton button) {
 }
 
 bool GTMouseDriver::release(Qt::MouseButton button) {
-    bp &= (Qt::MouseButtonMask ^ button);
     QPoint mousePos = QCursor::pos();
     CGEventType eventType;
     CGMouseButton btn;
@@ -133,6 +132,7 @@ bool GTMouseDriver::release(Qt::MouseButton button) {
     CGEventSetIntegerValueField(event, kCGMouseEventClickState, 1);
 
     CGEventPost(kCGSessionEventTap, event);
+    bp &= ~Qt::MouseButtons(button);
     GTGlobals::sleep(10);
     CFRelease(event);
 

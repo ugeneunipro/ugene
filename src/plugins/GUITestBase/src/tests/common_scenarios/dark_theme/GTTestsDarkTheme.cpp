@@ -67,7 +67,9 @@ namespace GUITest_common_scenarios_dark_theme {
 
 #ifdef Q_OS_DARWIN
 static void testPreferences(QWidget* dialog) {
-    GTComboBox::checkValuesPresence(GTWidget::findComboBox("styleCombo", dialog), {"Fusion", "Windows", "Macintosh"}, true);
+    // Newer Qt versions expose the native style as "macOS" instead of "macintosh".
+    const QString nativeStyle = QStyleFactory::keys().contains("macOS") ? "macOS" : "Macintosh";
+    GTComboBox::checkValuesPresence(GTWidget::findComboBox("styleCombo", dialog), {"Fusion", "Windows", nativeStyle}, true);
     GTComboBox::checkValuesPresence(GTWidget::findComboBox("colorThemeCombo", dialog), {"Light", "Dark", "Auto"}, true);
     CHECK_SET_ERR(GTLabel::getText("errorLabel", dialog).isEmpty(), "Error should be empty");
 }

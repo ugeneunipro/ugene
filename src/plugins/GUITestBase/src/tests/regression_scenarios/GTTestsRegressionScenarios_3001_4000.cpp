@@ -2011,7 +2011,8 @@ GUI_TEST_CLASS_DEFINITION(test_3414) {
     GTGlobals::sleep(3000);  // Wait for label to change.
     QString timeAfter = timeLabel->text();
     CHECK_SET_ERR(timeBefore != timeAfter, "timer is not changed, timeBefore: " + timeBefore + ", timeAfter: " + timeAfter);
-    GTUtilsTaskTreeView::cancelTask("Execute workflow");
+    // The workflow can finish while the elapsed-time label is being checked.
+    GTUtilsTask::cancelAllTasks();
 }
 
 GUI_TEST_CLASS_DEFINITION(test_3428) {

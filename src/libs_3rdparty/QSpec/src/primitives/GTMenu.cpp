@@ -187,9 +187,12 @@ QAction* GTMenu::clickMenuItem(const QMenu* menu, const QString& itemName, GTGlo
             QMenu* actionMenu = action->menu();
             bool isSubmenu = actionMenu != nullptr;
             if (isSubmenu) {
-                // Hover on Linux, click on Windows & Mac to expand the child menu.
+                // Hover may already have opened the submenu. Clicking it again
+                // can close it, leaving the following action click on the editor.
 #ifndef Q_OS_LINUX
-                GTMouseDriver::click();
+                if (!actionMenu->isVisible()) {
+                    GTMouseDriver::click();
+                }
 #endif
             } else {  // Click the final action.
                 GTMouseDriver::click();

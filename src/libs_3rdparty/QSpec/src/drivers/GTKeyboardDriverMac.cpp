@@ -25,6 +25,7 @@
 
 #    include <ApplicationServices/ApplicationServices.h>
 #    include <Carbon/Carbon.h>
+#    include <QThread>
 
 #    include "GTGlobals.h"
 #    include "GTKeyboardDriver.h"
@@ -45,8 +46,8 @@ static bool fnDown = false;
 #    define GT_CLASS_NAME "GTKeyboardDriverMac"
 
 static int asciiToVirtual(char key) {
-    if (isalpha(key)) {
-        key = (char)tolower(key);
+    if (isalpha(static_cast<unsigned char>(key))) {
+        key = (char)tolower(static_cast<unsigned char>(key));
     }
     switch (key) {
         case ' ':
@@ -257,27 +258,33 @@ static int updateCachedModifierKeyState(CGKeyCode key, bool isOn) {
     return 0;
 }
 
-static void keyPressMac(CGKeyCode key) {
+static bool keyPressMac(CGKeyCode key) {
     updateCachedModifierKeyState(key, true);
     CGEventFlags flags = getCurrentEventFlags();
     CGEventSourceRef source = flags == 0 ? nullptr : CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
+    DRIVER_CHECK(flags == 0 || source != nullptr, "Can't create keyboard event source");
     CGEventRef command = CGEventCreateKeyboardEvent(source, key, true);
-    CGEventSetFlags(command, flags);
-    CGEventPost(kCGSessionEventTap, command);
-    GTGlobals::sleep(10);
-    CFRelease(command);
     if (source != nullptr) {
         CFRelease(source);
     }
+    DRIVER_CHECK(command != nullptr, "Can't create keyboard press event");
+    CGEventSetFlags(command, flags);
+    CGEventPost(kCGSessionEventTap, command);
+    // Do not dispatch Qt events between key-down and key-up: a modal dialog
+    // handler can delay the release and leave the key repeating in its parent.
+    QThread::msleep(10);
+    CFRelease(command);
+    return true;
 }
 
 static bool keyReleaseMac(CGKeyCode key, int attempt = 1) {  // NOLINT(misc-no-recursion).
+    CGEventRef command = CGEventCreateKeyboardEvent(nullptr, key, false);
+    DRIVER_CHECK(command != nullptr, "Can't create keyboard release event");
     int modifierFlagToClean = updateCachedModifierKeyState(key, false);
     CGEventFlags flags = getCurrentEventFlags();
-    CGEventRef command = CGEventCreateKeyboardEvent(nullptr, key, false);
     CGEventSetFlags(command, flags);
     CGEventPost(kCGSessionEventTap, command);
-    GTGlobals::sleep(10);
+    QThread::msleep(10);
     CFRelease(command);
 
     if (modifierFlagToClean != 0) {
@@ -286,12 +293,14 @@ static bool keyReleaseMac(CGKeyCode key, int attempt = 1) {  // NOLINT(misc-no-r
         auto state = CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState);
         if (state & modifierFlagToClean) {
             DRIVER_CHECK(attempt < 10, QString("Failed to clean modifier in 10 attempts: %1").arg(key));
-            GTGlobals::sleep(50);
+            QThread::msleep(50);
             dumpState("keyReleaseMac before retry");
-            keyReleaseMac(key, attempt + 1);
+            bool released = keyReleaseMac(key, attempt + 1);
             dumpState("keyReleaseMac after retry");
+            return released;
         }
     }
+    return true;
 }
 
 bool GTKeyboardDriver::keyPress(char origKey, Qt::KeyboardModifiers modifiers) {
@@ -302,17 +311,17 @@ bool GTKeyboardDriver::keyPress(char origKey, Qt::KeyboardModifiers modifiers) {
     DRIVER_CHECK(origKey != 0, "key = 0");
     QList<Qt::Key> modKeys = modifiersToKeys(modifiers);
     char keyWithNoShift = toKeyWithNoShift(origKey);
-    if (origKey != keyWithNoShift && modKeys.isEmpty()) {
+    if (origKey != keyWithNoShift && !modKeys.contains(Qt::Key_Shift)) {
         modKeys.append(Qt::Key_Shift);
     }
     foreach (Qt::Key mod, modKeys) {
-        keyPressMac(GTKeyboardDriver::key[mod]);
+        DRIVER_CHECK(keyPressMac(GTKeyboardDriver::key[mod]), "Key could not be pressed");
         if (isEnableDetailedKeyboardLog()) {
             dumpState("after modifier");
         }
     }
     CGKeyCode keyCode = asciiToVirtual(keyWithNoShift);
-    keyPressMac(keyCode);
+    DRIVER_CHECK(keyPressMac(keyCode), "Key could not be pressed");
     if (isEnableDetailedKeyboardLog()) {
         printf("GTKeyboardDriver::keyPress after %c\n", origKey);
         dumpState("after press");
@@ -328,13 +337,13 @@ bool GTKeyboardDriver::keyRelease(char origKey, Qt::KeyboardModifiers modifiers)
     DRIVER_CHECK(origKey != 0, "key = 0");
     QList<Qt::Key> modKeys = modifiersToKeys(modifiers);
     char keyWithNoShift = toKeyWithNoShift(origKey);
-    if (origKey != keyWithNoShift && modKeys.isEmpty()) {
+    if (origKey != keyWithNoShift && !modKeys.contains(Qt::Key_Shift)) {
         modKeys.append(Qt::Key_Shift);
     }
     CGKeyCode keyCode = asciiToVirtual(keyWithNoShift);
-    keyReleaseMac(keyCode);
+    DRIVER_CHECK(keyReleaseMac(keyCode), "Key could not be released");
     foreach (Qt::Key mod, modKeys) {
-        keyReleaseMac(GTKeyboardDriver::key[mod]);
+        DRIVER_CHECK(keyReleaseMac(GTKeyboardDriver::key[mod]), "Key could not be released");
     }
     if (isEnableDetailedKeyboardLog()) {
         printf("GTKeyboardDriver::keyRelease after %c\n", origKey);
@@ -350,9 +359,9 @@ bool GTKeyboardDriver::keyPress(Qt::Key qtKey, Qt::KeyboardModifiers modifiers) 
     }
     QList<Qt::Key> modKeys = modifiersToKeys(modifiers);
     for (const Qt::Key& mod : qAsConst(modKeys)) {
-        keyPressMac(GTKeyboardDriver::key[mod]);
+        DRIVER_CHECK(keyPressMac(GTKeyboardDriver::key[mod]), "Key could not be pressed");
     }
-    keyPressMac(GTKeyboardDriver::key[qtKey]);
+    DRIVER_CHECK(keyPressMac(GTKeyboardDriver::key[qtKey]), "Key could not be pressed");
     if (isEnableDetailedKeyboardLog()) {
         dumpState("after press");
     }
@@ -364,19 +373,19 @@ bool GTKeyboardDriver::keyRelease(Qt::Key qtKey, Qt::KeyboardModifiers modifiers
         printf("GTKeyboardDriver::QtKey release %d, modifiers: %d\n", qtKey, (int)modifiers);
         dumpState("before release");
     }
-    keyReleaseMac(GTKeyboardDriver::key[qtKey]);
-    if (qtKey == Qt::Key_Delete || qtKey >= Qt::Key_F1 && qtKey <= Qt::Key_F12) {
+    DRIVER_CHECK(keyReleaseMac(GTKeyboardDriver::key[qtKey]), "Key could not be released");
+    if (qtKey == Qt::Key_Delete || (qtKey >= Qt::Key_F1 && qtKey <= Qt::Key_F12)) {
         // For some reason MacOS does not release FN qtKey used for the internal ForwardDelete emulation (Fn + Delete).
         // Check GUITest_regression_scenarios_test_2971 as an example of Delete
         // or GUITest_regression_scenarios_test_3335 as an example of F2.
         auto state = CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState);
         if (state & kCGEventFlagMaskSecondaryFn) {
-            keyReleaseMac(kVK_Function);
+            DRIVER_CHECK(keyReleaseMac(kVK_Function), "Key could not be released");
         }
     }
     QList<Qt::Key> modKeys = modifiersToKeys(modifiers);
     for (const Qt::Key& mod : qAsConst(modKeys)) {
-        keyReleaseMac(GTKeyboardDriver::key[mod]);
+        DRIVER_CHECK(keyReleaseMac(GTKeyboardDriver::key[mod]), "Key could not be released");
     }
     if (isEnableDetailedKeyboardLog()) {
         dumpState("after release");
@@ -388,6 +397,7 @@ GTKeyboardDriver::keys::keys() {
     ADD_KEY(Qt::Key_Control, kVK_Command);
     ADD_KEY(Qt::Key_Tab, kVK_Tab);
     ADD_KEY(Qt::Key_Enter, kVK_Return);
+    ADD_KEY(Qt::Key_Return, kVK_Return);
     ADD_KEY(Qt::Key_Shift, kVK_Shift);
     ADD_KEY(Qt::Key_Meta, kVK_Control);
     ADD_KEY(Qt::Key_Alt, kVK_Option);
@@ -410,6 +420,7 @@ GTKeyboardDriver::keys::keys() {
     ADD_KEY(Qt::Key_F8, kVK_F8);
     ADD_KEY(Qt::Key_F9, kVK_F9);
     ADD_KEY(Qt::Key_F10, kVK_F10);
+    ADD_KEY(Qt::Key_F11, kVK_F11);
     ADD_KEY(Qt::Key_F12, kVK_F12);
     ADD_KEY(Qt::Key_Home, kVK_Home);
     ADD_KEY(Qt::Key_End, kVK_End);
