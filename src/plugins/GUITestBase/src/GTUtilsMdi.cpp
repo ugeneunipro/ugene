@@ -29,6 +29,7 @@
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QMenu>
+#include <QPointer>
 
 #include <U2Core/AppContext.h>
 #include <U2Core/U2SafePoints.h>
@@ -121,24 +122,38 @@ void GTUtilsMdi::closeWindow(const QString& windowName, const GTGlobals::FindOpt
 }
 
 void GTUtilsMdi::closeAllWindows() {
-    class Scenario : public CustomScenario {
-    public:
-        void run() override {
-            GT_LOG("Closing all windows");
-            QList<QMdiSubWindow*> mdiWindows = AppContext::getMainWindow()->getQMainWindow()->findChildren<QMdiSubWindow*>();
-            for (QMdiSubWindow* mdiWindow : qAsConst(mdiWindows)) {
-                GT_LOG("Closing window: " + mdiWindow->windowTitle() + "/" + mdiWindow->objectName());
-                auto filler = new MessageBoxDialogFiller(QMessageBox::Discard);
-                GTUtilsDialog::waitForDialog(filler);
-                mdiWindow->close();
-                GTGlobals::sleep(100, "Waiting after mdiWindow->close()");
-                GTUtilsDialog::removeRunnable(filler);
-            }
-            GT_LOG("Closing all windows: Done");
+    QList<QPointer<QMdiSubWindow>> mdiWindows;
+    GTThread::runInMainThread([&mdiWindows]() {
+        const auto windows = AppContext::getMainWindow()->getQMainWindow()->findChildren<QMdiSubWindow*>();
+        for (auto window : windows) {
+            mdiWindows.append(window);
         }
-    };
+    });
 
-    GTThread::runInMainThread(new Scenario());
+    GT_LOG("Closing all windows");
+    for (const auto& window : qAsConst(mdiWindows)) {
+        // Keep the dialog waiter on the test thread. Running its mouse clicks and
+        // nested event waits inside closeEvent() can stall QDialog::exec() on macOS.
+        auto filler = new MessageBoxDialogFiller(QMessageBox::Discard);
+        GTUtilsDialog::waitForDialog(filler);
+        GTThread::runInMainThread([window]() {
+            if (window) {
+                GT_LOG("Closing window: " + window->windowTitle() + "/" + window->objectName());
+                QMetaObject::invokeMethod(window.data(), &QWidget::close, Qt::QueuedConnection);
+            }
+        });
+
+        bool closed = false;
+        for (int time = 0; time < GT_OP_WAIT_MILLIS && !closed; time += GT_OP_CHECK_MILLIS) {
+            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+            GTThread::runInMainThread([&closed, window]() {
+                closed = !window || !window->isVisible();
+            });
+        }
+        GTUtilsDialog::removeRunnable(filler);
+        GT_CHECK(closed, "MDI window did not close");
+    }
+    GT_LOG("Closing all windows: Done");
 }
 
 QWidget* GTUtilsMdi::activeWindow(const GTGlobals::FindOptions& options) {

@@ -1442,7 +1442,7 @@ GUI_TEST_CLASS_DEFINITION(test_0782) {
     // cursor is drawn on top of the curve. Its position depends on exactly where the
     // preceding click landed, which is not pixel-stable across runs/Qt versions, so
     // leaving it in the shot makes an unrelated part of the image differ from run to run.
-    GTMouseDriver::moveTo(QPoint(0, 0));
+    GTMouseDriver::moveTo(QPoint(1, 1));
     QImage init = GTWidget::getImage(graphView);
     class custom : public CustomScenario {
     public:
@@ -1456,7 +1456,7 @@ GUI_TEST_CLASS_DEFINITION(test_0782) {
     GTWidget::click(graphView, Qt::RightButton);
     //    4. In "Graph Settings" dialog change graph's color, then press "Cancel".
     GTWidget::click(graphView);
-    GTMouseDriver::moveTo(QPoint(0, 0));
+    GTMouseDriver::moveTo(QPoint(1, 1));
     //    Expected result: Graph's color didn't change.
     QImage final = GTWidget::getImage(graphView);
 

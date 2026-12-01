@@ -50,6 +50,7 @@
 #include <QDir>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QStyleFactory>
 #include <QStandardPaths>
 #include <QTableWidget>
 #include <QWizard>
@@ -5138,7 +5139,7 @@ GUI_TEST_CLASS_DEFINITION(test_6742) {
     GTWidget::click(GTUtilsMdi::activeWindow(), Qt::RightButton);
 
     GTUtilsDialog::waitForDialog(new PopupCheckerByText({"Appearance", "Colors", "Custom schemes", "Create new color scheme"}, PopupChecker::IsEnabled));
-    GTMouseDriver::click(Qt::RightButton);
+    GTWidget::click(GTUtilsMdi::activeWindow(), Qt::RightButton);
 }
 GUI_TEST_CLASS_DEFINITION(test_6746) {
     // 1. Open "COI.aln".
@@ -6592,7 +6593,7 @@ GUI_TEST_CLASS_DEFINITION(test_6963) {
             if (isOsWindows()) {
                 text = "WindowsVista";
             } else if (isOsMac()) {
-                text = "Macintosh";
+                text = QStyleFactory::keys().contains("macOS") ? "macOS" : "Macintosh";
             } else if (isOsLinux()) {
                 text = "Fusion";
             }

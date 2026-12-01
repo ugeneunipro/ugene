@@ -2165,9 +2165,11 @@ void AnnotationsTreeView::moveDialogToItem(QTreeWidgetItem* item, QDialog* d) {
     tree->scrollToItem(item);
 
     // try place dialog right below or right above the item
-    d->layout()->update();
+    d->ensurePolished();
+    d->adjustSize();
     QRect itemRect = tree->visualItemRect(item).translated(tree->viewport()->mapToGlobal(QPoint(0, 0)));
-    QSize dialogSize = d->layout()->minimumSize();
+    // Position the actual dialog, not its much smaller minimum layout size.
+    QSize dialogSize = d->size();
     QRect dialogRect(0, 0, dialogSize.width(), dialogSize.height() + 35);  //+35 -> estimation for a title bar
     QRect widgetRect = rect().translated(mapToGlobal(QPoint(0, 0)));
     QRect finalDialogRect = dialogRect.translated(itemRect.bottomLeft());

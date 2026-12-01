@@ -98,7 +98,9 @@ void ExportMsaImage::commonScenario() {
         if (!exportCurrentSelection) {
             GTUtilsDialog::waitForDialog(new SelectSubalignmentFiller(region));
         }
-        GTComboBox::selectItemByText("comboBox", dialog, "Custom region");
+        // Selecting with Enter may forward the pending key press to the parent
+        // after the nested region dialog closes on macOS/Qt 6.11.
+        GTComboBox::selectItemByText("comboBox", dialog, "Custom region", GTGlobals::UseMouse);
     }
 
     GTCheckBox::setChecked("exportSeqNames", settings.includeNames, dialog);

@@ -68,8 +68,7 @@ using namespace HI;
 
 namespace {
 void setHighlightingType(const QString& type) {
-    auto highlightingScheme = GTWidget::findComboBox("highlightingScheme");
-    GTComboBox::selectItemByText(highlightingScheme, type);
+    GTUtilsOptionPanelMsa::setHighlightingScheme(type);
 }
 }  // namespace
 

@@ -239,12 +239,16 @@ QPoint GTWidget::getWidgetVisibleCenterGlobal(QWidget* widget) {
     GT_CHECK_RESULT(widget != nullptr, "getWidgetVisibleCenterGlobal: widget is null!", {});
     QRect rect = widget->rect();
     QRect gRect(widget->mapToGlobal(rect.topLeft()), rect.size());
-    QWidget* parent = widget->parentWidget();
+    // A top-level window is not clipped by its owner (for example, a dialog's main window).
+    QWidget* parent = widget->isWindow() ? nullptr : widget->parentWidget();
     while (parent) {
         QRect pRect = parent->rect();
-        QRect gParentRect(widget->mapToGlobal(pRect.topLeft()), pRect.size());
+        QRect gParentRect(parent->mapToGlobal(pRect.topLeft()), pRect.size());
 
         gRect = gRect.intersected(gParentRect);
+        if (parent->isWindow()) {
+            break;
+        }
         parent = parent->parentWidget();
     }
     return gRect.center();
@@ -295,7 +299,6 @@ void GTWidget::close(QWidget* widget) {
             // another widget's close() cascading, or the widget closing itself) can free it first.
             if (!widget.isNull()) {
                 widget->close();
-                GTGlobals::sleep(100);
             }
         }
 
@@ -303,6 +306,8 @@ void GTWidget::close(QWidget* widget) {
         QPointer<QWidget> widget;
     };
     GTThread::runInMainThread(new Scenario(widget));
+    // Let the close event return before processing more GUI events.
+    GTThread::waitForMainThread();
 }
 
 void GTWidget::showMaximized(QWidget* widget) {

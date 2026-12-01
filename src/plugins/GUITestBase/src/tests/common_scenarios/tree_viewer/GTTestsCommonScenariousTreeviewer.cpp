@@ -1112,7 +1112,9 @@ GUI_TEST_CLASS_DEFINITION(test_0031) {
 
     // Now check the same but with selected nodes.
     GTUtilsPhyTree::clickNode(GTUtilsPhyTree::getNodeByBranchText("0.003", "0.038"));
-    GTMouseDriver::moveTo(GTMouseDriver::getMousePosition() + QPoint(20, 0));  // Remove hover effect from node.
+    // Move outside the tree viewport so the reference image has no hovered node.
+    GTMouseDriver::moveTo(GTWidget::getWidgetVisibleCenterGlobal(GTWidget::findCheckBox("showNodeShapeCheck")));
+    GTThread::waitForMainThread();
     QImage originalImageWithSelection = GTUtilsPhyTree::captureTreeImage();
     CHECK_SET_ERR(originalImageWithSelection != originalImage, "imageWithSelection != originalImage failed");
 
