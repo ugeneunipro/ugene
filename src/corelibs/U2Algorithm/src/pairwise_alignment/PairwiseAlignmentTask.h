@@ -27,6 +27,7 @@
 
 namespace U2 {
 
+class MsaObject;
 class PairwiseAlignmentTask;
 
 class U2ALGORITHM_EXPORT PairwiseAlignmentTaskSettings : public AbstractAlignmentTaskSettings {
@@ -48,6 +49,9 @@ class U2ALGORITHM_EXPORT PairwiseAlignmentTask : public AbstractAlignmentTask {
 
 public:
     PairwiseAlignmentTask(TaskFlags flags = TaskFlags_FOSCOE);
+
+    /** Protects the editor alignment until the task has written its result to the DB. */
+    void lockAlignmentForUpdate(MsaObject* msaObject, const QList<qint64>& rowIds);
 
 protected:
     QByteArray first;

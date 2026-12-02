@@ -103,7 +103,11 @@ void AlignInAminoFormTask::prepare() {
     CHECK_EXT(maObj->getAlphabet()->isNucleic(), setError(tr("AlignInAminoFormTask: Input alphabet is not nucleic!")), );
     CHECK_EXT(!maObj->getAlignment()->isEmpty(), setError(tr("AlignInAminoFormTask: Input alignment is empty!")), );
 
-    Msa msa = maObj->getAlignment()->getCopy();
+    CHECK_EXT(!maObj->isStateLocked(), setError(tr("The alignment is locked for editing.")), );
+    alignmentLock = new StateLock(getTaskName());
+    maObj->lockState(alignmentLock);
+    sourceMsa = maObj->getAlignment();
+    Msa msa = sourceMsa->getCopy();
     const U2DbiRef& dbiRef = maObj->getEntityRef().dbiRef;
 
     // Create temporal document for the workflow run task
@@ -145,20 +149,24 @@ void AlignInAminoFormTask::run() {
 
     // Create gap map from amino-acid alignment
     for (const MsaRow& row : qAsConst(rows)) {
-        int rowIdx = MsaUtils::getRowIndexByName(maObj->getAlignment(), row->getName());
-        const MsaRow& curRow = maObj->getAlignment()->getRow(row->getName());
+        int rowIdx = MsaUtils::getRowIndexByName(sourceMsa, row->getName());
         SAFE_POINT_EXT(rowIdx >= 0, setError(QString("Can not find row %1 in original alignment.").arg(row->getName())), );
 
         QVector<U2MsaGap> gapsList;
         foreach (const U2MsaGap& gap, row->getGaps()) {
             gapsList << U2MsaGap(gap.startPos * 3, gap.length * 3);
         }
-        rowsGapModel[curRow->getRowId()] = gapsList;
+        rowsGapModel[sourceMsa->getRow(rowIdx)->getRowId()] = gapsList;
     }
 }
 
 Task::ReportResult AlignInAminoFormTask::report() {
+    if (alignmentLock != nullptr) {
+        maObj->unlockState(alignmentLock);
+        delete alignmentLock;
+    }
     CHECK_OP(stateInfo, Task::ReportResult_Finished);
+    CHECK_EXT(maObj != nullptr && !maObj->isStateLocked(), setError(tr("The alignment is no longer available for editing.")), Task::ReportResult_Finished);
 
     U2UseCommonUserModStep userModStep(maObj->getEntityRef(), stateInfo);
     CHECK_OP(stateInfo, Task::ReportResult_Finished);

@@ -21,6 +21,8 @@
 
 #include "PairwiseAlignmentTask.h"
 
+#include <U2Core/MsaObject.h>
+
 namespace U2 {
 
 const QString PairwiseAlignmentTaskSettings::DEFAULT_RESULT_FILE_NAME("pairwise-alignment.aln");
@@ -43,6 +45,20 @@ bool PairwiseAlignmentTaskSettings::isValid() const {
 
 PairwiseAlignmentTask::PairwiseAlignmentTask(TaskFlags flags)
     : AbstractAlignmentTask(tr("Pairwise alignment task"), flags) {
+}
+
+void PairwiseAlignmentTask::lockAlignmentForUpdate(MsaObject* msaObject, const QList<qint64>& rowIds) {
+    auto lock = new StateLock(getTaskName());
+    msaObject->lockState(lock);
+    connect(this, &Task::si_stateChanged, msaObject, [this, msaObject, rowIds, lock]() {
+        CHECK(isFinished(), );
+        MaModificationInfo mi;
+        mi.rowListChanged = false;
+        mi.modifiedRowIds = rowIds;
+        msaObject->updateCachedMultipleAlignment(mi);
+        msaObject->unlockState(lock);
+        delete lock;
+    });
 }
 
 }  // namespace U2

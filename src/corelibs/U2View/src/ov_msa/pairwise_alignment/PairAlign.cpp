@@ -417,6 +417,9 @@ void PairAlign::sl_alignButtonPressed() {
 
     auto task = qobject_cast<PairwiseAlignmentTask*>(factory->getTaskInstance(&settings));
     SAFE_POINT(task != nullptr, "Task is null!", );
+    if (!settings.inNewWindow) {
+        task->lockAlignmentForUpdate(msa->getMaObject(), {pairwiseAlignmentWidgetsSettings->firstSequenceId, pairwiseAlignmentWidgetsSettings->secondSequenceId});
+    }
     connect(task, SIGNAL(si_stateChanged()), SLOT(sl_alignComplete()));
     pairwiseAlignmentWidgetsSettings->pairwiseAlignmentTask = task;
     AppContext::getTaskScheduler()->registerTopLevelTask(task);
@@ -445,13 +448,6 @@ void PairAlign::sl_alignComplete() {
     CHECK(pairwiseAlignmentWidgetsSettings->pairwiseAlignmentTask == sender(), );
     SAFE_POINT(!pairwiseAlignmentWidgetsSettings->pairwiseAlignmentTask.isNull(), "Can't process an unexpected align task", );
     if (pairwiseAlignmentWidgetsSettings->pairwiseAlignmentTask->isFinished()) {
-        if (!inNewWindowCheckBox->isChecked()) {
-            MaModificationInfo mi;
-            mi.rowListChanged = false;
-            mi.modifiedRowIds.append(pairwiseAlignmentWidgetsSettings->firstSequenceId);
-            mi.modifiedRowIds.append(pairwiseAlignmentWidgetsSettings->secondSequenceId);
-            msa->getMaObject()->updateCachedMultipleAlignment(mi);
-        }
         pairwiseAlignmentWidgetsSettings->pairwiseAlignmentTask.clear();
     }
     checkState();

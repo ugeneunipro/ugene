@@ -91,7 +91,10 @@ public:
 
 protected:
     AlignGObjectTask* alignTask;
-    MsaObject *maObj, *clonedObj;
+    QPointer<MsaObject> maObj;
+    MsaObject* clonedObj;
+    QPointer<StateLock> alignmentLock;
+    Msa sourceMsa;
     QString traslId;
     Document* tmpDoc;
     QMap<qint64, QVector<U2MsaGap>> rowsGapModel;
