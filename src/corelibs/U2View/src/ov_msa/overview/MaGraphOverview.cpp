@@ -31,6 +31,7 @@
 #include <U2Core/Settings.h>
 
 #include <U2Gui/GUIUtils.h>
+#include <U2Gui/MainWindow.h>
 
 #include <U2View/MaEditorNameList.h>
 #include <U2View/MsaEditorConsensusArea.h>
@@ -86,6 +87,12 @@ MaGraphOverview::MaGraphOverview(MsaEditor* _editor, QWidget* _ui)
         recomputeGraphIfNeeded();
     });
 
+    connect(AppContext::getMainWindow()->getMDIManager(), &MWMDIManager::si_windowActivated,
+            this, [this](MWMDIWindow* window) {
+        if (window != nullptr && window->isAncestorOf(this)) {
+            QTimer::singleShot(0, this, [this]() { recomputeGraphIfNeeded(); });
+        }
+    });
     state.width = width();
     state.maObjectVersion = editor->getMaObject()->getObjectVersion();
 }
@@ -194,6 +201,10 @@ void MaGraphOverview::drawVisibleRange(QPainter& p) {
 }
 
 void MaGraphOverview::recomputeGraphIfNeeded() {
+    // During an MDI switch Qt may still report the old tab's visible region while
+    // rebuilding its toolbar/layout. Defer its rendering until it is active again.
+    auto activeWindow = AppContext::getMainWindow()->getMDIManager()->getActiveWindow();
+    CHECK(activeWindow != nullptr && activeWindow->isAncestorOf(this), );
     state.width = width();
 
     const MaGraphOverviewState& stateToDedup = graphCalculationTaskRunner.isIdle() ? renderedState : inProgressState;

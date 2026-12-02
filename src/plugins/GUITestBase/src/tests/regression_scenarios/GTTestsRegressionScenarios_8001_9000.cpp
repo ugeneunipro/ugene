@@ -1358,6 +1358,7 @@ GUI_TEST_CLASS_DEFINITION(test_8121) {
     // GTUtilsMsaEditor::checkMsaEditorWindowIsActive() passes execution too early, loading tasks arn't finished yet.
     // From the other hand, GTUtilsTaskTreeView::waitTaskFinished() waits until rendering task is finished,
     // so it's better to use the last one and re-run rendering task, for example, by toggling Project View.
+    GTTaskBlocker rendering("Render overview");
     GTUtilsProjectTreeView::toggleView();
     auto ts = AppContext::getTaskScheduler();
     auto tlt = ts->getTopLevelTasks();
@@ -1368,7 +1369,7 @@ GUI_TEST_CLASS_DEFINITION(test_8121) {
     auto taskName = task->getTaskName();
     CHECK_SET_ERR(taskName == "Render overview", QString("Unexpected task name, check 1: %1").arg(taskName));
 
-    int progress1 = task->getProgress();
+    const qint64 taskId = task->getTaskId();
     GTUtilsMsaEditor::selectRowsByName({"seq2"});
     tlt = ts->getTopLevelTasks();
     tltSize = tlt.size();
@@ -1378,8 +1379,8 @@ GUI_TEST_CLASS_DEFINITION(test_8121) {
     taskName = task->getTaskName();
     CHECK_SET_ERR(taskName == "Render overview", QString("Unexpected task name, check 2: %1").arg(taskName));
 
-    int progress2 = task->getProgress();
-    CHECK_SET_ERR(progress1 < progress2, QString("Unexpected task progress, should be: %1 < %2").arg(progress1).arg(progress2));
+    CHECK_SET_ERR(task->getTaskId() == taskId, "Selecting a row restarted overview rendering");
+    rendering.release();
 
     GTUtilsTaskTreeView::waitTaskFinished();
 }

@@ -2773,6 +2773,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0005) {
 
     //    16. Launch the workflow. Do not wait for the task finish.
     coreLog.info("Try to start workflow #1");
+    GTTaskBlocker alignment("MUSCLE alignment");
     GTUtilsWorkflowDesigner::runWorkflow();
     coreLog.info("It seems that workflow was started");
 
@@ -2785,6 +2786,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0005) {
     GTUtilsWorkflowDesigner::runWorkflow();
     coreLog.info("It seems that workflow was started");
 
+    alignment.releaseWhenFinished("Scan dashboards folder");
     GTUtilsWorkflowDesigner::prepareDashboardsDirState("empty_workflow_output");
 
     viewSwitchButton = GTUtilsWorkflowDesigner::getGotoWorkflowButton();
@@ -3034,6 +3036,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0006) {
 
     //    16. Launch the workflow. Do not wait for the task finish.
     coreLog.info("Try to start workflow #1");
+    GTTaskBlocker alignment("MUSCLE alignment");
     GTUtilsWorkflowDesigner::runWorkflow();
     coreLog.info("It seems that workflow was started");
 
@@ -3048,6 +3051,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0006) {
     GTUtilsWorkflowDesigner::runWorkflow();
     coreLog.info("It seems that workflow was started");
 
+    alignment.releaseWhenFinished("Scan dashboards folder");
     GTUtilsWorkflowDesigner::prepareDashboardsDirState("two_visible_dashboards");
     //    20. Wait for all tasks finish. The scan task is supposed to finish before align tasks.
     //        Expected result:
@@ -3343,6 +3347,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0007) {
 
     //    16. Launch the workflow. Do not wait for the task finish.
     coreLog.info("Try to start workflow #1");
+    GTTaskBlocker alignment("MUSCLE alignment");
     GTUtilsWorkflowDesigner::runWorkflow();
     coreLog.info("It seems that workflow was started");
 
@@ -3358,6 +3363,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0007) {
     coreLog.info("It seems that workflow was started");
 
     //    19. Set "_common_data/workflow/dashboard/workflow_outputs/one_visible_one_invisible" as workflow output folder in the "Application Settings".
+    alignment.releaseWhenFinished("Scan dashboards folder");
     GTUtilsWorkflowDesigner::prepareDashboardsDirState("one_visible_one_invisible");
     //    20. Wait for all tasks finish. The scan task is supposed to finish before align tasks.
     //        Expected result:
@@ -3654,6 +3660,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0008) {
 
     //    16. Launch the workflow. Do not wait for the task finish.
     coreLog.info("Try to start workflow #1");
+    GTTaskBlocker alignment("MUSCLE alignment");
     GTUtilsWorkflowDesigner::runWorkflow();
     coreLog.info("It seems that workflow was started");
 
@@ -3669,6 +3676,7 @@ GUI_TEST_CLASS_DEFINITION(output_dir_scanning_test_0008) {
     coreLog.info("It seems that workflow was started");
 
     //    19. Set "_common_data/workflow/dashboard/workflow_outputs/two_invisible_dashboards" as workflow output folder in the "Application Settings".
+    alignment.releaseWhenFinished("Scan dashboards folder");
     GTUtilsWorkflowDesigner::prepareDashboardsDirState("two_invisible_dashboards");
     //    20. Wait for all tasks finish. The scan task is supposed to finish before align tasks.
     //        Expected result:

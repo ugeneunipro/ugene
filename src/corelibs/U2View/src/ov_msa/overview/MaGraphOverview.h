@@ -66,7 +66,7 @@ public:
     int maObjectVersion = -1;
 
     /** Widget width to render (height is fixed). */
-    int width;
+    int width = -1;
 
     /** Algorithm type. */
     MaGraphCalculationMethod method = MaGraphCalculationMethod::Strict;

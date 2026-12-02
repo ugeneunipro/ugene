@@ -138,52 +138,20 @@ void checkColor(QPalette::ColorGroup colorGroup, QPalette::ColorRole colorRole, 
 };
 
 #ifdef Q_OS_DARWIN
+// Native macOS palettes depend on both the OS and Qt version. Check the theme's
+// background/text contrast rather than colors captured from one system version.
 static void checkDark() {
-    checkColor(QPalette::Active, QPalette::Window, "#323232");
-    checkColor(QPalette::Active, QPalette::WindowText, "#ffffff");
-    checkColor(QPalette::Disabled, QPalette::WindowText, "#ffffff");
-    checkColor(QPalette::Active, QPalette::Base, "#1e1e1e");
-    checkColor(QPalette::Active, QPalette::AlternateBase, "#989898");
-    checkColor(QPalette::Active, QPalette::ToolTipBase, "#ffffff");
-    checkColor(QPalette::Active, QPalette::ToolTipText, "#000000");
-    checkColor(QPalette::Disabled, QPalette::Text, "#ffffff");
-    checkColor(QPalette::Active, QPalette::Midlight, "#343434");
-    checkColor(QPalette::Active, QPalette::Mid, "#242424");
-    checkColor(QPalette::Active, QPalette::Shadow, "#000000");
-    checkColor(QPalette::Active, QPalette::Button, "#323232");
-    checkColor(QPalette::Active, QPalette::ButtonText, "#000000");
-    checkColor(QPalette::Disabled, QPalette::ButtonText, "#1f1f1f");
-    checkColor(QPalette::Active, QPalette::BrightText, "#373737");
-    checkColor(QPalette::Active, QPalette::Link, "#419cff");
-    checkColor(QPalette::Active, QPalette::LinkVisited, "#ff00ff");
-    checkColor(QPalette::Active, QPalette::Highlight, "#3f638b");
-    checkColor(QPalette::Disabled, QPalette::Highlight, "#464646");
-    checkColor(QPalette::Active, QPalette::HighlightedText, "#ffffff");
-    checkColor(QPalette::Disabled, QPalette::HighlightedText, "#ffffff");
+    const QPalette palette;
+    CHECK_SET_ERR(AppContext::getMainWindow()->isDarkTheme(), "Dark theme was not activated");
+    CHECK_SET_ERR(palette.color(QPalette::Active, QPalette::Window).lightness() < 128, "Dark window background expected");
+    CHECK_SET_ERR(palette.color(QPalette::Active, QPalette::WindowText).lightness() > 128, "Light text expected in dark theme");
 }
 
 static void checkLight() {
-    checkColor(QPalette::Active, QPalette::Window, "#ececec");
-    checkColor(QPalette::Active, QPalette::WindowText, "#000000");
-    checkColor(QPalette::Disabled, QPalette::WindowText, "#000000");
-    checkColor(QPalette::Active, QPalette::Base, "#ffffff");
-    checkColor(QPalette::Active, QPalette::AlternateBase, "#f5f5f5");
-    checkColor(QPalette::Active, QPalette::ToolTipBase, "#ffffff");
-    checkColor(QPalette::Active, QPalette::ToolTipText, "#000000");
-    checkColor(QPalette::Disabled, QPalette::Text, "#000000");
-    checkColor(QPalette::Active, QPalette::Midlight, "#f5f5f5");
-    checkColor(QPalette::Active, QPalette::Mid, "#a9a9a9");
-    checkColor(QPalette::Active, QPalette::Shadow, "#000000");
-    checkColor(QPalette::Active, QPalette::Button, "#ececec");
-    checkColor(QPalette::Active, QPalette::ButtonText, "#000000");
-    checkColor(QPalette::Disabled, QPalette::ButtonText, "#939393");
-    checkColor(QPalette::Active, QPalette::BrightText, "#ffffff");
-    checkColor(QPalette::Active, QPalette::Link, "#0068da");
-    checkColor(QPalette::Active, QPalette::LinkVisited, "#ff00ff");
-    checkColor(QPalette::Active, QPalette::Highlight, "#b3d7ff");
-    checkColor(QPalette::Disabled, QPalette::Highlight, "#dcdcdc");
-    checkColor(QPalette::Active, QPalette::HighlightedText, "#000000");
-    checkColor(QPalette::Disabled, QPalette::HighlightedText, "#000000");
+    const QPalette palette;
+    CHECK_SET_ERR(!AppContext::getMainWindow()->isDarkTheme(), "Light theme was not activated");
+    CHECK_SET_ERR(palette.color(QPalette::Active, QPalette::Window).lightness() > 128, "Light window background expected");
+    CHECK_SET_ERR(palette.color(QPalette::Active, QPalette::WindowText).lightness() < 128, "Dark text expected in light theme");
 }
 
 #else
@@ -265,10 +233,12 @@ GUI_TEST_CLASS_DEFINITION(test_0002) {
     // Expected: dark theme
 
     checkLight();
-
+    const QPalette lightPalette;
     GTMenu::clickMainMenuItem({"Help", "Switch color theme"});
-
     checkDark();
+    GTMenu::clickMainMenuItem({"Help", "Switch color theme"});
+    checkLight();
+    CHECK_SET_ERR(QPalette() == lightPalette, "Switching back did not restore the light palette");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_0003) {

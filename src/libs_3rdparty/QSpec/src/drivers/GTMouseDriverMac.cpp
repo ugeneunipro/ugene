@@ -20,6 +20,7 @@
  */
 
 #include <QtGlobal>
+#include <QElapsedTimer>
 #include <QtGui/QCursor>
 
 #include "GTMouseDriver.h"
@@ -33,50 +34,54 @@ namespace HI {
 Qt::MouseButtons GTMouseDriver::bp = Qt::NoButton;
 
 static bool isPointInsideScreen(const QPoint& point) {
-    CGDirectDisplayID displayID = CGMainDisplayID();
-    int hRes = (int)CGDisplayPixelsWide(displayID);
-    int vRes = (int)CGDisplayPixelsHigh(displayID);
-    QRect screen(1, 1, hRes - 2, vRes - 2);  // Exclude border pixels like (0,0).
-    return screen.contains(point);
+    CGDirectDisplayID display;
+    uint32_t count = 0;
+    if (CGGetDisplaysWithPoint(CGPointMake(point.x(), point.y()), 1, &display, &count) != kCGErrorSuccess || count == 0) {
+        return false;
+    }
+    // Display bounds use logical coordinates, unlike CGDisplayPixelsWide/High on Retina.
+    CGRect bounds = CGRectInset(CGDisplayBounds(display), 1, 1);
+    return CGRectContainsPoint(bounds, CGPointMake(point.x(), point.y()));
 }
 
-static bool isPointInsideScreen(int x, int y) {
-    return isPointInsideScreen(QPoint(x, y));
-}
-
-static bool selectAreaMac(int x, int y) {
-    QPoint currentPos = QCursor::pos();
-    qDebug("selectAreaMac %d %d -> %d %d", currentPos.x(), currentPos.y(), x, y);
-    DRIVER_CHECK(isPointInsideScreen(x, y), QString("selectAreaMac: Invalid coordinates %1 %2").arg(x).arg(y));
-
-    CGEventRef event = CGEventCreateMouseEvent(nullptr, kCGEventLeftMouseDragged, CGPointMake(x, y), kCGMouseButtonLeft /*ignored*/);
-    DRIVER_CHECK(event != nullptr, "Can't create event");
-
-    CGEventPost(kCGSessionEventTap, event);
-    CFRelease(event);
-    GTGlobals::sleep(100);
-
-    return true;
+static bool waitForCursorPosition(const QPoint& expected) {
+    QElapsedTimer timer;
+    timer.start();
+    QPoint actual;
+    do {
+        actual = QCursor::pos();
+        if (actual == expected) {
+            return true;
+        }
+        GTGlobals::sleep(20);
+    } while (timer.elapsed() < 1000);
+    DRIVER_CHECK(false, QString("Mouse movement was not delivered: requested (%1, %2), actual (%3, %4)")
+                            .arg(expected.x()).arg(expected.y()).arg(actual.x()).arg(actual.y()));
 }
 
 bool GTMouseDriver::moveTo(const QPoint& p) {
-    int x = p.x();
-    int y = p.y();
+    qDebug("GTMouseDriver::moveTo %d %d", p.x(), p.y());
+    DRIVER_CHECK(isPointInsideScreen(p), QString("moveTo: Invalid coordinates %1 %2").arg(p.x()).arg(p.y()));
+
+    CGEventType type = kCGEventMouseMoved;
+    CGMouseButton button = kCGMouseButtonLeft;
     if (bp.testFlag(Qt::LeftButton)) {
-        return selectAreaMac(x, y);
+        type = kCGEventLeftMouseDragged;
+    } else if (bp.testFlag(Qt::RightButton)) {
+        type = kCGEventRightMouseDragged;
+        button = kCGMouseButtonRight;
+    } else if (bp.testFlag(Qt::MiddleButton)) {
+        type = kCGEventOtherMouseDragged;
+        button = kCGMouseButtonCenter;
     }
-    qDebug("GTMouseDriver::moveTo %d %d", x, y);
-
-    DRIVER_CHECK(isPointInsideScreen(x, y), QString("moveTo: Invalid coordinates %1 %2").arg(x).arg(y));
-
-    CGEventRef event = CGEventCreateMouseEvent(nullptr, kCGEventMouseMoved, CGPointMake(x, y), kCGMouseButtonLeft /*ignored*/);
+    CGEventRef event = CGEventCreateMouseEvent(nullptr, type, CGPointMake(p.x(), p.y()), button);
     DRIVER_CHECK(event != nullptr, "Can't create event");
-
     CGEventPost(kCGSessionEventTap, event);
     CFRelease(event);
     GTGlobals::sleep(100);
 
-    return true;
+    // Do not retry button events or silently click at the previous cursor location.
+    return waitForCursorPosition(p);
 }
 
 bool GTMouseDriver::press(Qt::MouseButton button) {
