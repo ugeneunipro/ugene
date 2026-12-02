@@ -7,6 +7,7 @@
     + createStep_start2MultiNoUser
     + createStep_startUser
     + createStep_oneUser2Multi
+    + getModSteps_creationOrder
     + createStep_severalUser
     + createStep_separateThread
     + userSteps_oneAct_auto
