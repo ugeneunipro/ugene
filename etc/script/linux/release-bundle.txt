@@ -1409,6 +1409,7 @@ tools/trimmomatic
 tools/vcftools
 transl_ru.qm
 transl_tr.qm
+transl_zh.qm
 ugene
 ugenecl
 ugenem

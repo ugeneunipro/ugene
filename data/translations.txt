@@ -1,3 +1,4 @@
 EN English|transl_en
 RU Русский|transl_ru
 TR Türk|transl_tr
+ZH 中文|transl_zh
