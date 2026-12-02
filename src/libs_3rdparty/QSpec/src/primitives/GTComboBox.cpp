@@ -23,6 +23,7 @@
 #include <utils/GTThread.h>
 
 #include <QListView>
+#include <QPointer>
 #include <QStandardItemModel>
 
 #include "drivers/GTKeyboardDriver.h"
@@ -33,8 +34,71 @@ namespace HI {
 
 #define GT_CLASS_NAME "GTComboBox"
 
+#ifdef Q_OS_DARWIN
+static void selectItemWithKeyboardMac(QComboBox* comboBox, int index) {
+    QPointer<QComboBox> guardedCombo;
+    int currentIndex = -1;
+    bool popupVisible = false;
+    QPoint clickPoint;
+    GTThread::runInMainThread([&]() {
+        guardedCombo = comboBox;
+        GT_CHECK(index >= 0 && index < comboBox->count(), "Invalid combo box index");
+        currentIndex = comboBox->currentIndex();
+        popupVisible = comboBox->view()->isVisible();
+        clickPoint = comboBox->isEditable()
+                         ? comboBox->mapToGlobal(QPoint(comboBox->width() - 10, 10))
+                         : GTWidget::getWidgetVisibleCenterGlobal(comboBox);
+    });
+    GT_CHECK(!GTGlobals::getOpStatus().hasError(), "Can't inspect combo box");
+    if (currentIndex == index) {
+        return;
+    }
+
+    // Native events must be dispatched while the main event loop is free to handle them.
+    if (!popupVisible) {
+        GTMouseDriver::click(clickPoint);
+    }
+    for (int elapsed = 0; elapsed < GT_OP_WAIT_MILLIS; elapsed += GT_OP_CHECK_MILLIS) {
+        GTThread::runInMainThread([&]() {
+            GT_CHECK(!guardedCombo.isNull(), "Combo box was destroyed while opening its popup");
+            popupVisible = guardedCombo->view()->isVisible();
+            if (popupVisible) {
+                currentIndex = guardedCombo->view()->currentIndex().row();
+            }
+        });
+        GT_CHECK(!GTGlobals::getOpStatus().hasError(), "Can't inspect combo box popup");
+        if (popupVisible) {
+            break;
+        }
+        GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+    }
+    GT_CHECK(popupVisible, "Combo box popup did not open; refusing to send Enter to its parent dialog");
+    GT_CHECK(currentIndex >= 0, "Combo box popup has no current item");
+
+    Qt::Key key = index > currentIndex ? Qt::Key_Down : Qt::Key_Up;
+    for (int i = 0; i < qAbs(index - currentIndex); i++) {
+        GTKeyboardDriver::keyClick(key);
+        GTThread::waitForMainThread();
+    }
+    GTThread::runInMainThread([&]() {
+        GT_CHECK(!guardedCombo.isNull(), "Combo box was destroyed while selecting an item");
+        GT_CHECK(guardedCombo->view()->isVisible(), "Combo box popup closed before confirming selection");
+        GT_CHECK(guardedCombo->view()->currentIndex().row() == index, "Combo box popup did not select the requested item");
+    });
+    GT_CHECK(!GTGlobals::getOpStatus().hasError(), "Can't confirm combo box selection");
+    GTKeyboardDriver::keyClick(Qt::Key_Enter);
+    GTThread::waitForMainThread();
+}
+#endif
+
 void GTComboBox::selectItemByIndex(QComboBox* comboBox, int index, GTGlobals::UseMethod method) {
     GT_CHECK(comboBox != nullptr, "QComboBox* == NULL");
+#ifdef Q_OS_DARWIN
+    if (!GTThread::isMainThread() && (method == GTGlobals::UseKey || method == GTGlobals::UseKeyBoard)) {
+        selectItemWithKeyboardMac(comboBox, index);
+        return;
+    }
+#endif
     if (comboBox->currentIndex() == index) {
         return;
     }

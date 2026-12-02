@@ -4797,6 +4797,7 @@ GUI_TEST_CLASS_DEFINITION(test_4785_2) {
     GTFileDialog::openFile(sandBoxDir, "test_4785.aln");
     GTUtilsMsaEditor::getActiveMsaEditorWindow();
 
+    GTTaskBlocker loading("Read document: '1000_sequences.aln'");
     // 2. Use context menu { Align->Align profile to profile with MUSCLE }
     // 3. Select any alignment and press "Ok"
     GTUtilsDialog::add(new PopupChooser({MSAE_MENU_ALIGN, "Align profile to profile with MUSCLE"}));
@@ -4809,6 +4810,8 @@ GUI_TEST_CLASS_DEFINITION(test_4785_2) {
     // A problem occurred during aligning profile to profile with MUSCLE.The original alignment is no more available.
     GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::No, "was removed from"));
     QFile::remove(sandBoxDir + "test_4785.aln");
+    GTUtilsDialog::checkNoActiveWaiters();
+    loading.release();
     GTUtilsTaskTreeView::waitTaskFinished(60000);
     GTUtilsNotifications::waitForNotification(true, "A problem occurred during aligning profile to profile with MUSCLE. The original alignment is no more available.");
     GTUtilsDialog::checkNoActiveWaiters();

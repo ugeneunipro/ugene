@@ -438,6 +438,7 @@ GUI_TEST_CLASS_DEFINITION(test_3112) {
     CHECK_SET_ERR(showOverviewButton != nullptr, "Overview button is not found");
     CHECK_SET_ERR(showOverviewButton->isChecked(), "Overview button is checked");
 
+    GTTaskBlocker rendering("Render overview");
     // Modify the alignment.
     // Expected state: the overview task starts.
     GTUtilsMsaEditor::removeColumn(5);
@@ -452,7 +453,9 @@ GUI_TEST_CLASS_DEFINITION(test_3112) {
     // Click the "Overview" button again and wait till overview calculation and rendering ends.
     GTWidget::click(showOverviewButton);
     CHECK_SET_ERR(GTUtilsTaskTreeView::getTopLevelTasksCount() == 1, "3: There are no active tasks");
+    rendering.release();
     GTUtilsTaskTreeView::waitTaskFinished();
+    GTTaskBlocker subsequentRendering("Render overview");
 
     // Hide the overview.
     GTWidget::click(showOverviewButton);
@@ -473,6 +476,8 @@ GUI_TEST_CLASS_DEFINITION(test_3112) {
     // Expected state: overview calculation task starts.
     GTWidget::click(showOverviewButton);
     CHECK_SET_ERR(GTUtilsTaskTreeView::getTopLevelTasksCount() == 1, "5: There are no active tasks");
+    subsequentRendering.release();
+    GTUtilsTaskTreeView::waitTaskFinished();
 }
 
 GUI_TEST_CLASS_DEFINITION(test_3126) {

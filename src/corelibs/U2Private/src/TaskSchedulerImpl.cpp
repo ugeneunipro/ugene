@@ -338,12 +338,13 @@ void TaskSchedulerImpl::processNewTasks() {
             unregisterTopLevelTask(task);
             continue;
         }
-        if (tryPrepare(task, nullptr)) {
-            newTopLevelTasks.removeOne(task);
-        } else {
+        if (!tryPrepare(task, nullptr)) {
             if (task->hasError() || task->isCanceled()) {
-                newTopLevelTasks.removeOne(task);
                 setTaskState(task, Task::State_Finished);
+            } else {
+                // Retry resource acquisition on the next scheduler tick. The pending
+                // list was cleared above so tasks registered by callbacks stay separate.
+                newTopLevelTasks.append(task);
             }
         }
     }

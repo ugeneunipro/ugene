@@ -23,10 +23,26 @@
 
 #include "GTGlobals.h"
 
+#include <memory>
+
 class Task;
 
 namespace U2 {
 using namespace HI;
+
+/** Keeps matching tasks pending until the test has performed a concurrent UI action. */
+class GTTaskBlocker {
+public:
+    explicit GTTaskBlocker(const QString& taskName);
+    ~GTTaskBlocker();
+    void release();
+    void releaseWhenFinished(const QString& taskName);
+    GTTaskBlocker(const GTTaskBlocker&) = delete;
+    GTTaskBlocker& operator=(const GTTaskBlocker&) = delete;
+private:
+    struct State;
+    std::shared_ptr<State> state;
+};
 
 /**
  * Low level task utilities.

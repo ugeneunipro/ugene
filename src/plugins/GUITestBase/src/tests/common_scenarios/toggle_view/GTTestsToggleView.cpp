@@ -1165,6 +1165,7 @@ GUI_TEST_CLASS_DEFINITION(test_0015) {
     //  2. Open graph view {Graphs->CG% content}
     auto sequenceWidget1 = GTWidget::findWidget("ADV_single_sequence_widget_0");
     auto circularViewSe1 = GTWidget::findWidget("GraphMenuAction", sequenceWidget1);
+    GTTaskBlocker calculation("Calculate graph points");
     GTUtilsDialog::waitForDialog(new PopupChooser({"GC Content (%)"}));
     GTWidget::click(circularViewSe1);
     GTUtilsTask::waitTaskStart("Calculate graph points", 10000);

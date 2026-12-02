@@ -55,6 +55,9 @@
 #include <QTableWidget>
 #include <QWizard>
 
+#include <U2Algorithm/MsaColorScheme.h>
+#include <U2View/MsaEditor.h>
+#include <U2View/MsaEditorSequenceArea.h>
 #include <U2Core/HttpFileAdapter.h>
 #include <U2Core/IOAdapterUtils.h>
 #include <U2Core/UserApplicationsSettings.h>
@@ -3002,36 +3005,51 @@ GUI_TEST_CLASS_DEFINITION(test_6548_1) {
         GTUtilsMSAEditorSequenceArea::zoomIn();
     }
 
+    // Thin antialiased glyphs (especially gaps) need not contain a pixel exactly
+    // equal to their pen color. Verify the selected scheme's foreground directly
+    // and retain the screenshot check for the cell background.
+    auto checkColors = [](const QPoint& pos, const QString& foreground, const QString& background) {
+        QString actualForeground;
+        GTThread::runInMainThread([&]() {
+            auto editor = GTUtilsMsaEditor::getEditor();
+            auto scheme = GTUtilsMSAEditorSequenceArea::getSequenceArea()->getCurrentColorScheme();
+            actualForeground = scheme->getFontColor(pos.y(), pos.x(), editor->getMaObject()->charAt(pos.y(), pos.x())).name();
+        });
+        CHECK_SET_ERR(actualForeground == foreground, QString("Wrong foreground at %1,%2: expected %3, got %4")
+                          .arg(pos.x()).arg(pos.y()).arg(foreground).arg(actualForeground));
+        CHECK_SET_ERR(GTUtilsMSAEditorSequenceArea::getColor(pos) == background, "Wrong cell background");
+    };
+
     // First column check
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(0, 0), "#0000ff", "#00ffff");
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(0, 3), "#000000", "#ffffff");  // Gap symbol
+    checkColors(QPoint(0, 0), "#0000ff", "#00ffff");
+    checkColors(QPoint(0, 3), "#000000", "#ffffff");  // Gap symbol
 
     // Second column check
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(1, 5), "#ff00ff", "#ffffff");  // Second frequent symbol
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(1, 9), "#000000", "#ffffff");  // Third frequent symbol
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(1, 12), "#000000", "#c0c0c0");  // Fourth frequent symbol
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(1, 14), "#ff6600", "#ffffff");  // Fifth frequent symbol
+    checkColors(QPoint(1, 5), "#ff00ff", "#ffffff");  // Second frequent symbol
+    checkColors(QPoint(1, 9), "#000000", "#ffffff");  // Third frequent symbol
+    checkColors(QPoint(1, 12), "#000000", "#c0c0c0");  // Fourth frequent symbol
+    checkColors(QPoint(1, 14), "#ff6600", "#ffffff");  // Fifth frequent symbol
 
     // Third column check: T > G > C > A > R
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(2, 3), "#0000ff", "#00ffff");  // T
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(2, 2), "#ff00ff", "#ffffff");  // G
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(2, 1), "#000000", "#ffffff");  // C
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(2, 0), "#000000", "#c0c0c0");  // A
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(2, 4), "#ff6600", "#ffffff");  // R
+    checkColors(QPoint(2, 3), "#0000ff", "#00ffff");  // T
+    checkColors(QPoint(2, 2), "#ff00ff", "#ffffff");  // G
+    checkColors(QPoint(2, 1), "#000000", "#ffffff");  // C
+    checkColors(QPoint(2, 0), "#000000", "#c0c0c0");  // A
+    checkColors(QPoint(2, 4), "#ff6600", "#ffffff");  // R
 
     // Fourth column: M > S > V > W > Y
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(3, 0), "#0000ff", "#00ffff");  // M
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(3, 2), "#ff00ff", "#ffffff");  // S
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(3, 4), "#000000", "#ffffff");  // V
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(3, 1), "#000000", "#c0c0c0");  // W
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(3, 3), "#ff6600", "#ffffff");  // Y
+    checkColors(QPoint(3, 0), "#0000ff", "#00ffff");  // M
+    checkColors(QPoint(3, 2), "#ff00ff", "#ffffff");  // S
+    checkColors(QPoint(3, 4), "#000000", "#ffffff");  // V
+    checkColors(QPoint(3, 1), "#000000", "#c0c0c0");  // W
+    checkColors(QPoint(3, 3), "#ff6600", "#ffffff");  // Y
 
     // Fifth column: D > H > K > N > X
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(4, 2), "#0000ff", "#00ffff");  // D
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(4, 1), "#ff00ff", "#ffffff");  // H
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(4, 0), "#000000", "#ffffff");  // K
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(4, 3), "#000000", "#c0c0c0");  // N
-    GTUtilsMSAEditorSequenceArea::checkMsaCellColors(QPoint(4, 4), "#ff6600", "#ffffff");  // X
+    checkColors(QPoint(4, 2), "#0000ff", "#00ffff");  // D
+    checkColors(QPoint(4, 1), "#ff00ff", "#ffffff");  // H
+    checkColors(QPoint(4, 0), "#000000", "#ffffff");  // K
+    checkColors(QPoint(4, 3), "#000000", "#c0c0c0");  // N
+    checkColors(QPoint(4, 4), "#ff6600", "#ffffff");  // X
 }
 
 GUI_TEST_CLASS_DEFINITION(test_6548_2) {

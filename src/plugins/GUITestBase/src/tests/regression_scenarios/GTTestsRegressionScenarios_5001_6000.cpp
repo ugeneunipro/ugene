@@ -547,14 +547,20 @@ GUI_TEST_CLASS_DEFINITION(test_5137) {
     GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
     GTUtilsTaskTreeView::waitTaskFinished();
 
+    // Keep the operation alive until its target alignment is removed.
+    GTTaskBlocker loading("Load sequences and add to alignment task");
     // 2. Add a big sequence.
     GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/fasta/", "PF07724_full_family.fa"));
     GTUtilsMsaEditor::activateAlignSequencesToAlignmentMenu("MAFFT");
 
+    GTUtilsTask::waitTaskStart("Load sequences and add to alignment task");
+
     // 3. Delete the original alignment and wait for the error in the log.
-    GTUtilsNotifications::waitForNotification(true, "A problem occurred during adding sequences. The multiple alignment is no more available.");
     GTUtilsProjectTreeView::click("COI");
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
+    loading.release();
+    GTUtilsTaskTreeView::waitTaskFinished();
+    GTUtilsNotifications::waitForNotification(true, "A problem occurred during adding sequences. The multiple alignment is no more available.");
     GTUtilsDialog::checkNoActiveWaiters();
 }
 

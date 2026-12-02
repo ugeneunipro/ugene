@@ -22,11 +22,75 @@
 #include <primitives/GTWidget.h>
 
 #include <U2Core/AppContext.h>
+#include <U2Core/AppResources.h>
+#include <QUuid>
+#include <atomic>
 #include <U2Core/Task.h>
 
 #include "GTUtilsTask.h"
 
 namespace U2 {
+
+struct GTTaskBlocker::State : std::enable_shared_from_this<GTTaskBlocker::State> {
+    QString taskName;
+    AppResourceSemaphore* resource = nullptr;
+    QObject* context = nullptr;
+    std::atomic<bool> released{false};
+
+    void watch(Task* task) {
+        if (released) {
+            return;
+        }
+        if (task->getTaskName() == taskName && task->getState() == Task::State_New) {
+            task->addTaskResource(TaskResourceUsage(resource->id, 1, TaskResourceStage::Prepare));
+        }
+        QObject::connect(task, &Task::si_subtaskAdded, context, [self = shared_from_this()](Task* child) { self->watch(child); });
+        for (Task* child : task->getPureSubtasks()) {
+            watch(child);
+        }
+    }
+
+    void release() {
+        if (!released.exchange(true)) {
+            resource->release(1);
+            context->deleteLater();
+        }
+    }
+};
+
+GTTaskBlocker::GTTaskBlocker(const QString& taskName) : state(std::make_shared<State>()) {
+    GTThread::runInMainThread([&]() {
+        state->taskName = taskName;
+        state->context = new QObject(AppContext::getTaskScheduler());
+        state->resource = new AppResourceSemaphore("GUI test barrier " + QUuid::createUuid().toString());
+        // The pool owns this resource until shutdown: tasks may still reference it after release().
+        AppResourcePool::instance()->registerResource(state->resource);
+        state->resource->acquire(1);
+        QObject::connect(AppContext::getTaskScheduler(), &TaskScheduler::si_topLevelTaskRegistered,
+                         state->context, [self = state](Task* task) { self->watch(task); });
+    });
+}
+
+GTTaskBlocker::~GTTaskBlocker() {
+    release();
+}
+
+void GTTaskBlocker::release() {
+    if (state->resource != nullptr) {
+        state->release();
+    }
+}
+
+void GTTaskBlocker::releaseWhenFinished(const QString& taskName) {
+    GTThread::runInMainThread([&]() {
+        QObject::connect(AppContext::getTaskScheduler(), &TaskScheduler::si_stateChanged,
+                         state->context, [self = state, taskName](Task* task) {
+            if (task->getTaskName() == taskName && task->isFinished()) {
+                self->release();
+            }
+        });
+    });
+}
 
 #define GT_CLASS_NAME "GTUtilsTask"
 

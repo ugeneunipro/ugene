@@ -479,10 +479,12 @@ GUI_TEST_CLASS_DEFINITION(test_1883) {
     GTUtilsTaskTreeView::waitTaskFinished();
     
     GTLogTracer lt;
+    GTTaskBlocker loading("Open new 'Multiple Alignment Editor'");
     GTUtilsDialog::waitForDialog(new PopupChooserByText({"Open In", "Open new view: Multiple Alignment Editor"}));
     GTUtilsProjectTreeView::click("GSM1313963_S1-21d-KMB17+HAVH2.cluster.fa", Qt::RightButton);
     GTUtilsDialog::add(new PopupChooserByText({"Remove selected items"}));
     GTUtilsProjectTreeView::click("GSM1313963_S1-21d-KMB17+HAVH2.cluster.fa", Qt::RightButton);
+    loading.release();
     GTUtilsTaskTreeView::waitTaskFinished();
     CHECK_SET_ERR(lt.hasError("Multiple alignment object not found"), "Expected message is not found");    
 }

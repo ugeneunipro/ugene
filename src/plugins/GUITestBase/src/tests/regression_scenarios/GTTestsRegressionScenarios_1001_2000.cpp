@@ -282,6 +282,7 @@ GUI_TEST_CLASS_DEFINITION(test_1015_1) {
     GTFileDialog::openFile(dataDir + "samples/FASTA/", "human_T1.fa");
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
+    GTTaskBlocker calculation("Searching repeats");
     GTUtilsDialog::waitForDialog(new DotPlotFiller(30, 50));
     GTWidget::click(GTWidget::findWidget("build_dotplot_action_widget"));
 
@@ -7013,6 +7014,7 @@ GUI_TEST_CLASS_DEFINITION(test_1747) {
     // Expected state: progress for "Generate distance matrix" correctly displays current state of calculation
     GTFileDialog::openFile(dataDir + "samples/CLUSTALW/ty3.aln.gz");
     GTUtilsTaskTreeView::waitTaskFinished();
+    GTLogTracer lt;
     GTUtilsDialog::add(new PopupChooserByText({"Statistics", "Generate distance matrix..."}));
     GTUtilsDialog::add(new DistanceMatrixDialogFiller());
     GTUtilsMSAEditorSequenceArea::callContextMenu();
@@ -7036,7 +7038,10 @@ GUI_TEST_CLASS_DEFINITION(test_1747) {
     CHECK_SET_ERR(isNumber, QString("The progress must be a number: %1").arg(text));
     CHECK_SET_ERR(progress >= 0 && progress <= 100, QString("Incorrect progress: %1").arg(progress));
 
-    CHECK_SET_ERR(progress > oldProgress, QString("Progress didn't change: old progress: %1, new progress: %2").arg(oldProgress).arg(progress));
+    // A fast calculation may finish before the second sample and reset the global bar.
+    CHECK_SET_ERR(progress > oldProgress || GTUtilsTaskTreeView::getTopLevelTasksCount() == 0,
+                  QString("Progress didn't change: old progress: %1, new progress: %2").arg(oldProgress).arg(progress));
+    lt.assertNoErrors();
     GTUtilsTask::cancelAllTasks();  // Cancel long running task.
 }
 
