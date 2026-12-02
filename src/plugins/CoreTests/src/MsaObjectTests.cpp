@@ -111,7 +111,10 @@ void GTest_AlignmentEditLock::prepare() {
         addSubTask(new AlignInAminoFormTask(msa, align, translation->getTranslationId()));
         calculation = align;
     } else {
-        CHECK_EXT(mode == "pairwise", setError("Unknown alignment mode"), );
+        CHECK_EXT(mode == "pairwise" || mode == "pairwise-cancel", setError("Unknown alignment mode"), );
+        if (mode == "pairwise-cancel") {
+            setFlag(TaskFlag_FailOnSubtaskCancel, false);
+        }
         auto pairwise = new PairwiseAlignmentTask(TaskFlag_NoRun);
         pairwise->lockAlignmentForUpdate(msa, msa->getRowIds());
         addSubTask(pairwise);
@@ -120,6 +123,9 @@ void GTest_AlignmentEditLock::prepare() {
     connect(calculation, &Task::si_stateChanged, this, [this, calculation, msa]() {
         if (calculation->isRunning()) {
             sawLock = msa->isStateLocked();
+            if (mode == "pairwise-cancel") {
+                calculation->cancel();
+            }
         }
     });
 }
@@ -127,6 +133,7 @@ void GTest_AlignmentEditLock::prepare() {
 Task::ReportResult GTest_AlignmentEditLock::report() {
     CHECK_OP(stateInfo, ReportResult_Finished);
     auto doc = getContext<Document>(this, documentContext);
+    CHECK_EXT(mode != "pairwise-cancel" || getSubtasks().first()->isCanceled(), setError("Expected the pairwise task to be canceled"), ReportResult_Finished);
     if (!sawLock || doc->getObjects().first()->isStateLocked()) {
         setError("The original alignment must be locked during calculation and editable afterwards");
     }

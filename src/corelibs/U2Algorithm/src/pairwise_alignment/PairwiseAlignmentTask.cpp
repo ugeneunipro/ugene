@@ -49,17 +49,22 @@ PairwiseAlignmentTask::PairwiseAlignmentTask(TaskFlags flags)
 }
 
 void PairwiseAlignmentTask::lockAlignmentForUpdate(MsaObject* msaObject, const QList<qint64>& rowIds) {
-    auto lock = new StateLock(getTaskName());
-    msaObject->lockState(lock);
-    connect(this, &Task::si_stateChanged, msaObject, [this, msaObject, rowIds, lock]() {
-        CHECK(isFinished(), );
-        MaModificationInfo mi;
-        mi.rowListChanged = false;
-        mi.modifiedRowIds = rowIds;
-        msaObject->updateCachedMultipleAlignment(mi);
-        msaObject->unlockState(lock);
-        delete lock;
-    });
+    SAFE_POINT(alignmentLock == nullptr, "Alignment is already locked by this task", );
+    lockedAlignment = msaObject;
+    modifiedRowIds = rowIds;
+    alignmentLock = new StateLock(getTaskName());
+    msaObject->lockState(alignmentLock);
+    connect(this, &Task::si_stateChanged, this, &PairwiseAlignmentTask::sl_stateChanged);
+}
+
+void PairwiseAlignmentTask::sl_stateChanged() {
+    CHECK(isFinished() && lockedAlignment != nullptr && alignmentLock != nullptr, );
+    MaModificationInfo mi;
+    mi.rowListChanged = false;
+    mi.modifiedRowIds = modifiedRowIds;
+    lockedAlignment->updateCachedMultipleAlignment(mi);
+    lockedAlignment->unlockState(alignmentLock);
+    delete alignmentLock;
 }
 
 }  // namespace U2
