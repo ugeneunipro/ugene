@@ -74,53 +74,36 @@ bool U2SequenceObject::checkConstraints(const GObjectConstraints* c) const {
 }
 
 qint64 U2SequenceObject::getSequenceLength() const {
+    QMutexLocker locker(&cacheMutex);
     if (cachedLength == -1) {
-        updateCachedValues();
+        U2OpStatus2Log os;
+        updateCachedValuesLocked(os);
     }
     return cachedLength;
 }
 
 QString U2SequenceObject::getSequenceName() const {
+    QMutexLocker locker(&cacheMutex);
     if (cachedName.isEmpty()) {
-        updateCachedValues();
+        U2OpStatus2Log os;
+        updateCachedValuesLocked(os);
     }
     return cachedName;
 }
 
-#define FETCH_SEQUENCE(seqGet, seq, entityRef) \
-    if (!(seqGet)) { \
-        DbiConnection con(entityRef.dbiRef, os); \
-        CHECK_OP(os, DNASequence()); \
-        seq = con.dbi->getSequenceDbi()->getSequenceObject(entityRef.entityId, os); \
-        CHECK_OP(os, DNASequence()); \
-        seqGet = true; \
-    }
-
 DNASequence U2SequenceObject::getSequence(const U2Region& region, U2OpStatus& os) const {
-    U2Sequence seq;
-    bool seqGet = false;
-
-    const DNAAlphabet* alpha = cachedAlphabet;
-    if (!cachedAlphabet) {
-        FETCH_SEQUENCE(seqGet, seq, entityRef);
-        alpha = U2AlphabetUtils::getById(seq.alphabet);
-        cachedAlphabet = alpha;
-        CHECK_EXT(alpha != nullptr, os.setError(tr("Failed to derive sequence alphabet: ") + getGObjectName()), {});
+    DNASequence res;
+    {
+        QMutexLocker locker(&cacheMutex);
+        if (cachedAlphabet == nullptr || cachedName.isEmpty() || cachedCircular == TriState_Unknown) {
+            updateCachedValuesLocked(os);
+            CHECK_OP(os, DNASequence());
+        }
+        res.alphabet = cachedAlphabet;
+        res.circular = cachedCircular == TriState_Yes;
     }
-    QString seqName = cachedName;
-    if (cachedName.isEmpty()) {
-        FETCH_SEQUENCE(seqGet, seq, entityRef);
-        seqName = cachedName = seq.visualName;
-    }
-    DNASequence res(seqName, getSequenceData(region, os), alpha);
+    res.seq = getSequenceData(region, os);
     CHECK_OP(os, DNASequence());
-
-    if (cachedCircular == TriState_Unknown) {
-        FETCH_SEQUENCE(seqGet, seq, entityRef);
-        cachedCircular = seq.circular ? TriState_Yes : TriState_No;
-    }
-    res.circular = (cachedCircular == TriState_Yes);
-
     res.quality = getQuality();
     res.info = getSequenceInfo();
     return res;
@@ -135,15 +118,19 @@ QByteArray U2SequenceObject::getWholeSequenceData(U2OpStatus& os) const {
 }
 
 bool U2SequenceObject::isCircular() const {
+    QMutexLocker locker(&cacheMutex);
     if (cachedCircular == TriState_Unknown) {
-        updateCachedValues();
+        U2OpStatus2Log os;
+        updateCachedValuesLocked(os);
     }
     return cachedCircular == TriState_Yes;
 }
 
 const DNAAlphabet* U2SequenceObject::getAlphabet() const {
+    QMutexLocker locker(&cacheMutex);
     if (cachedAlphabet == nullptr) {
-        updateCachedValues();
+        U2OpStatus2Log os;
+        updateCachedValuesLocked(os);
     }
     return cachedAlphabet;
 }
@@ -155,11 +142,10 @@ void U2SequenceObject::setWholeSequence(const DNASequence& seq) {
     QVariantMap hints;
     con.dbi->getSequenceDbi()->updateSequenceData(entityRef.entityId, U2_REGION_MAX, seq.seq, hints, os);
     CHECK_OP(os, );
-    cachedLastAccessedRegion = QPair<U2Region, QByteArray>();
+    sl_resetDataCaches();
     if (!seq.quality.isEmpty()) {
         setQuality(seq.quality);
     }
-    cachedLength = -1;
     setModified(true);
     emit si_sequenceChanged();
 }
@@ -172,6 +158,7 @@ QByteArray U2SequenceObject::getSequenceData(const U2Region& r) const {
 }
 
 QByteArray U2SequenceObject::getSequenceData(const U2Region& r, U2OpStatus& os) const {
+    QMutexLocker locker(&cacheMutex);
     if (!cachedLastAccessedRegion.first.contains(r)) {
         DbiConnection con(entityRef.dbiRef, os);
         CHECK_OP(os, QByteArray());
@@ -212,9 +199,12 @@ void U2SequenceObject::replaceRegion(const U2DataId& masterId, const U2Region& r
     CHECK_OP(os, );
     QVariantMap hints;
     con.dbi->getSequenceDbi()->updateSequenceData(masterId, entityRef.entityId, region, seq.seq, hints, os);
-    cachedLength = -1;
-    if (region.intersects(cachedLastAccessedRegion.first)) {
-        cachedLastAccessedRegion = QPair<U2Region, QByteArray>();
+    {
+        QMutexLocker locker(&cacheMutex);
+        cachedLength = -1;
+        if (region.intersects(cachedLastAccessedRegion.first)) {
+            cachedLastAccessedRegion = QPair<U2Region, QByteArray>();
+        }
     }
     setModified(true);
     emit si_sequenceChanged();
@@ -249,9 +239,10 @@ GObject* U2SequenceObject::clone(const U2DbiRef& dbiRef, U2OpStatus& os, const Q
 }
 
 void U2SequenceObject::setCircular(bool isCircular) {
-    TriState newVal = isCircular ? TriState_Yes : TriState_No;
-    if (newVal == cachedCircular) {
-        return;
+    const TriState newVal = isCircular ? TriState_Yes : TriState_No;
+    {
+        QMutexLocker locker(&cacheMutex);
+        CHECK(newVal != cachedCircular, );
     }
     U2OpStatus2Log os;
     DbiConnection con(entityRef.dbiRef, os);
@@ -261,7 +252,11 @@ void U2SequenceObject::setCircular(bool isCircular) {
     u2seq.circular = isCircular;
     con.dbi->getSequenceDbi()->updateSequenceObject(u2seq, os);
     CHECK_OP(os, );
-    cachedCircular = newVal;
+    {
+        QMutexLocker locker(&cacheMutex);
+        // Concurrent DB writes may complete in a different order than their cache updates.
+        cachedCircular = TriState_Unknown;
+    }
     setModified(true);
     emit si_sequenceCircularStateChanged();
 }
@@ -391,8 +386,7 @@ void U2SequenceObject::setByteArrayAttribute(const QString& name, const QByteArr
     con.dbi->getAttributeDbi()->createByteArrayAttribute(newByteArrayAttribute, os);
 }
 
-void U2SequenceObject::updateCachedValues() const {
-    U2OpStatus2Log os;
+void U2SequenceObject::updateCachedValuesLocked(U2OpStatus& os) const {
     DbiConnection con(entityRef.dbiRef, os);
     CHECK_OP(os, );
 
@@ -404,18 +398,23 @@ void U2SequenceObject::updateCachedValues() const {
     cachedAlphabet = U2AlphabetUtils::getById(seq.alphabet);
     cachedCircular = seq.circular ? TriState_Yes : TriState_No;
 
-    SAFE_POINT(cachedAlphabet != nullptr, "Invalid sequence alphabet", );
+    CHECK_EXT(cachedAlphabet != nullptr, os.setError(tr("Failed to derive sequence alphabet: ") + getGObjectName()), );
 }
 
 void U2SequenceObject::sl_resetDataCaches() {
+    QMutexLocker locker(&cacheMutex);
     cachedLastAccessedRegion = QPair<U2Region, QByteArray>();
     cachedLength = -1;
 }
 
 void U2SequenceObject::setGObjectName(const QString& newName) {
-    CHECK(cachedName != newName, );
+    {
+        QMutexLocker locker(&cacheMutex);
+        CHECK(cachedName != newName, );
+    }
 
     GObject::setGObjectName(newName);
+    QMutexLocker locker(&cacheMutex);
     cachedName = GObject::getGObjectName();
 }
 
