@@ -624,32 +624,32 @@
             <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;此标签指定 Primer3 执行的任务。合法值为：&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:700; font-style:italic;"&gt;generic&lt;/span&gt;&lt;/p&gt;&lt;p&gt;若设置 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_LEFT_PRIMER=1&lt;/span&gt; 且 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_RIGHT_PRIMER=1&lt;/span&gt;，则设计一对引物（Primer3 的经典任务）。此外，若设置 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_INTERNAL_OLIGO=1&lt;/span&gt;，则选取内部杂交寡核苷酸。&lt;/p&gt;&lt;p&gt;注意：若 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_LEFT_PRIMER=1&lt;/span&gt;、&lt;span style=" font-weight:700;"&gt;PRIMER_PICK_RIGHT_PRIMER=0&lt;/span&gt; 且 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_INTERNAL_OLIGO=1&lt;/span&gt;，则行为类似于 &lt;span style=" font-weight:700;"&gt;PRIMER_TASK=pick_primer_list&lt;/span&gt;。&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:700; font-style:italic;"&gt;check_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Primer3 仅检查 &lt;span style=" font-weight:700;"&gt;SEQUENCE_PRIMER&lt;/span&gt;、&lt;span style=" font-weight:700;"&gt;SEQUENCE_INTERNAL_OLIGO&lt;/span&gt; 和 &lt;span style=" font-weight:700;"&gt;SEQUENCE_PRIMER_REVCOMP&lt;/span&gt; 中提供的引物。这是唯一不需要序列的任务。但若提供了 &lt;span style=" font-weight:700;"&gt;SEQUENCE_TEMPLATE&lt;/span&gt;，则会使用它。&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:700; font-style:italic;"&gt;pick_primer_list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;选取 &lt;span style=" font-weight:700;"&gt;SEQUENCE_TEMPLATE&lt;/span&gt; 中的所有引物（可能受 &lt;span style=" font-weight:700;"&gt;SEQUENCE_INCLUDED_REGION&lt;/span&gt;、&lt;span style=" font-weight:700;"&gt;SEQUENCE_EXCLUDED_REGION&lt;/span&gt;、&lt;span style=" font-weight:700;"&gt;SEQUENCE_PRIMER_PAIR_OK_REGION_LIST&lt;/span&gt; 等限制）。返回按质量排序的引物，最优引物排在最前。若选中 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_LEFT_PRIMER&lt;/span&gt; 和 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_RIGHT_PRIMER&lt;/span&gt;，Primer3 不选取引物对，而是分别生成左引物、右引物以及（如请求）内部寡核苷酸的独立列表。&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:700; font-style:italic;"&gt;pick_sequencing_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;选取适合测序某区域的引物。&lt;span style=" font-weight:700;"&gt;SEQUENCE_TARGET&lt;/span&gt; 可用于指定多个靶标。每条引物的位置按最优测序结果计算。&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;pick_cloning_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;选取适合克隆基因的引物，其中 PCR 片段的起始核苷酸和终止核苷酸必须固定，例如克隆 ORF。&lt;span style=" font-weight:700;"&gt;SEQUENCE_INCLUDED_REGION&lt;/span&gt; 必须用于指定第一个和最后一个核苷酸。受此限制，Primer3 只能改变引物长度。设置 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_ANYWAY=1&lt;/span&gt; 可在引物违反特定约束时仍获取引物。&lt;/p&gt;&lt;p&gt;&lt;span style=" font-weight:700; font-style:italic;"&gt;pick_discriminative_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;选取末端结合在特定位置的引物。可用于将引物末端强制定位到多态位点，以区分序列变异体。&lt;span style=" font-weight:700;"&gt;SEQUENCE_TARGET&lt;/span&gt; 必须用于提供单个靶标，指示左引物（靶标第一个核苷酸前的核苷酸）和右引物（靶标后一个核苷酸）的最后一个核苷酸。引物位于 &lt;span style=" font-weight:700;"&gt;SEQUENCE_TARGET&lt;/span&gt; 两侧。受此限制，Primer3 只能改变引物长度。设置 &lt;span style=" font-weight:700;"&gt;PRIMER_PICK_ANYWAY=1&lt;/span&gt; 可在引物违反特定约束时仍获取引物。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
-            <location filename="../src/Primer3Dialog.ui"/>
+            <location filename="../src/Primer3Dialog.cpp" line="92"/>
             <source>generic</source>
             <translation>通用</translation>
         </message>
         <message>
-            <location filename="../src/Primer3Dialog.ui"/>
+            <location filename="../src/Primer3Dialog.cpp" line="93"/>
             <source>pick_sequencing_primers</source>
             <translation>选择测序引物</translation>
         </message>
         <message>
-            <location filename="../src/Primer3Dialog.ui"/>
+            <location filename="../src/Primer3Dialog.cpp" line="94"/>
             <source>pick_primer_list</source>
             <translation>选择引物列表</translation>
         </message>
         <message>
-            <location filename="../src/Primer3Dialog.ui"/>
+            <location filename="../src/Primer3Dialog.cpp" line="95"/>
             <source>check_primers</source>
             <translation>检查引物</translation>
         </message>
         <message>
-            <location filename="../src/Primer3Dialog.ui"/>
+            <location filename="../src/Primer3Dialog.cpp" line="96"/>
             <source>pick_cloning_primers</source>
             <translation>选择克隆引物</translation>
         </message>
         <message>
-            <location filename="../src/Primer3Dialog.ui"/>
+            <location filename="../src/Primer3Dialog.cpp" line="97"/>
             <source>pick_discriminative_primers</source>
             <translation>选择鉴别引物</translation>
         </message>
@@ -954,7 +954,7 @@ Any triplet can be provided as start codon.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;<
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Similar to &lt;span style=" font-weight:700;"&gt;Max template mispriming&lt;/span&gt; but assesses alternative binding sites in the template using thermodynamic models. This parameter specifies the maximum allowed melting temperature of an oligo (primer) at an &amp;quot;ectopic&amp;quot; site within the template sequence; 47.0 would be a reasonable choice if &lt;span style=" font-weight:700;"&gt;Primer Tm Min&lt;/span&gt; is 57.0.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;类似于 &lt;span style=" font-weight:700;"&gt;最大模板错误引伸&lt;/span&gt; ，但使用热力学模型评估模板中的替代结合位点。该参数指定寡聚物（引物）在模板序列中 &amp;quot;异位&amp;quot; 位点处允许的最大熔解温度；如果 &lt;span style=" font-weight:700;"&gt;引物 Tm 最小值&lt;/span&gt; 为 57.0。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+            <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;类似于 &lt;span style=" font-weight:700;"&gt;最大模板错误引伸&lt;/span&gt; ，但使用热力学模型评估模板中的替代结合位点。该参数指定寡聚物（引物）在模板序列中 &amp;quot;异位&amp;quot; 位点处允许的最大熔解温度；如果 &lt;span style=" font-weight:700;"&gt;引物 Tm 最小值&lt;/span&gt; 为 57.0，则 47.0 是合理的选择。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
@@ -994,7 +994,7 @@ Any triplet can be provided as start codon.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;<
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
             <source>Sequencing Interval</source>
-            <translation>测序间隔</translation>
+            <translation>测序引物搜索范围</translation>
         </message>
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
@@ -1064,7 +1064,7 @@ Any triplet can be provided as start codon.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;<
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
             <source>Sequencing Spacing</source>
-            <translation>测序间隔</translation>
+            <translation>测序引物间距</translation>
         </message>
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
@@ -1439,7 +1439,7 @@ Any triplet can be provided as start codon.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;<
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
             <source>Bound</source>
-            <translation>界限</translation>
+            <translation>结合比例</translation>
         </message>
         <message>
             <location filename="../src/Primer3Dialog.ui"/>
@@ -2412,7 +2412,7 @@ Any triplet can be provided as start codon.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;<
             <source>The following errors are critical and does not allow one to continue calculation: 
 
 </source>
-            <translation>以下严重错误将阻止继续计算：
+            <translation>以下严重错误将阻止继续计算：&#32;
 
 </translation>
         </message>
@@ -2421,7 +2421,7 @@ Any triplet can be provided as start codon.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;<
             <source>The following not critical errors are possible: 
 
 </source>
-            <translation>可能存在以下非严重错误：
+            <translation>可能存在以下非严重错误：&#32;
 
 </translation>
         </message>

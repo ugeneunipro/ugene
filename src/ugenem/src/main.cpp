@@ -21,8 +21,10 @@
 
 #include <QApplication>
 #include <QLibraryInfo>
+#include <QLocale>
 #include <QMessageBox>
 #include <QTextStream>
+#include <QTranslator>
 
 #include "SendReportDialog.h"
 #include "Utils.h"
@@ -49,15 +51,25 @@ int main(int argc, char* argv[]) {
     QApplication a(argc, argv, useGui);
     Q_UNUSED(a);
 
-    // User lauches the program manually
+    QTranslator translator;
+    const QString translationFile = qEnvironmentVariable("UGENE_TRANSLATION_FILE");
+    if (translationFile != "transl_en") {
+        const QString localeFile = "transl_" + QLocale::system().name().left(2).toLower();
+        if ((!translationFile.isEmpty() && translator.load(translationFile, a.applicationDirPath())) ||
+            translator.load(localeFile, a.applicationDirPath())) {
+            a.installTranslator(&translator);
+        }
+    }
+
+    // User launches the program manually.
     if (argc == 1) {
         if (useGui) {
             QMessageBox msgBox;
-            msgBox.setWindowTitle("Information");
-            msgBox.setText("Use \"ugeneui\" to start Unipro UGENE graphical interface \nor \"ugenecl\" to use the command-line interface.");
+            msgBox.setWindowTitle(QCoreApplication::translate("CrashReporter", "Information"));
+            msgBox.setText(QCoreApplication::translate("CrashReporter", "Use \"ugeneui\" to start Unipro UGENE graphical interface \nor \"ugenecl\" to use the command-line interface."));
             msgBox.exec();
         } else {
-            printf("Use \"ugeneui\" to start Unipro UGENE graphical interface or \"ugenecl\" to use the command-line interface.");
+            printf("%s", QCoreApplication::translate("CrashReporter", "Use \"ugeneui\" to start Unipro UGENE graphical interface or \"ugenecl\" to use the command-line interface.").toUtf8().constData());
         }
         return 1;
     }
@@ -87,7 +99,7 @@ int main(int argc, char* argv[]) {
         dlg.exec();
     } else {
         QTextStream stream(stdin);
-        printf("UGENE crashed. Would you like to send crash report to developer team? (y/n)\n");
+        printf("%s\n", QCoreApplication::translate("CrashReporter", "UGENE crashed. Would you like to send crash report to developer team? (y/n)").toUtf8().constData());
         const QString str = stream.readLine();
         printf("\n%s", str.toUtf8().data());
 

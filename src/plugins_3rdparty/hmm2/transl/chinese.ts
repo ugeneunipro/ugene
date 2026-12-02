@@ -275,7 +275,7 @@ The default is instead to generate sequences with a variety of different lengths
         <message>
             <location filename="../src/u_search/HMMSearchDialog.ui"/>
             <source>Filter results with E-value greater then:</source>
-            <translation>筛选 E 值大于以下的结果：</translation>
+            <translation>排除 E 值高于以下阈值的结果：</translation>
         </message>
         <message>
             <location filename="../src/u_search/HMMSearchDialog.ui"/>
@@ -286,7 +286,7 @@ The default is instead to generate sequences with a variety of different lengths
         <message>
             <location filename="../src/u_search/HMMSearchDialog.ui"/>
             <source>Filter results with Score lower than:</source>
-            <translation>筛选得分低于以下的结果：</translation>
+            <translation>排除得分低于以下阈值的结果：</translation>
         </message>
         <message>
             <location filename="../src/u_search/HMMSearchDialog.ui"/>

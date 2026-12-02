@@ -459,6 +459,14 @@ Probably, the data are too big.</source>
             <source>Add to project</source>
             <translation>添加到项目</translation>
         </message>
+        <message>
+            <source>Export the consensus of the columns the read insertions take. Those columns are not reference positions, so every one of them shifts the rest of the sequence.</source>
+            <translation>导出读段插入所占列的共识序列。这些列不对应参考序列中的位置，因此每保留一列，后续序列就会向后移动一位。</translation>
+        </message>
+        <message>
+            <source>Keep insertions</source>
+            <translation>保留插入</translation>
+        </message>
     </context>
     <context>
         <name>ExportConsensusWidget</name>
@@ -1773,11 +1781,6 @@ Double-click to collapse the branch</source>
         </message>
         <message>
             <location filename="../src/ov_msa/SequenceSelectorWidget.ui"/>
-            <source>&gt;</source>
-            <translation>&gt;</translation>
-        </message>
-        <message>
-            <location filename="../src/ov_msa/SequenceSelectorWidget.ui"/>
             <source>Select and add</source>
             <translation>选择并添加</translation>
         </message>
@@ -1785,11 +1788,6 @@ Double-click to collapse the branch</source>
             <location filename="../src/ov_msa/SequenceSelectorWidget.ui"/>
             <source>Clear</source>
             <translation>清除</translation>
-        </message>
-        <message>
-            <location filename="../src/ov_msa/SequenceSelectorWidget.ui"/>
-            <source>x</source>
-            <translation>x</translation>
         </message>
     </context>
     <context>
@@ -3418,6 +3416,26 @@ You don't have enough rights to change file</source>
             <source>Show coverage under cursor</source>
             <translation>显示光标处覆盖度</translation>
         </message>
+        <message>
+            <location filename="../src/ov_assembly/AssemblySettingsWidget.cpp" line="143"/>
+            <source>A read insertion gets columns of its own only if it is found in at least that many reads and in at least that share of the reads covering its position. Different insertions at the same position, like 'C' and 'CC', are counted separately. A read with an insertion that is not shown is marked with a purple bar in front of the base. Set both values to 0 to show every insertion.</source>
+            <translation>只有当包含该插入的读段数和它们在覆盖该位置的所有读段中所占的比例均达到设定阈值时，才会为该插入单独显示列。同一位置的不同插入（如 C 和 CC）分别计数。如果某读段的插入未显示，则在该碱基前用紫色条标记。将两个值均设为 0 可显示所有插入。</translation>
+        </message>
+        <message>
+            <location filename="../src/ov_assembly/AssemblySettingsWidget.cpp" line="149"/>
+            <source>Show an insertion as columns of its own only if it is found in at least:</source>
+            <translation>仅当插入同时满足以下两个最低阈值时，才单独显示为列：</translation>
+        </message>
+        <message>
+            <location filename="../src/ov_assembly/AssemblySettingsWidget.cpp" line="178"/>
+            <source>of the reads covering the position</source>
+            <translation>（占覆盖该位置的读段的比例）</translation>
+        </message>
+        <message>
+            <location filename="../src/ov_assembly/AssemblySettingsWidget.cpp" line="183"/>
+            <source>reads</source>
+            <translation>条读段</translation>
+        </message>
     </context>
     <context>
         <name>U2::AssemblyVariantHint</name>
@@ -4650,6 +4668,11 @@ Please, check external tools in the settings.</source>
             <location filename="../src/ov_msa/find_pattern/FindPatternMsaWidget.cpp" line="1040"/>
             <source>No results</source>
             <translation>无结果</translation>
+        </message>
+        <message>
+            <location filename="../src/ov_msa/find_pattern/FindPatternMsaWidget.cpp" line="295"/>
+            <source>Search with ambiguous bases</source>
+            <translation>使用简并碱基搜索</translation>
         </message>
     </context>
     <context>
@@ -5902,7 +5925,7 @@ Simple overview is unavailable.</source>
         <message>
             <location filename="../src/ov_mca/McaEditorStatusBar.cpp" line="59"/>
             <source>Read position %1 of %2</source>
-            <translation>读取位置 %1 / %2</translation>
+            <translation>读段位置 %1 / %2</translation>
         </message>
     </context>
     <context>
@@ -5993,19 +6016,14 @@ Simple overview is unavailable.</source>
             <translation>移动行到另一比对</translation>
         </message>
         <message>
-            <location filename="../src/ov_msa/move_to_object/MoveToObjectMaController.cpp" line="141"/>
-            <source>Select a new file to move selected rows</source>
-            <translation>选择新文件以移动选定行</translation>
-        </message>
-        <message>
-            <location filename="../src/ov_msa/move_to_object/MoveToObjectMaController.cpp" line="146"/>
-            <source>Please select a file with a non-empty name.</source>
-            <translation>请选择名称非空的文件。</translation>
-        </message>
-        <message>
             <location filename="../src/ov_msa/move_to_object/MoveToObjectMaController.cpp" line="175"/>
             <source>Export alignment rows to a new file</source>
             <translation>导出比对行到新文件</translation>
+        </message>
+        <message>
+            <location filename="../src/ov_msa/move_to_object/MoveToObjectMaController.cpp" line="145"/>
+            <source>Save Alignment</source>
+            <translation>保存比对</translation>
         </message>
     </context>
     <context>
@@ -7543,7 +7561,7 @@ Please, load the corresponding plugins.</source>
         <message>
             <location filename="../src/util_smith_waterman/SmithWatermanDialog.cpp" line="530"/>
             <source>Complement translation is not found.</source>
-            <translation>未找到互补翻译。</translation>
+            <translation>未找到互补转换表。</translation>
         </message>
     </context>
     <context>

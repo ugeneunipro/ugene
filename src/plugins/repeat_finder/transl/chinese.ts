@@ -966,7 +966,7 @@
         <message>
             <location filename="../src/FindRepeatsTask.cpp" line="49"/>
             <source>Can't find complement translation for alphabet: %1</source>
-            <translation>无法找到字母表 %1 的互补翻译</translation>
+            <translation>无法找到字母表 %1 的互补转换表</translation>
         </message>
     </context>
     <context>

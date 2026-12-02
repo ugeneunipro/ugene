@@ -272,7 +272,7 @@
         <message>
             <location filename="../src/SWWorker.cpp" line="456"/>
             <source>Could not find complement translation for %1, searching only direct strand</source>
-            <translation>找不到 %1 的互补翻译，仅搜索正链</translation>
+            <translation>找不到 %1 的互补转换表，仅搜索正链</translation>
         </message>
         <message>
             <location filename="../src/SWWorker.cpp" line="396"/>

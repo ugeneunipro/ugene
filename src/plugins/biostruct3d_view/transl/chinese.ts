@@ -209,7 +209,7 @@
         <message>
             <location filename="../src/BioStruct3DGLWidget.cpp" line="787"/>
             <source>Align With...</source>
-            <translation>与…比对</translation>
+            <translation>选择比对对象…</translation>
         </message>
         <message>
             <location filename="../src/BioStruct3DGLWidget.cpp" line="807"/>

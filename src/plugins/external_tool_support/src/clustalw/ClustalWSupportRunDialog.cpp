@@ -36,11 +36,18 @@
 #include <U2Gui/U2FileDialog.h>
 
 namespace U2 {
+
+static void setOutputOrderItemData(QComboBox* comboBox) {
+    comboBox->setItemData(0, true);  // Input order.
+    comboBox->setItemData(1, false);  // Alignment order.
+}
+
 ////////////////////////////////////////
 // ClustalWSupportRunDialog
 ClustalWSupportRunDialog::ClustalWSupportRunDialog(const Msa& _ma, ClustalWSupportTaskSettings& _settings, QWidget* _parent)
     : QDialog(_parent), ma(_ma->getCopy()), settings(_settings) {
     setupUi(this);
+    setOutputOrderItemData(outOrderComboBox);
     new HelpButton(this, buttonBox, "65930841");
     buttonBox->button(QDialogButtonBox::Ok)->setText(tr("Align"));
     buttonBox->button(QDialogButtonBox::Cancel)->setText(tr("Cancel"));
@@ -94,11 +101,7 @@ void ClustalWSupportRunDialog::accept() {
         settings.matrix = weightMatrixComboBox->currentText();
     }
     if (outOrderCheckBox->isChecked()) {
-        if (outOrderComboBox->currentText() == "Input") {
-            settings.outOrderInput = true;
-        } else {
-            settings.outOrderInput = false;
-        }
+        settings.outOrderInput = outOrderComboBox->currentData().toBool();
     }
     if (iterationTypeCheckBox->isChecked()) {
         settings.iterationType = iterationTypeComboBox->currentText();
@@ -116,6 +119,7 @@ ClustalWWithExtFileSpecifySupportRunDialog::ClustalWWithExtFileSpecifySupportRun
       settings(_settings),
       saveController(nullptr) {
     setupUi(this);
+    setOutputOrderItemData(outOrderComboBox);
     new HelpButton(this, buttonBox, "65930841");
 
     buttonBox->button(QDialogButtonBox::Ok)->setText(tr("Align"));
@@ -199,6 +203,9 @@ void ClustalWWithExtFileSpecifySupportRunDialog::accept() {
     } else {
         settings.outputFilePath = saveController->getSaveFileName();
         settings.inputFilePath = inputFileLineEdit->text();
+        if (outOrderCheckBox->isChecked()) {
+            settings.outOrderInput = outOrderComboBox->currentData().toBool();
+        }
         QDialog::accept();
     }
 }

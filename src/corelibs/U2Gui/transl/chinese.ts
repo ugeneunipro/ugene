@@ -1072,14 +1072,6 @@
         </message>
     </context>
     <context>
-        <name>PasteFactory</name>
-        <message>
-            <location filename="../src/PasteController.cpp" line="119"/>
-            <source>Data in clipboard is too large.</source>
-            <translation>剪贴板数据过大。</translation>
-        </message>
-    </context>
-    <context>
         <name>ProjectTreeItemSelectorDialogBase</name>
         <message>
             <location filename="../src/util/ProjectTreeItemSelectorDialogBase.ui"/>
@@ -3169,6 +3161,139 @@ Text edit was cleared.</source>
             <location filename="../src/UnloadDocumentTask.cpp" line="50"/>
             <source>There is an active view with the document content.</source>
             <translation>存在一个包含文档内容的活动视图。</translation>
+        </message>
+    </context>
+    <context>
+        <name>U2::AddDocumentTask</name>
+        <message>
+            <location filename="../src/AddDocumentTask.cpp" line="37"/>
+            <location filename="../src/AddDocumentTask.cpp" line="48"/>
+            <source>Adding document to project: %1</source>
+            <translation>将文档添加到项目：%1</translation>
+        </message>
+        <message>
+            <location filename="../src/AddDocumentTask.cpp" line="79"/>
+            <source>No project is opened</source>
+            <translation>未打开任何项目</translation>
+        </message>
+        <message>
+            <location filename="../src/AddDocumentTask.cpp" line="89"/>
+            <source>Document is already added to the project %1</source>
+            <translation>文档已添加到项目 %1</translation>
+        </message>
+        <message>
+            <location filename="../src/AddDocumentTask.cpp" line="95"/>
+            <source>Document was removed.</source>
+            <translation>文档已删除。</translation>
+        </message>
+    </context>
+    <context>
+        <name>U2::ModifySequenceContentTask</name>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="50"/>
+            <source>Modify sequence task</source>
+            <translation>修改序列任务</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="59"/>
+            <source>Document is locked</source>
+            <translation>文档已锁定</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="63"/>
+            <source>Region to delete is larger than the whole sequence</source>
+            <translation>待删除区域大于整个序列</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="118"/>
+            <source>Some annotations have qualifiers referring a sequence region that has been removed during the sequence editing. You might want to change the qualifiers manually. Find them in the table below</source>
+            <translation>某些注释的限定符引用了序列编辑期间被删除的序列区域。您可能需要手动修改限定符。可在下表找到相关信息</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="122"/>
+            <source>Annotation Name</source>
+            <translation>注释名称</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="124"/>
+            <source>Annotation Location</source>
+            <translation>注释位置</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="126"/>
+            <source>Qualifier Name</source>
+            <translation>限定符名称</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="128"/>
+            <source>Referenced Region</source>
+            <translation>引用区域</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="133"/>
+            <source>Unexpected qualifiers count</source>
+            <translation>限定符数量异常</translation>
+        </message>
+        <message>
+            <location filename="../src/ModifySequenceObjectTask.cpp" line="166"/>
+            <source>Failed to add sequence object to document!</source>
+            <translation>添加序列对象到文档失败！</translation>
+        </message>
+    </context>
+    <context>
+        <name>U2::PasteFactory</name>
+        <message>
+            <location filename="../src/PasteController.cpp" line="119"/>
+            <source>Data in clipboard is too large.</source>
+            <translation>剪贴板中的数据过大。</translation>
+        </message>
+    </context>
+    <context>
+        <name>U2::RemoveMultipleDocumentsTask</name>
+        <message>
+            <location filename="../src/RemoveDocumentTask.cpp" line="34"/>
+            <source>Remove document</source>
+            <translation>删除文档</translation>
+        </message>
+        <message>
+            <location filename="../src/RemoveDocumentTask.cpp" line="94"/>
+            <source>Cannot remove document %1, since it is locked by some task.</source>
+            <translation>无法删除文档 %1，因为它被某个任务锁定。</translation>
+        </message>
+    </context>
+    <context>
+        <name>U2::SaveMultipleDocuments</name>
+        <message>
+            <location filename="../src/SaveMultipleDocumentTask.cpp" line="39"/>
+            <source>Save multiple documents</source>
+            <translation>保存多个文档</translation>
+        </message>
+        <message>
+            <location filename="../src/SaveMultipleDocumentTask.cpp" line="50"/>
+            <source>Question?</source>
+            <translation>提示？</translation>
+        </message>
+        <message>
+            <location filename="../src/SaveMultipleDocumentTask.cpp" line="51"/>
+            <source>Save document: %1</source>
+            <translation>保存文档：%1</translation>
+        </message>
+        <message>
+            <location filename="../src/SaveMultipleDocumentTask.cpp" line="106"/>
+            <source>You have no permission to write to '%1' file.
+UGENE contains unsaved modifications.</source>
+            <translation>您没有权限写入文件 '%1'。
+UGENE 包含未保存的修改。</translation>
+        </message>
+        <message>
+            <location filename="../src/SaveMultipleDocumentTask.cpp" line="107"/>
+            <source>Do you want to save changes to another file?</source>
+            <translation>是否要将更改保存到另一个文件？</translation>
+        </message>
+        <message>
+            <location filename="../src/SaveMultipleDocumentTask.cpp" line="119"/>
+            <source>Save as</source>
+            <translation>另存为</translation>
         </message>
     </context>
 </TS>

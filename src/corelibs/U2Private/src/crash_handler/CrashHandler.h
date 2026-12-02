@@ -54,6 +54,7 @@ class U2PRIVATE_EXPORT CrashHandler {
 public:
     static void setupHandler();
     static void shutdown();
+    static void setTranslationFile(const QString& path);
 
     static bool isEnabled();
     static bool getSendCrashReports();
@@ -75,6 +76,7 @@ private:
     static char* buffer;
     static LogCache* crashLogCache;
     static bool sendCrashReports;
+    static QString translationFile;
 };
 
 }  // namespace U2

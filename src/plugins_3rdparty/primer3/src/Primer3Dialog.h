@@ -75,7 +75,7 @@ private slots:
     void sl_pickClicked();
     void sl_saveSettings();
     void sl_loadSettings();
-    void sl_taskChanged(const QString& text);
+    void sl_taskChanged();
     void sl_presetChanged(const QString& text);
     void sl_checkComplementStateChanged();
     void sl_ChooseCsvReportPathButtonClicked();

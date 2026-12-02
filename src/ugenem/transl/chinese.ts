@@ -49,4 +49,29 @@ Would you like to send the following crash report and the crashed process memory
             <translation>您也可以通过电子邮件 &lt;a href="mailto:ugene@unipro.ru"&gt;ugene@unipro.ru&lt;/a&gt; 将问题描述发送给 UGENE 团队。</translation>
         </message>
     </context>
+    <context>
+        <name>CrashReporter</name>
+        <message>
+            <location filename="../src/main.cpp" line="68"/>
+            <source>Information</source>
+            <translation>信息</translation>
+        </message>
+        <message>
+            <location filename="../src/main.cpp" line="69"/>
+            <source>Use "ugeneui" to start Unipro UGENE graphical interface&#32;
+or "ugenecl" to use the command-line interface.</source>
+            <translation>使用 "ugeneui" 启动 Unipro UGENE 图形界面，
+或使用 "ugenecl" 启动命令行界面。</translation>
+        </message>
+        <message>
+            <location filename="../src/main.cpp" line="72"/>
+            <source>Use "ugeneui" to start Unipro UGENE graphical interface or "ugenecl" to use the command-line interface.</source>
+            <translation>使用 "ugeneui" 启动 Unipro UGENE 图形界面，或使用 "ugenecl" 启动命令行界面。</translation>
+        </message>
+        <message>
+            <location filename="../src/main.cpp" line="102"/>
+            <source>UGENE crashed. Would you like to send crash report to developer team? (y/n)</source>
+            <translation>UGENE 已崩溃。是否向开发团队发送崩溃报告？(y/n)</translation>
+        </message>
+    </context>
 </TS>

@@ -491,30 +491,6 @@
         </message>
     </context>
     <context>
-        <name>U2::AddDocumentTask</name>
-        <message>
-            <location filename="../src/tasks/AddDocumentTask.cpp" line="36"/>
-            <location filename="../src/tasks/AddDocumentTask.cpp" line="47"/>
-            <source>Adding document to project: %1</source>
-            <translation>将文档添加到项目：%1</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/AddDocumentTask.cpp" line="78"/>
-            <source>No project is opened</source>
-            <translation>未打开任何项目</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/AddDocumentTask.cpp" line="88"/>
-            <source>Document is already added to the project %1</source>
-            <translation>文档已添加到项目 %1</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/AddDocumentTask.cpp" line="94"/>
-            <source>Document was removed.</source>
-            <translation>文档已删除。</translation>
-        </message>
-    </context>
-    <context>
         <name>U2::AddObjectsToDocumentTask</name>
         <message>
             <location filename="../src/tasks/AddObjectsToDocumentTask.cpp" line="34"/>
@@ -652,6 +628,11 @@ The session database file is removed after closing of UGENE.</source>
 但可以通过命令行参数指定。
 如果指定的文件不存在，将自动创建。
 关闭 UGENE 后会删除会话数据库文件。</translation>
+        </message>
+        <message>
+            <location filename="../src/cmdline/CMDLineCoreOptions.cpp" line="83"/>
+            <source>Path to temporary folder</source>
+            <translation>临时文件夹路径</translation>
         </message>
     </context>
     <context>
@@ -1689,11 +1670,6 @@ The session database file is removed after closing of UGENE.</source>
             <translation>GET %1</translation>
         </message>
         <message>
-            <location filename="../src/io/HttpFileAdapter.cpp" line="311"/>
-            <source>Redirecting to %1</source>
-            <translation>正在重定向到 %1</translation>
-        </message>
-        <message>
             <source>Http redirect %1</source>
             <translation>HTTP 重定向 %1</translation>
         </message>
@@ -2209,59 +2185,6 @@ The session database file is removed after closing of UGENE.</source>
         </message>
     </context>
     <context>
-        <name>U2::ModifySequenceContentTask</name>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="49"/>
-            <source>Modify sequence task</source>
-            <translation>修改序列任务</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="58"/>
-            <source>Document is locked</source>
-            <translation>文档已锁定</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="62"/>
-            <source>Region to delete is larger than the whole sequence</source>
-            <translation>待删除区域大于整个序列</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="117"/>
-            <source>Some annotations have qualifiers referring a sequence region that has been removed during the sequence editing. You might want to change the qualifiers manually. Find them in the table below</source>
-            <translation>某些注释的限定符引用了序列编辑期间被删除的序列区域。您可能需要手动修改限定符。可在下表找到相关信息</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="121"/>
-            <source>Annotation Name</source>
-            <translation>注释名称</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="123"/>
-            <source>Annotation Location</source>
-            <translation>注释位置</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="125"/>
-            <source>Qualifier Name</source>
-            <translation>限定符名称</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="127"/>
-            <source>Referenced Region</source>
-            <translation>引用区域</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="132"/>
-            <source>Unexpected qualifiers count</source>
-            <translation>限定符数量异常</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/ModifySequenceObjectTask.cpp" line="165"/>
-            <source>Failed to add sequence object to document!</source>
-            <translation>添加序列对象到文档失败！</translation>
-        </message>
-    </context>
-    <context>
         <name>U2::MsaDbiUtils</name>
         <message>
             <location filename="../src/util/MsaDbiUtils.cpp" line="869"/>
@@ -2505,19 +2428,6 @@ The session database file is removed after closing of UGENE.</source>
         </message>
     </context>
     <context>
-        <name>U2::RemoveMultipleDocumentsTask</name>
-        <message>
-            <location filename="../src/tasks/RemoveDocumentTask.cpp" line="34"/>
-            <source>Remove document</source>
-            <translation>删除文档</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/RemoveDocumentTask.cpp" line="94"/>
-            <source>Cannot remove document %1, since it is locked by some task.</source>
-            <translation>无法删除文档 %1，因为它被某个任务锁定。</translation>
-        </message>
-    </context>
-    <context>
         <name>U2::ResourceTracker</name>
         <message>
             <location filename="../src/globals/ResourceTracker.cpp" line="37"/>
@@ -2626,41 +2536,6 @@ The session database file is removed after closing of UGENE.</source>
             <location filename="../src/tasks/SaveDocumentTask.cpp" line="187"/>
             <source>unexpected error</source>
             <translation>意外错误</translation>
-        </message>
-    </context>
-    <context>
-        <name>U2::SaveMultipleDocuments</name>
-        <message>
-            <location filename="../src/tasks/SaveDocumentTask.cpp" line="214"/>
-            <source>Save multiple documents</source>
-            <translation>保存多个文档</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/SaveDocumentTask.cpp" line="225"/>
-            <source>Question?</source>
-            <translation>提示？</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/SaveDocumentTask.cpp" line="226"/>
-            <source>Save document: %1</source>
-            <translation>保存文档：%1</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/SaveDocumentTask.cpp" line="281"/>
-            <source>You have no permission to write to '%1' file.
-UGENE contains unsaved modifications.</source>
-            <translation>您没有权限写入文件 '%1'。
-UGENE 包含未保存的修改。</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/SaveDocumentTask.cpp" line="282"/>
-            <source>Do you want to save changes to another file?</source>
-            <translation>是否要将更改保存到另一个文件？</translation>
-        </message>
-        <message>
-            <location filename="../src/tasks/SaveDocumentTask.cpp" line="296"/>
-            <source>Save as</source>
-            <translation>另存为</translation>
         </message>
     </context>
     <context>

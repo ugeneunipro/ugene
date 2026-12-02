@@ -525,13 +525,13 @@ To append data to existing file press 'Append'.</source>
         <message>
             <location filename="../src/Dbi.cpp" line="665"/>
             <source>The specified object is not an assembly read</source>
-            <translation>指定的对象不是组装序列读取</translation>
+            <translation>指定的对象不是组装中的读段</translation>
         </message>
         <message>
             <location filename="../src/Reader.cpp" line="87"/>
             <location filename="../src/SamReader.cpp" line="88"/>
             <source>Invalid read position: %1</source>
-            <translation>无效的读取位置：%1</translation>
+            <translation>无效的读段位置：%1</translation>
         </message>
         <message>
             <location filename="../src/Reader.cpp" line="115"/>

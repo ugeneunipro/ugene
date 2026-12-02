@@ -53,9 +53,9 @@ namespace U2 {
 const QString DumpHelpTask::VERSION_INFO = QString("\nConsole version of UGENE %1\n").arg(Version::appVersion().toString());
 
 static void dumpProgramNameAndUsage() {
-    printStringToConsole("%s", DumpHelpTask::VERSION_INFO);
-    printStringToConsole("%s", "Usage: ugene [[--task=]task_name] [--task_parameter=value] [-task_parameter value] "
-                               "[--option[=value]] [-option [value]]\n\n");
+    printStringToConsole("%s", DumpHelpTask::tr("\nConsole version of UGENE %1\n").arg(Version::appVersion().toString()));
+    printStringToConsole("%s", DumpHelpTask::tr("Usage: ugene [[--task=]task_name] [--task_parameter=value] [-task_parameter value] "
+                                              "[--option[=value]] [-option [value]]\n\n"));
 }
 
 static void dumpSectionName(const QString& name) {
@@ -91,7 +91,7 @@ static void dumpOptionHelpDescription(const QString& description) {
 void DumpHelpTask::dumpHelp() {
     dumpProgramNameAndUsage();
 
-    printStringToConsole("%s", "\nOptions: \n");
+    printStringToConsole("%s", tr("\nOptions: \n"));
     QString prevSectionName;
     QList<CMDLineHelpProvider*> helpProviders = AppContext::getCMDLineRegistry()->listCMDLineHelpProviders();
     foreach (CMDLineHelpProvider* hProvider, helpProviders) {
@@ -108,7 +108,7 @@ void DumpHelpTask::dumpHelp() {
     }
     printStringToConsole("%s", "\n");
 
-    printStringToConsole("%s", "\nAvailable tasks:\n");
+    printStringToConsole("%s", tr("\nAvailable tasks:\n"));
     QStringList dataDirs = QDir::searchPaths(PATH_PREFIX_DATA);
     for (const QString& url : qAsConst(dataDirs)) {
         QString dirUrl = url + "/cmdline/";
@@ -125,7 +125,7 @@ void DumpHelpTask::dumpHelp() {
             }
         }
     }
-    printStringToConsole("%s", "Use ugene --help=<task-name> to get full help\n");
+    printStringToConsole("%s", tr("Use ugene --help=<task-name> to get full help\n"));
 }
 
 void DumpHelpTask::prepare() {
@@ -205,7 +205,7 @@ static void dumpSchemaMetadata(Metadata* meta) {
 
 static void dumpSchemaCmdlineParameters(Schema* schema) {
     assert(schema != nullptr);
-    printStringToConsole("%s", "Parameters:\n");
+    printStringToConsole("%s", DumpHelpTask::tr("Parameters:\n"));
     foreach (Actor* actor, schema->getProcesses()) {
         assert(actor != nullptr);
         QMap<QString, QString>::const_iterator it = actor->getParamAliases().constBegin();
