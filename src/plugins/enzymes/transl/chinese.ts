@@ -1366,7 +1366,7 @@ To start ligation create a project or open an existing.</source>
         <message>
             <location filename="../src/FindEnzymesTask.cpp" line="378"/>
             <source>Non-nucleic enzyme alphabet: %1, enzyme: %2, skipping..</source>
-            <translation>非核酸酶字母表：%1，限制性内切酶：%2，跳过…</translation>
+            <translation>酶 %2 使用的字母表 %1 不是核酸字母表，已跳过…</translation>
         </message>
     </context>
     <context>

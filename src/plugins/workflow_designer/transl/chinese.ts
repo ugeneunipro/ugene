@@ -1297,7 +1297,7 @@ Would you like to apply the changes ? </source>
         <message>
             <location filename="../src/library/AminoTranslationWorker.cpp" line="199"/>
             <source>Translate from </source>
-            <translation>翻译起点： </translation>
+            <translation>翻译起点 </translation>
         </message>
         <message>
             <location filename="../src/library/AminoTranslationWorker.cpp" line="199"/>
@@ -1519,7 +1519,7 @@ TCCTTACTGTCTGAGCAATGGGATTCCATCTTTTACGATCTAGACATGGCT
         <message>
             <location filename="../src/library/FASTQWorkersLibrary.cpp" line="89"/>
             <source>Set of FASTQ reads files</source>
-            <translation>FASTQ reads 文件集</translation>
+            <translation>FASTQ 读段文件集</translation>
         </message>
         <message>
             <location filename="../src/library/FASTQWorkersLibrary.cpp" line="90"/>
@@ -2238,7 +2238,7 @@ TCCTTACTGTCTGAGCAATGGGATTCCATCTTTTACGATCTAGACATGGCT
         <message>
             <location filename="../src/library/FASTQWorkersLibrary.cpp" line="235"/>
             <source>Set of FASTQ reads files</source>
-            <translation>FASTQ 读取文件集</translation>
+            <translation>FASTQ 读段文件集</translation>
         </message>
         <message>
             <location filename="../src/library/FASTQWorkersLibrary.cpp" line="236"/>
@@ -3468,7 +3468,7 @@ TCCTTACTGTCTGAGCAATGGGATTCCATCTTTTACGATCTAGACATGGCT
         <message>
             <location filename="../src/library/FASTQWorkersLibrary.cpp" line="450"/>
             <source>Set of FASTQ reads files</source>
-            <translation>一组 FASTQ 测序文件</translation>
+            <translation>FASTQ 读段文件集</translation>
         </message>
         <message>
             <location filename="../src/library/FASTQWorkersLibrary.cpp" line="451"/>
@@ -3729,7 +3729,7 @@ TCCTTACTGTCTGAGCAATGGGATTCCATCTTTTACGATCTAGACATGGCT
             <location filename="../src/library/ReverseComplementWorker.cpp" line="145"/>
             <location filename="../src/library/ReverseComplementWorker.cpp" line="156"/>
             <source>Can't find complement translation</source>
-            <translation>无法找到互补翻译</translation>
+            <translation>无法找到互补转换表</translation>
         </message>
     </context>
     <context>
@@ -6258,7 +6258,7 @@ TCCTTACTGTCTGAGCAATGGGATTCCATCTTTTACGATCTAGACATGGCT
             <location filename="../src/WorkflowViewController.cpp" line="1451"/>
             <source>Workflow is valid. 
 </source>
-            <translation>工作流有效。
+            <translation>工作流有效。&#32;
 </translation>
         </message>
         <message>
@@ -6573,14 +6573,6 @@ Do you want to save changes?</source>
         </message>
     </context>
     <context>
-        <name>WorkflowUtils</name>
-        <message>
-            <location filename="../src/WorkflowViewController.cpp" line="948"/>
-            <source>UGENE workflow element</source>
-            <translation>UGENE 工作流元素</translation>
-        </message>
-    </context>
-    <context>
         <name>WriteAnnotationsValidator</name>
         <message>
             <location filename="../src/util/WriteAnnotationsValidator.cpp" line="37"/>
@@ -6604,6 +6596,14 @@ Do you want to save changes?</source>
             <location filename="../src/library/DocActors.cpp" line="183"/>
             <source>default file</source>
             <translation>默认文件</translation>
+        </message>
+    </context>
+    <context>
+        <name>U2::WorkflowUtils</name>
+        <message>
+            <location filename="../src/WorkflowViewController.cpp" line="952"/>
+            <source>UGENE workflow element</source>
+            <translation>UGENE 工作流元素</translation>
         </message>
     </context>
 </TS>

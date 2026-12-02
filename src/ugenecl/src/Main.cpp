@@ -263,6 +263,7 @@ int main(int argc, char** argv) {
             break;
         }
     }
+    CrashHandler::setTranslationFile(translator.isEmpty() ? QStringLiteral("transl_en") : translator.filePath());
     if (!translator.isEmpty()) {
         QCoreApplication::installTranslator(&translator);
         GObjectTypes::initTypeTranslations();
@@ -271,7 +272,7 @@ int main(int argc, char** argv) {
     // 2 create functional components of congene
     ConsoleLogDriver logs;
     Q_UNUSED(logs);
-    coreLog.details(AppContextImpl::tr("UGENE initialization started"));
+    coreLog.details(U2::AppContextImpl::tr("UGENE initialization started"));
     auto resTrack = new ResourceTracker();
     appContext->setResourceTracker(resTrack);
 
@@ -472,7 +473,7 @@ int main(int argc, char** argv) {
 
     // 3 run QT
     t1.stop();
-    coreLog.info(AppContextImpl::tr("%1-bit version of UGENE started").arg(Version::appArchitecture));
+    coreLog.info(U2::AppContextImpl::tr("%1-bit version of UGENE started").arg(Version::appArchitecture));
     ConsoleShutdownTask watchQuit(&app, true);
     Q_UNUSED(watchQuit);
     int rc = QCoreApplication::exec();

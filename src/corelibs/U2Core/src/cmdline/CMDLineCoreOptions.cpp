@@ -80,7 +80,7 @@ void CMDLineCoreOptions::initHelp() {
 
     auto tmpDirSection = new CMDLineHelpProvider(
         TMP_DIR,
-        "Path to temporary folder",
+        tr("Path to temporary folder"),
         "",
         tr("<path_to_file>"));
 

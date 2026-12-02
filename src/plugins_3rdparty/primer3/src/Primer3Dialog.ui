@@ -162,36 +162,6 @@
            <property name="toolTip">
             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This tag tells Primer3 what task to perform. Legal values are:&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700; font-style:italic;&quot;&gt;generic&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Design a primer pair (the classic Primer3 task) if the &lt;span style=&quot; font-weight:700;&quot;&gt;Pick left primer &lt;/span&gt;is checked and &lt;span style=&quot; font-weight:700;&quot;&gt;Pick right primer&lt;/span&gt; is checked. In addition, pick an internal hybridization oligo if &lt;span style=&quot; font-weight:700;&quot;&gt;Pick internal oligo&lt;/span&gt; is checked.&lt;/p&gt;&lt;p&gt;NOTE: If &lt;span style=&quot; font-weight:700;&quot;&gt;Pick left primer&lt;/span&gt;,&lt;span style=&quot; font-weight:700;&quot;&gt; Pick right primer&lt;/span&gt; and &lt;span style=&quot; font-weight:700;&quot;&gt;Pick internal oligo &lt;/span&gt;are checked, then behaves similarly to &lt;span style=&quot; font-weight:700;&quot;&gt;Primer task &lt;/span&gt;is&lt;span style=&quot; font-weight:700;&quot;&gt; pick_primer_list&lt;/span&gt;.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700; font-style:italic;&quot;&gt;check_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Primer3 only checks the primers provided in &lt;span style=&quot; font-weight:700;&quot;&gt;Left primer&lt;/span&gt;, &lt;span style=&quot; font-weight:700;&quot;&gt;Internal oligo&lt;/span&gt; and &lt;span style=&quot; font-weight:700;&quot;&gt;Right primer&lt;/span&gt;. It is the only task that does not require a sequence.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700; font-style:italic;&quot;&gt;pick_primer_list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Pick all primers in sequence (possibly limited by &lt;span style=&quot; font-weight:700;&quot;&gt;Include region&lt;/span&gt;, &lt;span style=&quot; font-weight:700;&quot;&gt;Exclude region&lt;/span&gt;, &lt;span style=&quot; font-weight:700;&quot;&gt;Pair OK Region List&lt;/span&gt;, etc.). Returns the primers sorted by quality starting with the best primers. If &lt;span style=&quot; font-weight:700;&quot;&gt;Pick left primer&lt;/span&gt; and &lt;span style=&quot; font-weight:700;&quot;&gt;Pick right primer &lt;/span&gt;are selected, Primer3 does not to pick primer pairs but generates independent lists of left primers, right primers, and, if requested, internal oligos.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700; font-style:italic;&quot;&gt;pick_sequencing_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Pick primers suited to sequence a region. The position of each primer is calculated for optimal sequencing results.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;pick_cloning_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Pick primers suited to clone a gene were the start nucleotide and the end nucleotide of the PCR fragment must be fixed, for example to clone an ORF. &lt;span style=&quot; font-weight:700;&quot;&gt;Included region&lt;/span&gt; must be used to indicate the first and the last nucleotide. Due to these limitations Primer3 can only vary the length of the primers. Set &lt;span style=&quot; font-weight:700;&quot;&gt;Pick anyway&lt;/span&gt; to obtain primers even if they violate specific constraints.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700; font-style:italic;&quot;&gt;pick_discriminative_primers&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Pick primers suited to select primers which bind with their end at a specific position. This can be used to force the end of a primer to a polymorphic site, with the goal of discriminating between sequence variants. &lt;span style=&quot; font-weight:700;&quot;&gt;Targets&lt;/span&gt; must be used to provide a single target indicating the last nucleotide of the left (nucleotide before the first nucleotide of the target) and the right primer (nucleotide following the target). The primers border the &lt;span style=&quot; font-weight:700;&quot;&gt;Targets&lt;/span&gt;. Due to these limitations Primer3 can only vary the length of the primers. Set &lt;span style=&quot; font-weight:700;&quot;&gt;Pick anyway&lt;/span&gt; to obtain primers even if they violate specific constraints.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
-           <item>
-            <property name="text">
-             <string>generic</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>pick_sequencing_primers</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>pick_primer_list</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>check_primers</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>pick_cloning_primers</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>pick_discriminative_primers</string>
-            </property>
-           </item>
           </widget>
          </item>
          <item>

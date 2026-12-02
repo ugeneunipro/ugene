@@ -965,7 +965,7 @@
         <message>
             <location filename="../src/ExportMSA2SequencesDialog.ui"/>
             <source>Gap characters ('-')  </source>
-            <translation>空位字符（'-'） </translation>
+            <translation>空位字符（'-'）  </translation>
         </message>
         <message>
             <location filename="../src/ExportMSA2SequencesDialog.ui"/>
@@ -1173,7 +1173,7 @@
         <message>
             <location filename="../src/ExportSequenceTask.cpp" line="209"/>
             <source>Complement translation not found</source>
-            <translation>未找到互补链翻译</translation>
+            <translation>未找到互补转换表</translation>
         </message>
         <message>
             <location filename="../src/ExportSequenceTask.cpp" line="256"/>

@@ -22,6 +22,8 @@
 #include "CrashHandler.h"
 
 #include <QApplication>
+#include <QFileInfo>
+#include <QProcessEnvironment>
 #include <QTextStream>
 
 #include <U2Core/AppContext.h>
@@ -50,6 +52,7 @@ CrashHandlerPrivate* CrashHandler::crashHandlerPrivate = nullptr;
 char* CrashHandler::buffer = nullptr;
 LogCache* CrashHandler::crashLogCache = nullptr;
 bool CrashHandler::sendCrashReports = true;
+QString CrashHandler::translationFile;
 
 bool CrashHandler::isEnabled() {
 #ifdef _DEBUG
@@ -221,6 +224,10 @@ void CrashHandler::shutdown() {
     delete crashHandlerPrivate;
 }
 
+void CrashHandler::setTranslationFile(const QString& path) {
+    translationFile = path == "transl_en" ? path : QFileInfo(path).absoluteFilePath();
+}
+
 void CrashHandler::runMonitorProcess(const CrashHandlerArgsHelper& helper) {
 #ifndef Q_OS_WIN
     const QString path = AppContext::getWorkingDirectoryPath() + "/ugenem";
@@ -236,7 +243,15 @@ void CrashHandler::runMonitorProcess(const CrashHandlerArgsHelper& helper) {
 
     static QMutex mutex;
     QMutexLocker lock(&mutex);
-    QProcess::startDetached(path, args);
+    QProcess monitor;
+    monitor.setProgram(path);
+    monitor.setArguments(args);
+    if (!translationFile.isEmpty()) {
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.insert("UGENE_TRANSLATION_FILE", translationFile);
+        monitor.setProcessEnvironment(environment);
+    }
+    monitor.startDetached();
 }
 
 void CrashHandler::getSubTasks(Task* t, QString& list, int lvl) {

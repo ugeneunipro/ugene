@@ -541,6 +541,7 @@ int main(int argc, char** argv) {
             }
         }
     }
+    CrashHandler::setTranslationFile(translator.isEmpty() ? QStringLiteral("transl_en") : translator.filePath());
     if (!translator.isEmpty()) {
         QCoreApplication::installTranslator(&translator);
         GObjectTypes::initTypeTranslations();

@@ -442,7 +442,7 @@
         <message>
             <location filename="../src/library/QDFindActor.cpp" line="91"/>
             <source>%1: can not find complement translation.</source>
-            <translation>%1：无法找到互补翻译。</translation>
+            <translation>%1：无法找到互补转换表。</translation>
         </message>
         <message>
             <location filename="../src/library/QDFindActor.cpp" line="97"/>
@@ -482,7 +482,7 @@
         <message>
             <location filename="../src/library/QDGcContentActor.cpp" line="158"/>
             <source>Could not find complement translation</source>
-            <translation>无法找到互补翻译</translation>
+            <translation>无法找到互补转换表</translation>
         </message>
         <message>
             <location filename="../src/library/QDGcContentActor.cpp" line="166"/>
@@ -586,7 +586,7 @@
         <message>
             <location filename="../src/library/QDFindPolyRegionsActor.cpp" line="163"/>
             <source>Could not find complement translation</source>
-            <translation>未找到互补链翻译</translation>
+            <translation>未找到互补转换表</translation>
         </message>
         <message>
             <location filename="../src/library/QDFindPolyRegionsActor.cpp" line="231"/>

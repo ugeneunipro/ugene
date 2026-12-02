@@ -1702,12 +1702,12 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../src/clustalw/ClustalWSupportRunDialog.ui"/>
             <source>Input</source>
-            <translation>输入</translation>
+            <translation>保持输入顺序</translation>
         </message>
         <message>
             <location filename="../src/clustalw/ClustalWSupportRunDialog.ui"/>
             <source>Aligned</source>
-            <translation>已比对</translation>
+            <translation>按比对结果排序</translation>
         </message>
         <message>
             <location filename="../src/clustalw/ClustalWSupportRunDialog.ui"/>
@@ -3112,11 +3112,6 @@ p, li { white-space: pre-wrap; }
             <location filename="../src/ExternalToolSupportSettingsController.cpp" line="90"/>
             <source>Not installed</source>
             <translation>未安装</translation>
-        </message>
-        <message>
-            <location filename="../src/ExternalToolSupportSettingsController.cpp" line="91"/>
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Download &lt;a href="http://ugene.net/download-all.html"&gt;&lt;span style=" text-decoration: underline; color:#1866af;"&gt;tools executables&lt;/span&gt;&lt;/a&gt; and configure the tools paths. &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;下载&lt;a href="http://ugene.net/download-all.html"&gt;&lt;span style=" text-decoration: underline; color:#1866af;"&gt;工具可执行文件&lt;/span&gt;&lt;/a&gt;并配置工具路径。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
             <location filename="../src/RnaSeqCommon.cpp" line="54"/>
@@ -7067,7 +7062,7 @@ other in a concordant alignment.</source>
         <message>
             <location filename="../src/bowtie2/Bowtie2Worker.cpp" line="223"/>
             <source>Map Reads with Bowtie2</source>
-            <translation>用 Bowtie2 比对读取序列</translation>
+            <translation>使用 Bowtie2 比对读段</translation>
         </message>
         <message>
             <location filename="../src/bowtie2/Bowtie2Worker.cpp" line="224"/>
@@ -7482,12 +7477,12 @@ other in a concordant alignment.</source>
         <message>
             <location filename="../src/bwa/BwaWorker.cpp" line="150"/>
             <source>Max gap opens</source>
-            <translation>最大空位数</translation>
+            <translation>最大空位开启次数</translation>
         </message>
         <message>
             <location filename="../src/bwa/BwaWorker.cpp" line="151"/>
             <source>Max gap opens (-o).</source>
-            <translation>最大空位数（-o）。</translation>
+            <translation>最大空位开启次数（-o）。</translation>
         </message>
         <message>
             <location filename="../src/bwa/BwaWorker.cpp" line="154"/>

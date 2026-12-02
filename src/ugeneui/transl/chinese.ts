@@ -1366,7 +1366,7 @@ Note that reloading may cause closing of some views associated with objects from
         <message>
             <location filename="../src/app_settings/logview_settings/LogSettingsGUIController.cpp" line="96"/>
             <source>&lt;&lt;all&gt;&gt;</source>
-            <translation>全部</translation>
+            <translation>&lt;&lt;全部&gt;&gt;</translation>
         </message>
         <message>
             <location filename="../src/app_settings/logview_settings/LogSettingsGUIController.cpp" line="205"/>
@@ -1909,7 +1909,7 @@ Now you can type ugene in command line to start UGENE.</source>
         <message>
             <location filename="../src/project_support/ProjectLoaderImpl.cpp" line="102"/>
             <source>Open as...</source>
-            <translation>以…打开</translation>
+            <translation>打开方式…</translation>
         </message>
         <message>
             <location filename="../src/project_support/ProjectLoaderImpl.cpp" line="113"/>
@@ -2809,11 +2809,11 @@ Use 'File-&gt;Login to Workspace' to login.</source>
         </message>
     </context>
     <context>
-        <name>UserAppsSettings</name>
+        <name>U2::UserAppsSettings</name>
         <message>
-            <location filename="../src/Main.cpp" line="553"/>
+            <location filename="../src/Main.cpp" line="558"/>
             <source>UGENE initialization started</source>
-            <translation>UGENE 初始化已启动</translation>
+            <translation>UGENE 开始初始化</translation>
         </message>
     </context>
 </TS>

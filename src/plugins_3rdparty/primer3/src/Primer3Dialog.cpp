@@ -88,6 +88,18 @@ Primer3Dialog::Primer3Dialog(ADVSequenceObjectContext* _context)
           {tr("Probe"), "Probe"},
           {tr("Recombinase Polymerase Amplification"), "Recombinase Polymerase Amplification"}}) {
     setupUi(this);
+    const char* taskNames[] = {
+        QT_TRANSLATE_NOOP("Primer3Dialog", "generic"),
+        QT_TRANSLATE_NOOP("Primer3Dialog", "pick_sequencing_primers"),
+        QT_TRANSLATE_NOOP("Primer3Dialog", "pick_primer_list"),
+        QT_TRANSLATE_NOOP("Primer3Dialog", "check_primers"),
+        QT_TRANSLATE_NOOP("Primer3Dialog", "pick_cloning_primers"),
+        QT_TRANSLATE_NOOP("Primer3Dialog", "pick_discriminative_primers"),
+    };
+    for (const char* taskName : taskNames) {
+        edit_PRIMER_TASK->addItem(QCoreApplication::translate("Primer3Dialog", taskName), QString::fromLatin1(taskName));
+    }
+
     QString helpPageId = "65930919";
     if (context == nullptr) {
         helpPageId = "96666247";
@@ -100,8 +112,8 @@ Primer3Dialog::Primer3Dialog(ADVSequenceObjectContext* _context)
     connect(saveSettingsButton, &QPushButton::clicked, this, &Primer3Dialog::sl_saveSettings);
     connect(loadSettingsButton, &QPushButton::clicked, this, &Primer3Dialog::sl_loadSettings);
     connect(cbPreset, &QComboBox::currentTextChanged, this, &Primer3Dialog::sl_presetChanged);
-    connect(edit_PRIMER_TASK, &QComboBox::currentTextChanged, this, &Primer3Dialog::sl_taskChanged);
-    connect(edit_PRIMER_TASK, &QComboBox::currentTextChanged, this, &Primer3Dialog::sl_checkComplementStateChanged);
+    connect(edit_PRIMER_TASK, &QComboBox::currentIndexChanged, this, &Primer3Dialog::sl_taskChanged);
+    connect(edit_PRIMER_TASK, &QComboBox::currentIndexChanged, this, &Primer3Dialog::sl_checkComplementStateChanged);
     connect(checkbox_PRIMER_PICK_LEFT_PRIMER, &QCheckBox::toggled, this, &Primer3Dialog::sl_checkComplementStateChanged);
     connect(checkbox_PRIMER_PICK_RIGHT_PRIMER, &QCheckBox::toggled, this, &Primer3Dialog::sl_checkComplementStateChanged);
     connect(pbCsvReportChoosePath, &QPushButton::clicked, this, &Primer3Dialog::sl_ChooseCsvReportPathButtonClicked);
@@ -725,7 +737,7 @@ bool Primer3Dialog::doDataExchange() {
     settings->setFormatOutput(checkbox_FORMAT_OUTPUT->isChecked());
     settings->setExplain(checkbox_PRIMER_EXPLAIN_FLAG->isChecked());
 
-    settings->setTaskByName(edit_PRIMER_TASK->currentText());
+    settings->setTaskByName(edit_PRIMER_TASK->currentData().toString());
 
 
     auto setPrimerCheckboxesState = [&widgetStates, this](bool state) {
@@ -955,7 +967,8 @@ void Primer3Dialog::sl_resetClicked() {
     regionSelector->reset();
 }
 
-void Primer3Dialog::sl_taskChanged(const QString& text) {
+void Primer3Dialog::sl_taskChanged() {
+    const QString taskName = edit_PRIMER_TASK->currentData().toString();
     auto setSequenceParametersEnabled = [&](bool target, bool junctionList, bool pairOk, bool excludedRegion, bool includedRegion) {
         label_SEQUENCE_TARGET->setEnabled(target);
         edit_SEQUENCE_TARGET->setEnabled(target);
@@ -979,22 +992,22 @@ void Primer3Dialog::sl_taskChanged(const QString& text) {
         edit_PRIMER_SEQUENCING_ACCURACY->setEnabled(enabled);
     };
 
-    if (text == "generic") {
+    if (taskName == "generic") {
         setSequenceParametersEnabled(true, true, true, true, true);
         setSequencingEnabled(false);
-    } else if (text == "pick_sequencing_primers") {
+    } else if (taskName == "pick_sequencing_primers") {
         setSequenceParametersEnabled(true, false, false, false, false);
         setSequencingEnabled(true);
-    } else if (text == "pick_primer_list") {
+    } else if (taskName == "pick_primer_list") {
         setSequenceParametersEnabled(true, true, true, true, true);
         setSequencingEnabled(false);
-    } else if (text == "check_primers") {
+    } else if (taskName == "check_primers") {
         setSequenceParametersEnabled(false, false, false, false, false);
         setSequencingEnabled(false);
-    } else if (text == "pick_cloning_primers") {
+    } else if (taskName == "pick_cloning_primers") {
         setSequenceParametersEnabled(false, false, false, false, true);
         setSequencingEnabled(false);
-    } else if (text == "pick_discriminative_primers") {
+    } else if (taskName == "pick_discriminative_primers") {
         setSequenceParametersEnabled(true, false, false, false, false);
         setSequencingEnabled(false);
     } else {
@@ -1029,7 +1042,7 @@ void Primer3Dialog::sl_checkComplementStateChanged() {
     QString warning;
     if (!checkbox_PRIMER_PICK_LEFT_PRIMER->isChecked() || !checkbox_PRIMER_PICK_RIGHT_PRIMER->isChecked()) {
         warning = tr("Warning: \"Check complementary\" requires left and right primers enabled (\"Main\" page).");
-    } else if (edit_PRIMER_TASK->currentText() == "pick_primer_list") {
+    } else if (edit_PRIMER_TASK->currentData().toString() == "pick_primer_list") {
         warning = tr("Warning: \"Check complementary\" requires any task but \"pick_primer_list\" (\"Main\" page).");
     }
 
@@ -1057,7 +1070,7 @@ void Primer3Dialog::sl_ChooseCsvReportPathButtonClicked() {
 void Primer3Dialog::updateNoSequenceDialogState() {
     CHECK(context == nullptr, );
 
-    edit_PRIMER_TASK->setCurrentText("check_primers");
+    edit_PRIMER_TASK->setCurrentIndex(edit_PRIMER_TASK->findData(QStringLiteral("check_primers")));
     edit_PRIMER_TASK->setEnabled(false);
     tabWidget->setTabEnabled(tabWidget->indexOf(tab_spanIntronExon), false);
     tabWidget->setTabEnabled(tabWidget->indexOf(tab_PosteriorActions), false);
@@ -1110,7 +1123,7 @@ void Primer3Dialog::saveSettings(const QString& filePath) {
     }
     stream << "SEQUENCE_QUALITY=" << edit_SEQUENCE_QUALITY->toPlainText() << Qt::endl;
 
-    stream << "PRIMER_TASK=" << edit_PRIMER_TASK->currentText() << Qt::endl;
+    stream << "PRIMER_TASK=" << edit_PRIMER_TASK->currentData().toString() << Qt::endl;
     stream << "PRIMER_TM_FORMULA=" << combobox_PRIMER_TM_FORMULA->currentIndex() << Qt::endl;
     stream << "PRIMER_SALT_CORRECTIONS=" << combobox_PRIMER_SALT_CORRECTIONS->currentIndex() << Qt::endl;
 
@@ -1230,7 +1243,10 @@ bool Primer3Dialog::loadSettings(const QString& filePath) {
             } else if (par.last() == "pick_hyb_probe_only") {
                 setPrimers2Pick(false, true, false);
             }
-            edit_PRIMER_TASK->setCurrentText(taskName);
+            const int taskIndex = edit_PRIMER_TASK->findData(taskName);
+            if (taskIndex >= 0) {
+                edit_PRIMER_TASK->setCurrentIndex(taskIndex);
+            }
         } else if (par.first() == "PRIMER_TM_FORMULA") {
             bool ok = false;
             int v = par.last().toInt(&ok);

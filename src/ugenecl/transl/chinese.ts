@@ -15,6 +15,56 @@
             <source>Dump help task</source>
             <translation>导出帮助任务</translation>
         </message>
+        <message>
+            <location filename="../src/DumpHelpTask.cpp" line="56"/>
+            <source>
+Console version of UGENE %1
+</source>
+            <translation>
+UGENE %1 命令行版
+</translation>
+        </message>
+        <message>
+            <location filename="../src/DumpHelpTask.cpp" line="57"/>
+            <source>Usage: ugene [[--task=]task_name] [--task_parameter=value] [-task_parameter value] [--option[=value]] [-option [value]]
+
+</source>
+            <translation>用法：ugene [[--task=]task_name] [--task_parameter=value] [-task_parameter value] [--option[=value]] [-option [value]]
+
+</translation>
+        </message>
+        <message>
+            <location filename="../src/DumpHelpTask.cpp" line="94"/>
+            <source>
+Options:&#32;
+</source>
+            <translation>
+选项：&#32;
+</translation>
+        </message>
+        <message>
+            <location filename="../src/DumpHelpTask.cpp" line="111"/>
+            <source>
+Available tasks:
+</source>
+            <translation>
+可用任务：
+</translation>
+        </message>
+        <message>
+            <location filename="../src/DumpHelpTask.cpp" line="128"/>
+            <source>Use ugene --help=&lt;task-name&gt; to get full help
+</source>
+            <translation>使用 ugene --help=&lt;task-name&gt; 查看完整帮助
+</translation>
+        </message>
+        <message>
+            <location filename="../src/DumpHelpTask.cpp" line="208"/>
+            <source>Parameters:
+</source>
+            <translation>参数：
+</translation>
+        </message>
     </context>
     <context>
         <name>U2::DumpLicenseTask</name>
@@ -82,6 +132,19 @@
         <message>
             <source>Summary - Number of tests: %1 | Tests passed: %2 | Tests failed: %3</source>
             <translation>汇总 - 测试数：%1 | 通过：%2 | 失败：%3</translation>
+        </message>
+    </context>
+    <context>
+        <name>U2::AppContextImpl</name>
+        <message>
+            <location filename="../src/Main.cpp" line="275"/>
+            <source>UGENE initialization started</source>
+            <translation>UGENE 开始初始化</translation>
+        </message>
+        <message>
+            <location filename="../src/Main.cpp" line="476"/>
+            <source>%1-bit version of UGENE started</source>
+            <translation>%1 位版 UGENE 已启动</translation>
         </message>
     </context>
 </TS>

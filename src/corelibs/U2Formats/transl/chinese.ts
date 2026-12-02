@@ -168,7 +168,7 @@
         <message>
             <location filename="../src/ace/AceFormat.cpp" line="306"/>
             <source>There is no read note</source>
-            <translation>没有读取注释</translation>
+            <translation>缺少读段记录。</translation>
         </message>
         <message>
             <location filename="../src/ace/AceFormat.cpp" line="314"/>
@@ -435,14 +435,6 @@
             <location filename="../src/BAMUtils.cpp" line="439"/>
             <source>Can't build the index: %1</source>
             <translation>无法构建索引：%1</translation>
-        </message>
-        <message>
-            <source>Current index urls string: "%1"</source>
-            <translation>当前索引 URL 字符串：“%1”</translation>
-        </message>
-        <message>
-            <source>Expected index urls string: "%1"</source>
-            <translation>期望的索引 URL 字符串：“%1”</translation>
         </message>
     </context>
     <context>
@@ -917,7 +909,7 @@
         <message>
             <location filename="../src/ace/AceImportUtils.cpp" line="478"/>
             <source>There is no read note</source>
-            <translation>没有 read 注释</translation>
+            <translation>缺少读段记录。</translation>
         </message>
         <message>
             <location filename="../src/ace/AceImportUtils.cpp" line="491"/>
@@ -1174,14 +1166,14 @@
             <location filename="../src/FastaFormat.cpp" line="283"/>
             <source>Loaded sequences: %1. 
 </source>
-            <translation>已加载序列：%1。
+            <translation>已加载序列：%1。&#32;
 </translation>
         </message>
         <message>
             <location filename="../src/FastaFormat.cpp" line="284"/>
             <source>Skipped sequences: %1. 
 </source>
-            <translation>已跳过序列：%1。
+            <translation>已跳过序列：%1。&#32;
 </translation>
         </message>
         <message>
@@ -1308,26 +1300,6 @@
             <location filename="../src/FpkmTrackingFormat.cpp" line="495"/>
             <source>Skipped qualifier '%1' while saving a FPKM header.</source>
             <translation>保存 FPKM 标题时跳过了修饰符'%1'。</translation>
-        </message>
-        <message>
-            <location filename="../src/FpkmTrackingFormat.cpp" line="561"/>
-            <source>FPKM Tracking Format saving error: tracking ID shouldn't be empty!</source>
-            <translation>FPKM 追踪格式保存错误：追踪 ID 不能为空！</translation>
-        </message>
-        <message>
-            <location filename="../src/FpkmTrackingFormat.cpp" line="585"/>
-            <source>FPKM Tracking Format saving error: failed to parse locus qualifier '%1', writing it to the output file anyway!</source>
-            <translation>FPKM 追踪格式保存错误：无法解析位点修饰符'%1'，仍将写入输出文件！</translation>
-        </message>
-        <message>
-            <location filename="../src/FpkmTrackingFormat.cpp" line="593"/>
-            <source>FPKM Tracking Format saving error: an annotation region (%1, %2) differs from the information stored in the 'locus' qualifier (%3, %4). Writing the 'locus' qualifier to output!</source>
-            <translation>FPKM 追踪格式保存错误：注释区域（%1，%2）与'locus'修饰符中存储的信息（%3，%4）不一致。已将'locus'修饰符写入输出！</translation>
-        </message>
-        <message>
-            <location filename="../src/FpkmTrackingFormat.cpp" line="626"/>
-            <source>FPKM Tracking Format saving error: one or more errors occurred while saving a file, see TRACE log for details!</source>
-            <translation>FPKM 追踪格式保存错误：保存文件时发生了一个或多个错误，详见 TRACE 日志！</translation>
         </message>
         <message>
             <source>FPKM Tracking Format saving: 'tracking ID' shouldn't be empty!</source>

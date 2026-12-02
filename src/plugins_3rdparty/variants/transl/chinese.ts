@@ -622,7 +622,7 @@
         <message>
             <location filename="../src/SamtoolMpileupWorker.cpp" line="940"/>
             <source>The dataset slot is not binded, only the first reference sequence against all assemblies was processed.</source>
-            <translation>数据集端口未绑定，仅处理了第一条参考序列与所有组装序列</translation>
+            <translation>数据集插槽未绑定，仅使用第一条参考序列处理了所有组装结果。</translation>
         </message>
         <message>
             <location filename="../src/SamtoolMpileupWorker.cpp" line="943"/>
