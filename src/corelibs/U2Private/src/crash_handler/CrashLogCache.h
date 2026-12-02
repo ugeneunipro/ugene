@@ -21,19 +21,32 @@
 
 #pragma once
 
+#include <QMutex>
+
 #include <U2Core/LogCache.h>
 
 namespace U2 {
 
-class CrashLogCache : public LogCache {
-    Q_OBJECT
+class U2PRIVATE_EXPORT CrashLogCache : public LogListener {
 public:
     void onMessage(const LogMessage& msg) override;
+    QString formatRecentMessages(int limit) const;
+
+    LogFilter filter;
 
 private:
+    struct Entry {
+        LogMessage first;
+        qint64 lastTime;
+        quint64 count;
+    };
+
     QString formMemInfo();
 
     static const int logMemoryInfoEvery = 20;
+    unsigned messageCount = 0;
+    mutable QMutex mutex;
+    QList<Entry> entries;
 };
 
 }  // namespace U2

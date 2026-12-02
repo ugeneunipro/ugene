@@ -9,7 +9,8 @@ message(STATUS "Resolved path: ${CMAKE_SOURCE_DIR}/cmake/PluginDescriptor.cmake"
 include(../../libs_3rdparty/samtools/Samtools-common.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/Plugin.cmake)
 
-target_link_libraries(api_tests samtools)
+target_include_directories(api_tests PRIVATE ../../corelibs/U2Private/src)
+target_link_libraries(api_tests samtools U2Private)
 
 
 

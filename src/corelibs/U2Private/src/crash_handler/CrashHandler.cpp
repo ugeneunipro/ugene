@@ -28,7 +28,6 @@
 
 #include <U2Core/AppContext.h>
 #include <U2Core/Settings.h>
-#include <U2Core/Timer.h>
 #include <U2Core/Version.h>
 
 #include "CrashHandlerArgsHelper.h"
@@ -50,7 +49,7 @@ namespace U2 {
 
 CrashHandlerPrivate* CrashHandler::crashHandlerPrivate = nullptr;
 char* CrashHandler::buffer = nullptr;
-LogCache* CrashHandler::crashLogCache = nullptr;
+CrashLogCache* CrashHandler::crashLogCache = nullptr;
 bool CrashHandler::sendCrashReports = true;
 QString CrashHandler::translationFile;
 
@@ -121,6 +120,7 @@ void CrashHandler::setupLogCache() {
     crashLogCache->filter.filters.append(LogFilterItem(ULOG_CAT_CORE_SERVICES, LogLevel_DETAILS));
     crashLogCache->filter.filters.append(LogFilterItem(ULOG_CAT_TASKS, LogLevel_DETAILS));
     crashLogCache->filter.filters.append(LogFilterItem(ULOG_CAT_USER_ACTIONS, LogLevel_TRACE));
+    LogServer::getInstance()->addListener(crashLogCache);
 }
 
 void CrashHandler::setupPrivateHandler() {
@@ -160,18 +160,7 @@ QString CrashHandler::generateReport(const QString& exceptionType, int maxReport
     const QString handlerAdditionalInfo = (crashHandlerPrivate == nullptr ? "" : crashHandlerPrivate->getAdditionalInfo());
     reportText += (handlerAdditionalInfo.isEmpty() ? "None" : handlerAdditionalInfo) + "|";
 
-    QList<LogMessage*> logMessages = crashLogCache == nullptr ? QList<LogMessage*>() : crashLogCache->messages;
-    QString messageLog;
-    if (!logMessages.isEmpty()) {
-        QList<LogMessage*>::iterator it;
-        int i;
-        for (i = 0, it = --logMessages.end(); i <= maxReportSize && it != logMessages.begin(); i++, it--) {
-            LogMessage* msg = *it;
-            messageLog.prepend("[" + GTimer::createDateTime(msg->time).toString("hh:mm:ss.zzz") + "] " + "[" + msg->categories.first() + "] " + msg->text + "\n");
-        }
-    } else {
-        messageLog += "None";
-    }
+    const QString messageLog = crashLogCache == nullptr ? QString("None") : crashLogCache->formatRecentMessages(maxReportSize);
 
     AppResourcePool* pool = AppResourcePool::instance();
     if (pool) {
