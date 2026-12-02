@@ -1,0 +1,6 @@
+<multi-test>
+    <create-temp-file url="alignment_edit_lock.aln" data="CLUSTAL W multiple sequence alignment\n\none    ATGGCCAAG\ntwo    ATGGAAAAG\n"/>
+    <load-document index="doc" url="alignment_edit_lock.aln" dir="temp" io="local_file" format="clustal"/>
+    <check-alignment-edit-lock doc="doc" mode="amino"/>
+    <check-alignment-edit-lock doc="doc" mode="pairwise"/>
+</multi-test>

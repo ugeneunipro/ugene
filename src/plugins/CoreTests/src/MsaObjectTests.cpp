@@ -23,6 +23,11 @@
 
 #include <QDomElement>
 
+#include <U2Algorithm/MsaUtilTasks.h>
+#include <U2Algorithm/PairwiseAlignmentTask.h>
+
+#include <U2Core/AppContext.h>
+#include <U2Core/DNATranslation.h>
 #include <U2Core/DNASequenceObject.h>
 #include <U2Core/DNASequenceUtils.h>
 #include <U2Core/DocumentModel.h>
@@ -89,9 +94,49 @@ Task::ReportResult GTest_CompareTwoMsa::report() {
     return ReportResult_Finished;
 }
 
+void GTest_AlignmentEditLock::init(XMLTestFormat*, const QDomElement& el) {
+    documentContext = el.attribute("doc");
+    mode = el.attribute("mode");
+}
+
+void GTest_AlignmentEditLock::prepare() {
+    auto doc = getContext<Document>(this, documentContext);
+    CHECK_EXT(doc != nullptr && doc->getObjects().size() == 1, setError("Expected an alignment document"), );
+    auto msa = qobject_cast<MsaObject*>(doc->getObjects().first());
+    CHECK_EXT(msa != nullptr && !msa->isStateLocked(), setError("Expected an editable alignment"), );
+    Task* calculation = nullptr;
+    if (mode == "amino") {
+        auto align = new AlignGObjectTask("Check amino alignment lock", TaskFlag_NoRun, msa);
+        auto translation = AppContext::getDNATranslationRegistry()->getStandardGeneticCodeTranslation(msa->getAlphabet());
+        addSubTask(new AlignInAminoFormTask(msa, align, translation->getTranslationId()));
+        calculation = align;
+    } else {
+        CHECK_EXT(mode == "pairwise", setError("Unknown alignment mode"), );
+        auto pairwise = new PairwiseAlignmentTask(TaskFlag_NoRun);
+        pairwise->lockAlignmentForUpdate(msa, msa->getRowIds());
+        addSubTask(pairwise);
+        calculation = pairwise;
+    }
+    connect(calculation, &Task::si_stateChanged, this, [this, calculation, msa]() {
+        if (calculation->isRunning()) {
+            sawLock = msa->isStateLocked();
+        }
+    });
+}
+
+Task::ReportResult GTest_AlignmentEditLock::report() {
+    CHECK_OP(stateInfo, ReportResult_Finished);
+    auto doc = getContext<Document>(this, documentContext);
+    if (!sawLock || doc->getObjects().first()->isStateLocked()) {
+        setError("The original alignment must be locked during calculation and editable afterwards");
+    }
+    return ReportResult_Finished;
+}
+
 QList<XMLTestFactory*> MsaObjectTests::createTestFactories() {
     QList<XMLTestFactory*> res;
     res.append(GTest_CompareTwoMsa::createFactory());
+    res.append(GTest_AlignmentEditLock::createFactory());
     return res;
 }
 

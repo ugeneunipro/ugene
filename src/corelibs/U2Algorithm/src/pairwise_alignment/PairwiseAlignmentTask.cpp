@@ -22,6 +22,7 @@
 #include "PairwiseAlignmentTask.h"
 
 #include <U2Core/MsaObject.h>
+#include <U2Core/U2SafePoints.h>
 
 namespace U2 {
 
