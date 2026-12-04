@@ -633,7 +633,7 @@ bool MsaRowData::isEqual(const MsaRowData& other) const {
     CHECK(getName() == other.getName(), false);
     CHECK(gaps == other.getGaps(), false);
     CHECK(sequence.alphabet == other.sequence.alphabet, false);
-    CHECK(sequence.seq == sequence.seq, false);
+    CHECK(sequence.seq == other.sequence.seq, false);
     if (!chromatogram->isEmpty() || !other.chromatogram->isEmpty()) {
         CHECK(ChromatogramUtils::checkAllFieldsEqual(chromatogram, other.chromatogram), false);
     }

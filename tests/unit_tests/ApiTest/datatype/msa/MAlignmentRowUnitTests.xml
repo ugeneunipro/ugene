@@ -85,7 +85,6 @@
     + rowsEqual_diffGapModelsGap
     + rowsEqual_diffGapModelsOffset
     + rowsEqual_diffNumOfGaps
-    + rowsEqual_diffSequences
     + ungapped_rowWithoutOffset
     + ungapped_offsetTrailing
     + crop_empty
@@ -117,5 +116,8 @@
     + replaceChars_tildasToGapsNoGaps
     + replaceChars_tildasToGapsWithGaps
     + replaceChars_trailingGaps
+
+    MsaRowUnitTests
+    + rowsEqual_diffSequences
 
 </unittest>
