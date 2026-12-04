@@ -21,13 +21,17 @@
 
 #pragma once
 
+#include <QPointer>
+
 #include <U2Algorithm/AlignmentAlgorithmsRegistry.h>
 
 #include "../msa_alignment/AbstractAlignmentTask.h"
 
 namespace U2 {
 
+class MsaObject;
 class PairwiseAlignmentTask;
+class StateLock;
 
 class U2ALGORITHM_EXPORT PairwiseAlignmentTaskSettings : public AbstractAlignmentTaskSettings {
 public:
@@ -49,8 +53,19 @@ class U2ALGORITHM_EXPORT PairwiseAlignmentTask : public AbstractAlignmentTask {
 public:
     PairwiseAlignmentTask(TaskFlags flags = TaskFlags_FOSCOE);
 
+    /** Protects the editor alignment until the task has written its result to the DB. */
+    void lockAlignmentForUpdate(MsaObject* msaObject, const QList<qint64>& rowIds);
+
 protected:
     QByteArray first;
     QByteArray second;
+
+private slots:
+    void sl_stateChanged();
+
+private:
+    QPointer<MsaObject> lockedAlignment;
+    QPointer<StateLock> alignmentLock;
+    QList<qint64> modifiedRowIds;
 };
 }  // namespace U2
