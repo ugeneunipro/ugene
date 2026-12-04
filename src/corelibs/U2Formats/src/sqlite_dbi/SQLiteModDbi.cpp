@@ -182,10 +182,10 @@ QList<QList<U2SingleModStep>> SQLiteModDbi::getModSteps(const U2DataId& masterOb
         return steps;
     }
 
-    SQLiteReadQuery qMultiStepId("SELECT id FROM MultiModStep WHERE userStepId = ?1", db, os);
+    SQLiteReadQuery qMultiStepId("SELECT id FROM MultiModStep WHERE userStepId = ?1 ORDER BY id", db, os);
     qMultiStepId.bindInt64(1, userStepId);
 
-    SQLiteReadQuery qSingleStep("SELECT id, object, otype, oextra, version, modType, details, multiStepId FROM SingleModStep WHERE multiStepId = ?1", db, os);
+    SQLiteReadQuery qSingleStep("SELECT id, object, otype, oextra, version, modType, details, multiStepId FROM SingleModStep WHERE multiStepId = ?1 ORDER BY id", db, os);
     while (qMultiStepId.step()) {
         qint64 multiStepId = qMultiStepId.getInt64(0);
 

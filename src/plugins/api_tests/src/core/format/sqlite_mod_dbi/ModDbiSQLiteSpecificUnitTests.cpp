@@ -1902,6 +1902,53 @@ IMPLEMENT_MOD_TEST(ModDbiSQLiteSpecificUnitTests, createStep_startUser) {
     CHECK_FALSE(userStepStarted, "User step must be ended!");
 }
 
+IMPLEMENT_MOD_TEST(ModDbiSQLiteSpecificUnitTests, getModSteps_creationOrder) {
+    auto dbi = ModSQLiteSpecificTestData::getSQLiteDbi();
+    auto modDbi = dbi->getSQLiteModDbi();
+    U2OpStatusImpl os;
+    auto masterId = ModSQLiteSpecificTestData::createObject(os);
+    CHECK_NO_ERROR(os);
+    auto version = dbi->getSQLiteObjectDbi()->getObjectVersion(masterId, os);
+    CHECK_NO_ERROR(os);
+
+    QList<QList<qint64>> expected;
+    {
+        U2UseCommonUserModStep userStep(dbi, masterId, os);
+        CHECK_NO_ERROR(os);
+        for (int group = 0; group < 2; ++group) {
+            U2UseCommonMultiModStep multiStep(dbi, masterId, os);
+            CHECK_NO_ERROR(os);
+            QList<qint64> ids;
+            for (int index = 0; index < 2; ++index) {
+                auto step = ModSQLiteSpecificTestData::prepareSingleStep(index, os);
+                CHECK_NO_ERROR(os);
+                modDbi->createModStep(masterId, step, os);
+                CHECK_NO_ERROR(os);
+                ids << step.id;
+            }
+            expected << ids;
+        }
+    }
+
+    auto db = dbi->getDbRef();
+    SQLiteWriteQuery("PRAGMA reverse_unordered_selects = ON", db, os).execute();
+    CHECK_NO_ERROR(os);
+    auto groups = modDbi->getModSteps(masterId, version, os);
+    U2OpStatusImpl resetStatus;
+    SQLiteWriteQuery("PRAGMA reverse_unordered_selects = OFF", db, resetStatus).execute();
+    CHECK_NO_ERROR(resetStatus);
+    CHECK_NO_ERROR(os);
+    QList<QList<qint64>> actual;
+    for (const auto& group : qAsConst(groups)) {
+        QList<qint64> ids;
+        for (const auto& step : group) {
+            ids << step.id;
+        }
+        actual << ids;
+    }
+    CHECK_TRUE(actual == expected, "History steps are out of creation order");
+}
+
 IMPLEMENT_MOD_TEST(ModDbiSQLiteSpecificUnitTests, createStep_oneUser2Multi) {
     SQLiteDbi* sqliteDbi = ModSQLiteSpecificTestData::getSQLiteDbi();
     U2OpStatusImpl os;
