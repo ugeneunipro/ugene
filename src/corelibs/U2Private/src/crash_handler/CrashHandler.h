@@ -44,8 +44,7 @@ struct ExceptionInfo {
 
 class CrashHandlerArgsHelper;
 class CrashHandlerPrivate;
-class LogCache;
-class LogMessage;
+class CrashLogCache;
 class Task;
 
 class U2PRIVATE_EXPORT CrashHandler {
@@ -74,7 +73,7 @@ private:
 
     static CrashHandlerPrivate* crashHandlerPrivate;
     static char* buffer;
-    static LogCache* crashLogCache;
+    static CrashLogCache* crashLogCache;
     static bool sendCrashReports;
     static QString translationFile;
 };

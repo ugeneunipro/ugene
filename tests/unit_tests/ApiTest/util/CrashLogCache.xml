@@ -1,0 +1,5 @@
+<unittest>
+    CrashLogCacheUnitTests
+    + reportTailWithRepeatedErrors
+    + onlyAdjacentIdenticalErrors
+</unittest>
