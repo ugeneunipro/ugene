@@ -863,6 +863,10 @@ void MaEditorNameList::sl_editSequenceName() {
     QString newName = GUIUtils::getTextWithDialog(title, tr("New name:"), curName, ok, editor->getWidget());
 
     if (ok && !newName.isEmpty() && curName != newName) {
+        if (!isMca && maObj->getAlignment()->getRowNames().contains(newName)) {
+            NotificationStack::addNotification(tr("The name '%1' is already used in this alignment.").arg(newName), NotificationType::Warning_Not);
+            return;
+        }
         emit si_sequenceNameChanged(curName, newName);
         maObj->renameRow(maRowIndex, newName);
     }
