@@ -20,12 +20,10 @@
  */
 
 #include "DnaStatisticsTests.h"
-#include <atomic>
 #include <cmath>
-#include <future>
-#include <thread>
 #include <utility>
-#include <vector>
+
+#include <QAtomicInt>
 
 #include <U2Algorithm/RoughTmCalculatorCmdFactory.h>
 #include <U2Algorithm/TmCalculatorRegistry.h>
@@ -309,7 +307,7 @@ public:
         : TmCalculator({{"offset", offset}}) {
     }
 
-    std::atomic<int> calls {0};
+    QAtomicInt calls {0};
 
 protected:
     double calculateMeltingTemperature(const QByteArray& sequence) override {
@@ -375,30 +373,32 @@ QString testTemperatureCache() {
         return "Temperature cache did not evict old sequences";
     }
 
-    CacheProbeTmCalculator shared;
-    std::vector<std::future<bool>> workers;
-    for (int worker = 0; worker < 4; ++worker) {
-        workers.push_back(std::async(std::launch::async, [&shared, worker] {
-            for (int i = 0; i < 500; ++i) {
-                QByteArray sequence(100, 'A');
-                const int id = (i + worker) % 64;
-                for (int j = 0; j < 3; ++j) {
-                    sequence[j] = "ACGT"[(id >> (2 * j)) & 3];
-                }
-                if (shared.getMeltingTemperature(sequence) != sequence.size() + sequence.count('G')) {
-                    return false;
-                }
-            }
-            return true;
-        }));
-    }
-    for (auto& worker : workers) {
-        if (!worker.get()) {
-            return "Concurrent temperature-cache access returned an incorrect value";
-        }
-    }
     return {};
 }
+
+class TemperatureCacheAccessTask : public Task {
+public:
+    TemperatureCacheAccessTask(const QSharedPointer<CacheProbeTmCalculator>& calculator, int worker)
+        : Task("Concurrent temperature-cache access", TaskFlag_None), calculator(calculator), worker(worker) {
+    }
+
+    void run() override {
+        for (int i = 0; i < 500; ++i) {
+            CHECK(!isCanceled(), );
+            QByteArray sequence(100, 'A');
+            const int id = (i + worker) % 64;
+            for (int j = 0; j < 3; ++j) {
+                sequence[j] = "ACGT"[(id >> (2 * j)) & 3];
+            }
+            CHECK_EXT(calculator->getMeltingTemperature(sequence) == sequence.size() + sequence.count('G'),
+                      setError("Concurrent temperature-cache access returned an incorrect value"), );
+        }
+    }
+
+private:
+    QSharedPointer<CacheProbeTmCalculator> calculator;
+    int worker;
+};
 
 class CountingTmCalculator : public TmCalculator {
 public:
@@ -445,11 +445,43 @@ QString testDegenerateTemperature() {
     return {};
 }
 
-QString testPrimer3Concurrency() {
-    const auto factory = AppContext::getTmCalculatorRegistry()->getById("primer3-tm-algorithm");
-    if (factory == nullptr) {
-        return "Primer3 temperature calculator is not registered";
+class Primer3TemperatureTask : public Task {
+public:
+    Primer3TemperatureTask(TmCalculatorFactory* factory, const QVariantMap& settings, const QList<QByteArray>& sequences, const QList<double>& expected)
+        : Task("Concurrent Primer3 temperature calculation", TaskFlag_None), factory(factory), settings(settings), sequences(sequences), expected(expected) {
     }
+
+    void run() override {
+        for (int round = 0; round < 256; ++round) {
+            CHECK(!isCanceled(), );
+            // A fresh instance keeps every sequence cold in the cache.
+            const auto calculator = factory->createCalculator(settings);
+            for (int i = 0; i < sequences.size(); ++i) {
+                const double actual = calculator->getMeltingTemperature(sequences.at(i));
+                const double reference = expected.at(i);
+                if (!std::isfinite(actual) || std::abs(actual - reference) > 1e-9) {
+                    setError(QString("Concurrent Primer3 mismatch: salt=%1, round=%2, sequence=%3, expected=%4, actual=%5")
+                                 .arg(settings.value("salt_conc").toInt())
+                                 .arg(round)
+                                 .arg(i)
+                                 .arg(reference, 0, 'g', 17)
+                                 .arg(actual, 0, 'g', 17));
+                    return;
+                }
+            }
+        }
+    }
+
+private:
+    TmCalculatorFactory* factory;
+    QVariantMap settings;
+    QList<QByteArray> sequences;
+    QList<double> expected;
+};
+
+void preparePrimer3ConcurrencyTest(Task* test) {
+    const auto factory = AppContext::getTmCalculatorRegistry()->getById("primer3-tm-algorithm");
+    CHECK_EXT(factory != nullptr, test->setError("Primer3 temperature calculator is not registered"), );
     QList<QByteArray> sequences;
     for (int i = 0; i < 64; ++i) {
         QByteArray sequence("ACGTCAGTACGATCGTACGA");
@@ -458,60 +490,20 @@ QString testPrimer3Concurrency() {
         }
         sequences << sequence;
     }
-    QList<QVariantMap> configurations;
-    QList<QList<double>> expected;
     for (int salt : {0, 5, 10, 20, 50, 75, 100, 200}) {
         auto settings = factory->createDefaultSettings();
         settings["salt_correction"] = 2;
         settings["salt_conc"] = salt;
-        configurations << settings;
         const auto calculator = factory->createCalculator(settings);
         QList<double> temperatures;
         for (const auto& sequence : std::as_const(sequences)) {
             const double temperature = calculator->getMeltingTemperature(sequence);
-            if (!std::isfinite(temperature) || temperature == TmCalculator::INVALID_TM) {
-                return "Invalid serial Primer3 reference temperature";
-            }
+            CHECK_EXT(std::isfinite(temperature) && temperature != TmCalculator::INVALID_TM,
+                      test->setError("Invalid serial Primer3 reference temperature"), );
             temperatures << temperature;
         }
-        expected << temperatures;
+        test->addSubTask(new Primer3TemperatureTask(factory, settings, sequences, temperatures));
     }
-
-    std::atomic<bool> start {false};
-    std::vector<std::future<QString>> workers;
-    for (int worker = 0; worker < configurations.size(); ++worker) {
-        workers.push_back(std::async(std::launch::async, [&, worker] {
-            while (!start.load(std::memory_order_acquire)) {
-                std::this_thread::yield();
-            }
-            for (int round = 0; round < 256; ++round) {
-                // A fresh instance keeps every sequence cold in the cache.
-                const auto calculator = factory->createCalculator(configurations.at(worker));
-                for (int i = 0; i < sequences.size(); ++i) {
-                    const double actual = calculator->getMeltingTemperature(sequences.at(i));
-                    const double reference = expected.at(worker).at(i);
-                    if (!std::isfinite(actual) || std::abs(actual - reference) > 1e-9) {
-                        return QString("Concurrent Primer3 mismatch: salt=%1, round=%2, sequence=%3, expected=%4, actual=%5")
-                            .arg(configurations.at(worker).value("salt_conc").toInt())
-                            .arg(round)
-                            .arg(i)
-                            .arg(reference, 0, 'g', 17)
-                            .arg(actual, 0, 'g', 17);
-                    }
-                }
-            }
-            return QString();
-        }));
-    }
-    start.store(true, std::memory_order_release);
-    QString error;
-    for (auto& worker : workers) {
-        const auto result = worker.get();
-        if (error.isEmpty()) {
-            error = result;
-        }
-    }
-    return error;
 }
 
 }  // namespace
@@ -520,14 +512,20 @@ void GTest_TmCalculator::init(XMLTestFormat*, const QDomElement& element) {
     scenario = element.attribute("scenario");
 }
 
-void GTest_TmCalculator::run() {
+void GTest_TmCalculator::prepare() {
+    setMaxParallelSubtasks(MAX_PARALLEL_SUBTASKS_AUTO);
     QString error;
     if (scenario == "temperature_cache") {
         error = testTemperatureCache();
+        CHECK_EXT(error.isEmpty(), setError(error), );
+        const auto calculator = QSharedPointer<CacheProbeTmCalculator>::create();
+        for (int worker = 0; worker < 4; ++worker) {
+            addSubTask(new TemperatureCacheAccessTask(calculator, worker));
+        }
     } else if (scenario == "degenerate_temperature") {
         error = testDegenerateTemperature();
     } else if (scenario == "primer3_concurrency") {
-        error = testPrimer3Concurrency();
+        preparePrimer3ConcurrencyTest(this);
     } else {
         error = "Unknown temperature test scenario: " + scenario;
     }
