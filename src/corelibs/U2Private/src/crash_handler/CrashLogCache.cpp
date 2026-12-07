@@ -21,18 +21,67 @@
 
 #include "CrashLogCache.h"
 
+#include <chrono>
+#include <mutex>
+
 #include <U2Core/AppResources.h>
+#include <U2Core/Timer.h>
 #include <U2Core/U2SqlHelpers.h>
 
 namespace U2 {
 
 void CrashLogCache::onMessage(const LogMessage& msg) {
-    static int count = 0;
-    if (!(count++ % logMemoryInfoEvery)) {
+    if (!(messageCount++ % logMemoryInfoEvery)) {
         cmdLog.trace(formMemInfo());
     }
 
-    LogCache::onMessage(msg);
+    if (!filter.isEmpty() && !filter.matches(msg)) {
+        return;
+    }
+
+    QMutexLocker locker(&mutex);
+    if (msg.level == LogLevel_ERROR && !entries.isEmpty()) {
+        Entry& last = entries.last();
+        if (last.first.level == LogLevel_ERROR && last.first.categories == msg.categories && last.first.text == msg.text) {
+            last.lastTime = msg.time;
+            ++last.count;
+            return;
+        }
+    }
+    if (entries.size() == MAX_CACHE_SIZE) {
+        entries.removeFirst();
+    }
+    entries.append(Entry{msg, msg.time, 1});
+}
+
+QString CrashLogCache::formatRecentMessages(int limit) const {
+    QList<Entry> snapshot;
+    {
+        // A thread interrupted by the crash may still hold the cache lock.
+        std::unique_lock<QMutex> locker(mutex, std::chrono::milliseconds(20));
+        if (!locker.owns_lock()) {
+            return "Log cache is busy";
+        }
+        snapshot = entries;
+    }
+    if (snapshot.isEmpty()) {
+        return "None";
+    }
+
+    QString result;
+    for (qsizetype i = qMax<qsizetype>(0, snapshot.size() - limit); i < snapshot.size(); ++i) {
+        const Entry& entry = snapshot.at(i);
+        QString time = GTimer::createDateTime(entry.first.time).toString("hh:mm:ss.zzz");
+        if (entry.count > 1) {
+            time += QChar(0x2013) + GTimer::createDateTime(entry.lastTime).toString("hh:mm:ss.zzz");
+        }
+        result += "[" + time + "] [" + entry.first.categories.first() + "] " + entry.first.text;
+        if (entry.count > 1) {
+            result += QString(" (%1 times)").arg(entry.count);
+        }
+        result += '\n';
+    }
+    return result;
 }
 
 QString CrashLogCache::formMemInfo() {
