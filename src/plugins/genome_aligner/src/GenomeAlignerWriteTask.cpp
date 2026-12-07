@@ -50,7 +50,9 @@ void GenomeAlignerWriteTask::addResult(SearchQuery* qu) {
 }
 
 void GenomeAlignerWriteTask::setFinished() {
+    waitMutex.lock();
     end = true;
+    waitMutex.unlock();
     waiter.wakeAll();
 }
 
@@ -71,12 +73,18 @@ void GenomeAlignerWriteTask::flush() {
 void GenomeAlignerWriteTask::run() {
     stateInfo.setProgress(0);
     try {
-        do {
+        while (true) {
             waitMutex.lock();
             writing = false;
+            // Check 'end' under the same mutex it is set with, so a wake-up can not be lost.
+            if (end) {
+                waitMutex.unlock();
+                break;
+            }
             waiter.wait(&waitMutex);
             if (end) {
                 writing = false;
+                waitMutex.unlock();
                 break;
             }
 
@@ -93,7 +101,7 @@ void GenomeAlignerWriteTask::run() {
                 setReadWritten(data.qu, data.qu->getRevCompl());
             }
             writeMutex.unlock();
-        } while (!end);
+        }
     } catch (const QString& exeptionMessage) {
         setError(exeptionMessage);
     }
