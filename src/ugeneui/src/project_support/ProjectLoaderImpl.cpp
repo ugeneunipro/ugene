@@ -29,7 +29,7 @@
 
 #include <U2Core/BaseDocumentFormats.h>
 #include <U2Core/CMDLineCoreOptions.h>
-#include <U2Core/CMDLineUtils.h>
+#include <U2Core/CMDLineRegistry.h>
 #include <U2Core/CollectionUtils.h>
 #include <U2Core/DocumentImport.h>
 #include <U2Core/FileFilters.h>
@@ -659,10 +659,12 @@ Task* ProjectLoaderImpl::createProjectLoadingTask(const GUrl& url, const QVarian
     CHECK(!msgBox.isNull(), nullptr);
 
     if (msgBox->clickedButton() == newWindow) {
-        QStringList params = CMDLineRegistryUtils::getPureValues(0);
-        params.append("--" + CMDLineCoreOptions::INI_FILE + "=" + AppContext::getSettings()->fileName());
-        bool b = QProcess::startDetached(params.first(), QStringList() << url.getURLString() << params[1]);
-        if (!b) {
+        QStringList arguments = {url.getURLString()};
+        const QString iniFile = AppContext::getCMDLineRegistry()->getParameterValue(CMDLineCoreOptions::INI_FILE);
+        if (!iniFile.isEmpty()) {
+            arguments << "--" + CMDLineCoreOptions::INI_FILE + "=" + iniFile;
+        }
+        if (!QProcess::startDetached(QCoreApplication::applicationFilePath(), arguments)) {
             coreLog.error(tr("Failed to open new instance of UGENE"));
         }
         return nullptr;
