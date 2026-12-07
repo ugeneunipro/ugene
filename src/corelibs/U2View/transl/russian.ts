@@ -5406,6 +5406,11 @@ Directory Path: %1</source>
         <source>New name:</source>
         <translation>Новое имя:</translation>
     </message>
+    <message>
+        <location filename="../src/ov_msa/MaEditorNameList.cpp" line="867"/>
+        <source>The name &apos;%1&apos; is already used in this alignment.</source>
+        <translation>Имя «%1» уже используется в этом выравнивании.</translation>
+    </message>
 </context>
 <context>
     <name>U2::MaEditorSequenceArea</name>

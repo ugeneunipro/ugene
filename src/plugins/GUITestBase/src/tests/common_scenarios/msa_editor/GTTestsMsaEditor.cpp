@@ -467,6 +467,14 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
     GTKeyboardDriver::keyClick(Qt::Key_F2);
     GTUtilsTaskTreeView::waitTaskFinished();
 
+    const QStringList names = GTUtilsMSAEditorSequenceArea::getNameList();
+    QStringList otherNames = names;
+    otherNames.removeAll("Sequence_a");
+    GTUtilsDialog::waitForDialog(new RenameSequenceFiller(otherNames.first(), "Sequence_a"));
+    GTKeyboardDriver::keyClick(Qt::Key_F2);
+    GTUtilsTaskTreeView::waitTaskFinished();
+    CHECK_SET_ERR(GTUtilsMSAEditorSequenceArea::getNameList() == names, "Duplicate rename changed the alignment");
+
     // Rename Sequence_a -> Sequence_a: must be a no-op.
     GTUtilsDialog::waitForDialog(new RenameSequenceFiller("Sequence_a", "Sequence_a"));
     GTKeyboardDriver::keyClick(Qt::Key_F2);
