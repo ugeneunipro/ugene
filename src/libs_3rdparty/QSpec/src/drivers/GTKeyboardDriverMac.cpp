@@ -29,6 +29,7 @@
 
 #    include "GTGlobals.h"
 #    include "GTKeyboardDriver.h"
+#    include "GTQtInputDriver.h"
 
 namespace HI {
 
@@ -304,6 +305,9 @@ static bool keyReleaseMac(CGKeyCode key, int attempt = 1) {  // NOLINT(misc-no-r
 }
 
 bool GTKeyboardDriver::keyPress(char origKey, Qt::KeyboardModifiers modifiers) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::keyEvent(true, origKey, modifiers);
+    }
     if (isEnableDetailedKeyboardLog()) {
         printf("GTKeyboardDriver::keyPress before %c\n", origKey);
         dumpState("before press");
@@ -330,6 +334,9 @@ bool GTKeyboardDriver::keyPress(char origKey, Qt::KeyboardModifiers modifiers) {
 }
 
 bool GTKeyboardDriver::keyRelease(char origKey, Qt::KeyboardModifiers modifiers) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::keyEvent(false, origKey, modifiers);
+    }
     if (isEnableDetailedKeyboardLog()) {
         printf("GTKeyboardDriver::keyRelease before %c\n", origKey);
         dumpState("before release");
@@ -353,6 +360,9 @@ bool GTKeyboardDriver::keyRelease(char origKey, Qt::KeyboardModifiers modifiers)
 }
 
 bool GTKeyboardDriver::keyPress(Qt::Key qtKey, Qt::KeyboardModifiers modifiers) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::keyEvent(true, qtKey, modifiers);
+    }
     if (isEnableDetailedKeyboardLog()) {
         printf("GTKeyboardDriver::QtKey press %d, modifiers: %d\n", qtKey, (int)modifiers);
         dumpState("before press");
@@ -369,6 +379,9 @@ bool GTKeyboardDriver::keyPress(Qt::Key qtKey, Qt::KeyboardModifiers modifiers) 
 }
 
 bool GTKeyboardDriver::keyRelease(Qt::Key qtKey, Qt::KeyboardModifiers modifiers) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::keyEvent(false, qtKey, modifiers);
+    }
     if (isEnableDetailedKeyboardLog()) {
         printf("GTKeyboardDriver::QtKey release %d, modifiers: %d\n", qtKey, (int)modifiers);
         dumpState("before release");
@@ -432,6 +445,10 @@ GTKeyboardDriver::keys::keys() {
 }
 
 void GTKeyboardDriver::releasePressedKeys() {
+    if (GTQtInputDriver::isEnabled()) {
+        GTQtInputDriver::releaseKeys();
+        return;
+    }
     auto state = CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState);
     if (state & kCGEventFlagMaskShift) {
         keyReleaseMac(kVK_Shift);

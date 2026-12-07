@@ -24,6 +24,7 @@
 #include <QtGui/QCursor>
 
 #include "GTMouseDriver.h"
+#include "GTQtInputDriver.h"
 
 #ifdef Q_OS_DARWIN
 #    include <ApplicationServices/ApplicationServices.h>
@@ -60,6 +61,9 @@ static bool waitForCursorPosition(const QPoint& expected) {
 }
 
 bool GTMouseDriver::moveTo(const QPoint& p) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::moveTo(p);
+    }
     qDebug("GTMouseDriver::moveTo %d %d", p.x(), p.y());
     DRIVER_CHECK(isPointInsideScreen(p), QString("moveTo: Invalid coordinates %1 %2").arg(p.x()).arg(p.y()));
 
@@ -85,6 +89,9 @@ bool GTMouseDriver::moveTo(const QPoint& p) {
 }
 
 bool GTMouseDriver::press(Qt::MouseButton button) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::press(button);
+    }
     QPoint mousePos = QCursor::pos();
     CGEventType eventType;
     CGMouseButton btn;
@@ -115,6 +122,9 @@ bool GTMouseDriver::press(Qt::MouseButton button) {
 }
 
 bool GTMouseDriver::release(Qt::MouseButton button) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::release(button);
+    }
     QPoint mousePos = QCursor::pos();
     CGEventType eventType;
     CGMouseButton btn;
@@ -145,6 +155,9 @@ bool GTMouseDriver::release(Qt::MouseButton button) {
 }
 
 bool GTMouseDriver::scroll(int value) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::scroll(value);
+    }
     int wheelDeviceCount = 1;
     int wheelDevice1Change = value > 0 ? 1 : -1;
     for (int i = 0; i < qAbs(value); i++) {
@@ -159,6 +172,10 @@ bool GTMouseDriver::scroll(int value) {
 }
 
 void GTMouseDriver::releasePressedButtons() {
+    if (GTQtInputDriver::isEnabled()) {
+        GTQtInputDriver::releaseButtons();
+        return;
+    }
     //    The code below was tested and had shown no benefits in July, 2023.
     //    release(Qt::LeftButton);
     //    release(Qt::RightButton);

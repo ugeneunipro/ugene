@@ -28,6 +28,7 @@
 
 #include "drivers/GTKeyboardDriver.h"
 #include "drivers/GTMouseDriver.h"
+#include "drivers/GTQtInputDriver.h"
 #include "primitives/GTWidget.h"
 
 namespace HI {
@@ -75,8 +76,26 @@ static void selectItemWithKeyboardMac(QComboBox* comboBox, int index) {
     GT_CHECK(popupVisible, "Combo box popup did not open; refusing to send Enter to its parent dialog");
     GT_CHECK(currentIndex >= 0, "Combo box popup has no current item");
 
+    // Arrow navigation skips separators and disabled/group-header rows.
+    // Count actual selectable rows, not the distance between model indexes.
+    int keyCount = 0;
+    GTThread::runInMainThread([&]() {
+        GT_CHECK(!guardedCombo.isNull(), "Combo box was destroyed before navigation");
+        const int direction = index > currentIndex ? 1 : -1;
+        const auto model = guardedCombo->model();
+        const auto root = guardedCombo->rootModelIndex();
+        for (int row = currentIndex + direction; row != index + direction; row += direction) {
+            const auto flags = model->flags(model->index(row, guardedCombo->modelColumn(), root));
+            const bool selectable = flags.testFlag(Qt::ItemIsEnabled) && flags.testFlag(Qt::ItemIsSelectable);
+            GT_CHECK(row != index || selectable, "Requested combo box item is not selectable");
+            if (selectable) {
+                ++keyCount;
+            }
+        }
+    });
+    GT_CHECK(!GTGlobals::getOpStatus().hasError(), "Can't inspect combo box navigation");
     Qt::Key key = index > currentIndex ? Qt::Key_Down : Qt::Key_Up;
-    for (int i = 0; i < qAbs(index - currentIndex); i++) {
+    for (int i = 0; i < keyCount; i++) {
         GTKeyboardDriver::keyClick(key);
         GTThread::waitForMainThread();
     }
@@ -91,8 +110,54 @@ static void selectItemWithKeyboardMac(QComboBox* comboBox, int index) {
 }
 #endif
 
+// Keep input on the test thread: GUI callbacks only inspect or scroll the
+// lazily created popup. A click can itself open a nested event loop.
+static void selectItemWithMouseQt(QComboBox* comboBox, int index) {
+    QPointer<QComboBox> combo(comboBox);
+    bool selected = false;
+    bool popupVisible = false;
+    QPoint arrow;
+    GTThread::runInMainThread([&] {
+        GT_CHECK(index >= 0 && index < combo->count(), "Invalid combo box index");
+        selected = combo->currentIndex() == index;
+        popupVisible = combo->view()->isVisible();
+        if (combo->isEditable()) arrow = QPoint(combo->width() - 10, 10);
+    });
+    if (selected) return;
+    if (!popupVisible) GTWidget::click(combo, Qt::LeftButton, arrow);
+    QPointer<QAbstractItemView> view;
+    QModelIndex modelIndex;
+    GTThread::runInMainThread([&] {
+        GT_CHECK(combo, "Combo box was destroyed while opening its popup");
+        view = combo->view();
+        GT_CHECK(view->isVisible(), "Combo box popup did not open");
+        modelIndex = combo->model()->index(index, combo->modelColumn(), combo->rootModelIndex());
+        auto flags = modelIndex.flags();
+        GT_CHECK(flags.testFlag(Qt::ItemIsEnabled) && flags.testFlag(Qt::ItemIsSelectable), "Combo box item is not selectable");
+        view->scrollTo(modelIndex);
+    });
+    GTThread::waitForMainThread();
+    QPointer<QWidget> viewport;
+    QPoint position;
+    GTThread::runInMainThread([&] {
+        GT_CHECK(view && view->isVisible(), "Combo box popup closed before selection");
+        viewport = view->viewport();
+        const QRect visible = view->visualRect(modelIndex).intersected(viewport->rect());
+        GT_CHECK(!visible.isEmpty(), "Combo box item is outside its viewport");
+        position = visible.center();
+    });
+    GTWidget::click(viewport, Qt::LeftButton, position);
+    GTThread::runInMainThread([&] {
+        GT_CHECK(combo && combo->currentIndex() == index, "Combo box did not select the requested item");
+    });
+}
+
 void GTComboBox::selectItemByIndex(QComboBox* comboBox, int index, GTGlobals::UseMethod method) {
     GT_CHECK(comboBox != nullptr, "QComboBox* == NULL");
+    if (GTQtInputDriver::isEnabled() && !GTThread::isMainThread() && method == GTGlobals::UseMouse) {
+        selectItemWithMouseQt(comboBox, index);
+        return;
+    }
 #ifdef Q_OS_DARWIN
     if (!GTThread::isMainThread() && (method == GTGlobals::UseKey || method == GTGlobals::UseKeyBoard)) {
         selectItemWithKeyboardMac(comboBox, index);
@@ -168,8 +233,24 @@ void GTComboBox::selectItemByIndex(QComboBox* comboBox, int index, GTGlobals::Us
 
 void GTComboBox::selectItemByText(QComboBox* comboBox, const QString& text, GTGlobals::UseMethod method) {
     GT_CHECK(comboBox != nullptr, "QComboBox* == NULL");
-    int index = comboBox->findText(text, Qt::MatchExactly);
-    GT_CHECK(index != -1, "Text " + text + " was not found");
+    int index = -1;
+    GTThread::runInMainThread([&] {
+        // Group headers may have the same text as an item. Select only rows
+        // reachable by the user; grouped delegates may pad the display text.
+        for (bool trim : {false, true}) {
+            for (int row = 0; row < comboBox->count(); ++row) {
+                const auto modelIndex = comboBox->model()->index(row, comboBox->modelColumn(), comboBox->rootModelIndex());
+                const auto flags = comboBox->model()->flags(modelIndex);
+                const QString itemText = trim ? comboBox->itemText(row).trimmed() : comboBox->itemText(row);
+                if (flags.testFlag(Qt::ItemIsEnabled) && flags.testFlag(Qt::ItemIsSelectable)
+                    && itemText == text) {
+                    index = row;
+                    return;
+                }
+            }
+        }
+    });
+    GT_CHECK(index != -1, "Selectable text " + text + " was not found");
     selectItemByIndex(comboBox, index, method);
 }
 

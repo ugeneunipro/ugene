@@ -30,12 +30,17 @@
 #include <QPointer>
 #include <QProgressBar>
 #include <QScreen>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QStyle>
 #include <QTextBrowser>
+#include <QToolBar>
+#include <QToolButton>
 #include <QWindow>
 
 #include "drivers/GTMouseDriver.h"
+#include "drivers/GTQtInputDriver.h"
+#include "primitives/GTMenu.h"
 #include "utils/GTThread.h"
 #include "utils/GTUtilsText.h"
 
@@ -45,6 +50,62 @@ namespace HI {
 void GTWidget::click(QWidget* widget, Qt::MouseButton mouseButton, QPoint p) {
     GT_CHECK(widget != nullptr, "widget is NULL");
 
+    if (p.isNull() && mouseButton == Qt::LeftButton && GTQtInputDriver::isEnabled()) {
+        QPointer<QToolButton> extension;
+        QPointer<QAction> overflowAction;
+        GTThread::runInMainThread([&] {
+            auto button = qobject_cast<QToolButton*>(widget);
+            auto toolbar = button ? qobject_cast<QToolBar*>(button->parentWidget()) : nullptr;
+            if (toolbar && toolbar->isVisible() && !button->isVisible() && button->defaultAction()) {
+                auto candidate = toolbar->findChild<QToolButton*>("qt_toolbar_ext_button", Qt::FindDirectChildrenOnly);
+                if (candidate && candidate->isVisible()) {
+                    extension = candidate;
+                    overflowAction = button->defaultAction();
+                }
+            }
+        });
+        if (extension && overflowAction) {
+            // A hidden toolbar button is reachable through its overflow menu.
+            // Exercise that UI instead of clicking an empty geometry at (0, 0).
+            click(extension);
+            bool buttonVisible = false;
+            GTThread::runInMainThread([&] { buttonVisible = widget->isVisible(); });
+            if (!buttonVisible) {
+                auto menu = getActivePopupMenu();
+                GT_CHECK(menu != nullptr && overflowAction, "Toolbar overflow action is unavailable");
+                GTMenu::clickMenuItem(menu, overflowAction->text(), GTGlobals::UseMouse, true);
+                GTThread::waitForMainThread();
+                return;
+            }
+        }
+    }
+
+    if (p.isNull() && GTQtInputDriver::isEnabled()) {
+        QPointer<QWidget> guardedWidget(widget);
+        GTThread::runInMainThread([&] {
+            GT_CHECK(guardedWidget, "Widget was destroyed before scrolling to it");
+            // Reveal clipped controls before computing the click position.
+            // Work from the innermost scroll area outwards for nested panels.
+            for (auto parent = guardedWidget->parentWidget(); parent; parent = parent->parentWidget()) {
+                auto scrollArea = qobject_cast<QScrollArea*>(parent);
+                if (scrollArea && scrollArea->widget() && scrollArea->widget()->isAncestorOf(guardedWidget)) {
+                    QRect targetRect(guardedWidget->mapTo(scrollArea->viewport(), QPoint()), guardedWidget->size());
+                    if (!targetRect.intersects(scrollArea->viewport()->rect())) {
+                        scrollArea->ensureWidgetVisible(guardedWidget);
+                    }
+                }
+                if (parent->isWindow()) {
+                    break;
+                }
+            }
+        });
+    }
+    if (GTQtInputDriver::isEnabled()) {
+        const bool clicked = GTQtInputDriver::clickWidget(widget, mouseButton, p);
+        GT_CHECK(clicked, "Qt widget click failed");
+        GTThread::waitForMainThread();
+        return;
+    }
     if (p.isNull()) {
         p = getWidgetVisibleCenter(widget);
         // TODO: this is a fast fix
@@ -237,21 +298,30 @@ QPoint GTWidget::getWidgetVisibleCenter(QWidget* widget) {
 
 QPoint GTWidget::getWidgetVisibleCenterGlobal(QWidget* widget) {
     GT_CHECK_RESULT(widget != nullptr, "getWidgetVisibleCenterGlobal: widget is null!", {});
-    QRect rect = widget->rect();
-    QRect gRect(widget->mapToGlobal(rect.topLeft()), rect.size());
-    // A top-level window is not clipped by its owner (for example, a dialog's main window).
-    QWidget* parent = widget->isWindow() ? nullptr : widget->parentWidget();
-    while (parent) {
-        QRect pRect = parent->rect();
-        QRect gParentRect(parent->mapToGlobal(pRect.topLeft()), pRect.size());
-
-        gRect = gRect.intersected(gParentRect);
-        if (parent->isWindow()) {
-            break;
+    QPoint result;
+    QPointer<QWidget> guardedWidget(widget);
+    GTThread::runInMainThread([&] {
+        GT_CHECK(!guardedWidget.isNull(), "Widget was destroyed before reading its geometry");
+        QRect rect = guardedWidget->rect();
+        QRect visibleRect(guardedWidget->mapToGlobal(rect.topLeft()), rect.size());
+        QWidget* parent = guardedWidget->isWindow() ? nullptr : guardedWidget->parentWidget();
+        while (parent) {
+            QRect parentRect(parent->mapToGlobal(QPoint()), parent->size());
+            visibleRect = visibleRect.intersected(parentRect);
+            if (parent->isWindow()) {
+                break;
+            }
+            parent = parent->parentWidget();
         }
-        parent = parent->parentWidget();
-    }
-    return gRect.center();
+        if (visibleRect.isEmpty()) {
+            for (QWidget* current = guardedWidget; current; current = current->isWindow() ? nullptr : current->parentWidget()) {
+                qInfo() << "Empty click geometry:" << current << current->geometry() << "visible" << current->isVisible();
+            }
+        }
+        GT_CHECK(!visibleRect.isEmpty(), QString("Widget '%1' has no visible area to click").arg(guardedWidget->objectName()));
+        result = visibleRect.center();
+    });
+    return result;
 }
 
 QAbstractButton* GTWidget::findButtonByText(const QString& text, QWidget* parentWidget, const GTGlobals::FindOptions& options) {
@@ -481,6 +551,24 @@ void GTWidget::resizeWidget(QWidget* widget, const QSize& size) {
     GT_CHECK(screen, "No primary screen available");
     QRect displayRect = screen->geometry();
     GT_CHECK((displayRect.width() >= size.width()) && (displayRect.height() >= size.height()), "Specified the size larger than the size of the screen");
+
+    if (GTQtInputDriver::isEnabled()) {
+        // Window decorations belong to the window manager, outside Qt Test's
+        // event routing. Resize through Qt and let normal resize/layout events run.
+        QPointer<QWidget> guardedWidget(widget);
+        QSize expectedSize;
+        GTThread::runInMainThread([&] {
+            GT_CHECK(!guardedWidget.isNull(), "Widget was destroyed before resize");
+            expectedSize = size.expandedTo(guardedWidget->minimumSize()).boundedTo(guardedWidget->maximumSize());
+            guardedWidget->resize(size);
+        });
+        GTThread::waitForMainThread();
+        GTThread::runInMainThread([&] {
+            GT_CHECK(!guardedWidget.isNull(), "Widget was destroyed during resize");
+            GT_CHECK(guardedWidget->size() == expectedSize, "Widget did not reach the requested size");
+        });
+        return;
+    }
 
     bool isRequiredPositionFound = false;
     QSize oldSize = widget->size();

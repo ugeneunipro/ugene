@@ -20,6 +20,7 @@
  */
 
 #include "primitives/GTMenu.h"
+#include "drivers/GTQtInputDriver.h"
 #include <utils/GTThread.h>
 
 #include <QApplication>
@@ -178,9 +179,12 @@ QAction* GTMenu::clickMenuItem(const QMenu* menu, const QString& itemName, GTGlo
             QPoint firstMoveTo = isVerticalMenu ? QPoint(cursorPosition.x(), actionPosition.y()) :  // move by Y first
                                      QPoint(actionPosition.x(), cursorPosition.y());  // move by X first
 
-            GTMouseDriver::moveTo(firstMoveTo);
-            GTGlobals::sleep(200);
-
+            if (!GTQtInputDriver::isEnabled()) {
+                GTMouseDriver::moveTo(firstMoveTo);
+                GTGlobals::sleep(200);
+            }
+            // Qt Test moves directly to the destination. An intermediate point
+            // can hover a different parent action and close a left-opening submenu.
             GTMouseDriver::moveTo(actionPosition);  // move cursor to action
             GTGlobals::sleep(200);
 
