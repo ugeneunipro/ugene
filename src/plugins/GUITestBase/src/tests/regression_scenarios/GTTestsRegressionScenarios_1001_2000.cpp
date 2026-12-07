@@ -418,6 +418,7 @@ GUI_TEST_CLASS_DEFINITION(test_1021) {
 
         // 5) Press delete key
         GTKeyboardDriver::keyClick(Qt::Key_Delete);
+        GTUtilsTaskTreeView::waitTaskFinished();
 
         // Expected state: there are no empty MDI window opened, no bookmarks
         QTreeWidget* bookmarksTree = GTUtilsBookmarksTreeView::getTreeWidget();
@@ -476,6 +477,7 @@ GUI_TEST_CLASS_DEFINITION(test_1021_2) {
 
         // 5) Press delete key
         GTKeyboardDriver::keyClick(Qt::Key_Delete);
+        GTUtilsTaskTreeView::waitTaskFinished();
 
         QTreeWidget* bookmarksTree = GTUtilsBookmarksTreeView::getTreeWidget();
         CHECK_SET_ERR(bookmarksTree != nullptr, "bookmarksTreeWidget is NULL");
@@ -511,6 +513,7 @@ GUI_TEST_CLASS_DEFINITION(test_1021_3) {
 
         // 5) Press delete key
         GTKeyboardDriver::keyClick(Qt::Key_Delete);
+        GTUtilsTaskTreeView::waitTaskFinished();
         QTreeWidget* bookmarksTree = GTUtilsBookmarksTreeView::getTreeWidget();
         CHECK_SET_ERR(bookmarksTree != nullptr, "bookmarksTreeWidget is NULL");
 
@@ -543,6 +546,7 @@ GUI_TEST_CLASS_DEFINITION(test_1021_4) {
 
         // 5) Press delete key
         GTKeyboardDriver::keyClick(Qt::Key_Delete);
+        GTUtilsTaskTreeView::waitTaskFinished();
 
         QTreeWidget* bookmarksTree = GTUtilsBookmarksTreeView::getTreeWidget();
         CHECK_SET_ERR(bookmarksTree != nullptr, "bookmarksTreeWidget is NULL");

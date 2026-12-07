@@ -3969,6 +3969,7 @@ GUI_TEST_CLASS_DEFINITION(test_4694) {
     auto inNewWindowCheckBox = GTWidget::findCheckBox("inNewWindowCheckBox");
     GTCheckBox::setChecked(inNewWindowCheckBox, false);
     GTWidget::click(GTWidget::findWidget("alignButton"));
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 4. Undo changes
     GTKeyboardDriver::keyClick('z', Qt::ControlModifier);

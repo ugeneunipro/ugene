@@ -1743,8 +1743,8 @@ GUI_TEST_CLASS_DEFINITION(test_7419) {
     // Expected: the message box about lost database -> click OK -> view is closed.
     GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Ok, "The document 'test_7419.ugenedb' was removed from its original folder. Therefore, it will be deleted from the current project"));
 
-    // The document update happens each 3 seconds, the messagebox will appear on the closest update
-    GTUtilsDialog::checkNoActiveWaiters(3000);
+    // Allow the periodic document check and the resulting dialog to finish.
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // Expected: no safe points
     auto joinedErrorList = lt.getJoinedErrorString();

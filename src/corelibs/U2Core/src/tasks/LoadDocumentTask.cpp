@@ -412,6 +412,9 @@ static Document* loadFromMultipleFiles(IOAdapterFactory* iof, QVariantMap& fs, U
     loadHintsNewDocument(saveDoc, iof, doc, os);
     if (!saveDoc) {
         fs.insert(ProjectLoaderHint_DontCheckForExistence, true);
+        // The merged content exists only in memory. Preserve its unsaved state
+        // when LoadUnloadedDocumentTask transfers it into the project document.
+        doc->getGHints()->set(DocumentReadingMode_LoadAsModified, true);
     }
 
     return doc;

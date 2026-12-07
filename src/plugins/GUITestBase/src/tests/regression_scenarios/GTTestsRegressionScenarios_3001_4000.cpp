@@ -3070,8 +3070,10 @@ GUI_TEST_CLASS_DEFINITION(test_3610) {
             GTThread::waitForMainThread();
 
             // Exit from the warning dialog with Escape. Click "OK" on "Input sequence is empty" notification.
-            GTUtilsDialog::add(new MessageBoxDialogFiller("Ok"));
             GTKeyboardDriver::keyClick(Qt::Key_Escape);
+            // Register only after dismissing the first warning: both warnings
+            // have the same object name, so an earlier waiter can consume it.
+            GTUtilsDialog::add(new MessageBoxDialogFiller("Ok"));
             GTThread::waitForMainThread();
 
             // Close the dialog. There is no other way to close it except 'Cancel'.

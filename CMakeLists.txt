@@ -20,6 +20,10 @@ endif ()
 
 project(ugene)
 
+if (APPLE)
+    enable_language(OBJCXX)
+endif ()
+
 #set(CMAKE_VERBOSE_MAKEFILE ON)
 
 message(STATUS "CMake version: ${CMAKE_VERSION}")

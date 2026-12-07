@@ -2001,6 +2001,7 @@ GUI_TEST_CLASS_DEFINITION(test_0023_1) {
 
     // Expected state: Frame is vanished and error notification appears:
     GTUtilsNotifications::waitForNotification(true, "It is not possible to insert the character into the alignment. Please use a character from DNA extended alphabet (upper-case or lower-case) or the gap character");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsProject::closeProject(true);
 }
@@ -2046,6 +2047,7 @@ GUI_TEST_CLASS_DEFINITION(test_0023_2) {
 
     // Expected state: Frame is vanished and error notification appears:
     GTUtilsNotifications::waitForNotification(true, "It is not possible to insert the character into the alignment. Please use a character from DNA extended alphabet (upper-case or lower-case) or the gap character");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsProject::closeProject(true);
 }
@@ -2085,6 +2087,7 @@ GUI_TEST_CLASS_DEFINITION(test_0023_3) {
 
     // Expected state: Frame is vanished and error notification appears:
     GTUtilsNotifications::waitForNotification(true, "It is not possible to insert the character into the alignment. Please use a character from DNA extended alphabet (upper-case or lower-case) or the gap character");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsProject::closeProject(true);
 }
@@ -2382,6 +2385,7 @@ GUI_TEST_CLASS_DEFINITION(test_0025_1) {
 
     // Expected state: Frame is vanished and error notification appears:
     GTUtilsNotifications::waitForNotification(true, "It is not possible to insert the character into the alignment. Please use a character from DNA extended alphabet (upper-case or lower-case) or the gap character");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
 
     GTUtilsProject::closeProject(true);
@@ -2426,6 +2430,7 @@ GUI_TEST_CLASS_DEFINITION(test_0025_2) {
 
     // Expected state: Frame is vanished and error notification appears:
     GTUtilsNotifications::waitForNotification(true, "It is not possible to insert the character into the alignment. Please use a character from DNA extended alphabet (upper-case or lower-case) or the gap character");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsProject::closeProject(true);
 }
@@ -2465,6 +2470,7 @@ GUI_TEST_CLASS_DEFINITION(test_0025_3) {
 
     // Expected state: Frame is vanished and error notification appears:
     GTUtilsNotifications::waitForNotification(true, "It is not possible to insert the character into the alignment. Please use a character from DNA extended alphabet (upper-case or lower-case) or the gap character");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsProject::closeProject(true);
 }

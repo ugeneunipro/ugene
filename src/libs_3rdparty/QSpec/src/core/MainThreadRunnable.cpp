@@ -44,18 +44,11 @@ void MainThreadRunnable::doRequest() {
         return;
     }
 
-    MainThreadRunnableObject obj;
-
-    obj.moveToThread(QApplication::instance()->thread());
-
-    QMetaObject::Connection connection = connect(this,
-                                                 SIGNAL(si_request(MainThreadRunnable*)),
-                                                 &obj,
-                                                 SLOT(sl_requestAsked(MainThreadRunnable*)),
-                                                 Qt::BlockingQueuedConnection);
-
-    emit si_request(this);
-    disconnect(connection);
+    // Use a receiver whose lifetime covers the queued call. A stack QObject
+    // moved to another thread must not be destroyed from the calling thread.
+    QMetaObject::invokeMethod(QApplication::instance(), [this] {
+        run();
+    }, Qt::BlockingQueuedConnection);
 }
 
 void MainThreadRunnable::run() {

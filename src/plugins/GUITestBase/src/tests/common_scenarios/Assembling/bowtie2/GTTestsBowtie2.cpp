@@ -44,6 +44,7 @@ GUI_TEST_CLASS_DEFINITION(test_0001) {
     GTUtilsDialog::waitForDialog(new BuildIndexDialogFiller(testDir + "_common_data/fasta/", "human_T1_cutted.fa", "Bowtie2", false, testDir + "_common_data/scenarios/sandbox/", "human_T1_cutted"));
 
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Build index for reads mapping..."});
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // Expected state: there are six files as result:
     // human_T1_cutted.1.bt2, human_T1_cutted.2.bt2, human_T1_cutted.3.bt2, human_T1_cutted.4.bt2,

@@ -29,6 +29,7 @@
 #include "primitives/GTMainWindow.h"
 #include "primitives/PopupChooser.h"
 #include "utils/GTUtilsDialog.h"
+#include "utils/GTThread.h"
 
 namespace HI {
 
@@ -64,29 +65,36 @@ void GTMenuPrivate::checkMainMenuItemsState(const QStringList& menuPath, const Q
 }
 
 void GTMenuPrivate::showMainMenu(const QString& menuName) {
-    QMainWindow* mainWindow = nullptr;
-    QList<QAction*> resultList;
-    foreach (QWidget* parent, GTMainWindow::getMainWindowsAsWidget()) {
-        QList<QAction*> list = parent->findChildren<QAction*>();
-        bool isContainMenu = false;
-        for (QAction* act : qAsConst(list)) {
-            QString name = act->text().replace('&', "");
-            if (name == menuName) {
-                resultList << act;
-                isContainMenu = true;
+    QPoint gPos;
+    // Services can add/remove actions while a test opens the menu. Traverse the
+    // QObject tree and read action geometry together on the GUI thread; only
+    // the resulting click position may be used by the test thread.
+    GTThread::runInMainThread([&]() {
+        QMainWindow* mainWindow = nullptr;
+        QList<QAction*> resultList;
+        foreach (QWidget* parent, GTMainWindow::getMainWindowsAsWidget()) {
+            QList<QAction*> list = parent->findChildren<QAction*>();
+            bool isContainMenu = false;
+            for (QAction* act : qAsConst(list)) {
+                QString name = act->text().replace('&', "");
+                if (name == menuName) {
+                    resultList << act;
+                    isContainMenu = true;
+                }
+            }
+            if (isContainMenu) {
+                mainWindow = qobject_cast<QMainWindow*>(parent);
             }
         }
-        if (isContainMenu) {
-            mainWindow = qobject_cast<QMainWindow*>(parent);
-        }
-    }
-    GT_CHECK_RESULT(!resultList.isEmpty(), "menu action list is not empty", );
-    GT_CHECK_RESULT(resultList.count() < 2, QString("There are %1 actions with this text").arg(resultList.count()), );
+        GT_CHECK_RESULT(!resultList.isEmpty(), "menu action list is not empty", );
+        GT_CHECK_RESULT(resultList.count() < 2, QString("There are %1 actions with this text").arg(resultList.count()), );
 
-    QAction* menu = resultList.takeFirst();
-    GT_CHECK_RESULT(mainWindow != nullptr, "mainWindow is null!", );
-    QPoint pos = mainWindow->menuBar()->actionGeometry(menu).center();
-    QPoint gPos = mainWindow->menuBar()->mapToGlobal(pos);
+        QAction* menu = resultList.takeFirst();
+        GT_CHECK_RESULT(mainWindow != nullptr, "mainWindow is null!", );
+        QPoint pos = mainWindow->menuBar()->actionGeometry(menu).center();
+        gPos = mainWindow->menuBar()->mapToGlobal(pos);
+    });
+    GT_CHECK(!GTGlobals::getOpStatus().hasError(), "Can't inspect main menu");
     GTMouseDriver::click(gPos);
     GTGlobals::sleep(1000);
 }
