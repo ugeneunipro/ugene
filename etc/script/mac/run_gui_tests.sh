@@ -5,6 +5,21 @@
 # ugene sources in 'ugene_git' and external tools in 'tools'.
 #
 
+# Keep this branch's TeamCity debugging run in one GUI session. Suite 1 is
+# pinned to teamcity21 by TeamCity; the other suites must not touch the desktop.
+if [ -n "${TEAMCITY_VERSION}" ]; then
+    if [ "${UGENE_GUI_TEST_SUITE_NUMBER:-1}" != "1" ]; then
+        echo "Skipping Mac suite ${UGENE_GUI_TEST_SUITE_NUMBER}: suite 1 runs the complete set on teamcity21."
+        exit 0
+    fi
+    if [ "$(id -un)" != "teamcity21" ]; then
+        echo "The single-session Mac GUI run requires teamcity21." >&2
+        exit 1
+    fi
+    export UGENE_GUI_TEST_SUITE_NUMBER=1
+    export UGENE_GUI_TEST_SUITE_COUNT=1
+fi
+
 # ============== Environment for test script
 TEAMCITY_WORK_DIR=$(pwd)
 echo "TEAMCITY_WORK_DIR: '${TEAMCITY_WORK_DIR}', UGENE_DIR: '${UGENE_DIR}'"
