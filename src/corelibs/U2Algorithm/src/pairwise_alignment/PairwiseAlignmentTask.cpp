@@ -59,12 +59,16 @@ void PairwiseAlignmentTask::lockAlignmentForUpdate(MsaObject* msaObject, const Q
 
 void PairwiseAlignmentTask::sl_stateChanged() {
     CHECK(isFinished() && lockedAlignment != nullptr && alignmentLock != nullptr, );
-    MaModificationInfo mi;
-    mi.rowListChanged = false;
-    mi.modifiedRowIds = modifiedRowIds;
-    lockedAlignment->updateCachedMultipleAlignment(mi);
+    // The lock must be released before updating the cached alignment:
+    // MsaObject::updateCachedMultipleAlignment marks the object as modified, which is not allowed while it is state-locked.
     lockedAlignment->unlockState(alignmentLock);
     delete alignmentLock;
+    if (!isCanceled()) {
+        MaModificationInfo mi;
+        mi.rowListChanged = false;
+        mi.modifiedRowIds = modifiedRowIds;
+        lockedAlignment->updateCachedMultipleAlignment(mi);
+    }
 }
 
 }  // namespace U2
