@@ -1265,6 +1265,7 @@ libugenedb.so
 LICENSE.3rd_party.txt
 LICENSE.txt
 platforms
+platforms/libqeglfs.so
 platforms/libqxcb.so
 platforms/libqoffscreen.so
 platforms/libqminimal.so
@@ -1273,8 +1274,14 @@ platformthemes/libqxdgdesktopportal.so
 iconengines
 iconengines/libqsvgicon.so
 tls
+tls/libqcertonlybackend.so
 tls/libqopensslbackend.so
 generic
+generic/libqevdevkeyboardplugin.so
+generic/libqevdevmouseplugin.so
+generic/libqevdevtabletplugin.so
+generic/libqevdevtouchplugin.so
+generic/libqtuiotouchplugin.so
 plugins
 plugins/annotator.license
 plugins/annotator.plugin
