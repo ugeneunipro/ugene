@@ -139,6 +139,9 @@ QList<Task*> KalignPairwiseAlignmentTask::onSubTaskFinished(Task* subTask) {
                     CHECK_OP(os, res);
                 }
             }
+            // The result is already in the DB: even if the task is canceled before it finishes,
+            // the editor alignment must be refreshed with the new gap models.
+            markAlignmentResultApplied();
         }
     }
     return res;

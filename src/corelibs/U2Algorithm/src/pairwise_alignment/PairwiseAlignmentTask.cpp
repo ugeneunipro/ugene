@@ -57,13 +57,19 @@ void PairwiseAlignmentTask::lockAlignmentForUpdate(MsaObject* msaObject, const Q
     connect(this, &Task::si_stateChanged, this, &PairwiseAlignmentTask::sl_stateChanged);
 }
 
+void PairwiseAlignmentTask::markAlignmentResultApplied() {
+    alignmentResultApplied = true;
+}
+
 void PairwiseAlignmentTask::sl_stateChanged() {
     CHECK(isFinished() && lockedAlignment != nullptr && alignmentLock != nullptr, );
     // The lock must be released before updating the cached alignment:
     // MsaObject::updateCachedMultipleAlignment marks the object as modified, which is not allowed while it is state-locked.
     lockedAlignment->unlockState(alignmentLock);
     delete alignmentLock;
-    if (!isCanceled()) {
+    // A canceled task may still have written its result to the DB before the cancellation arrived:
+    // the cached alignment must be refreshed in this case, otherwise the editor keeps showing stale rows.
+    if (!isCanceled() || alignmentResultApplied) {
         MaModificationInfo mi;
         mi.rowListChanged = false;
         mi.modifiedRowIds = modifiedRowIds;

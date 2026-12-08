@@ -57,6 +57,13 @@ public:
     void lockAlignmentForUpdate(MsaObject* msaObject, const QList<qint64>& rowIds);
 
 protected:
+    /**
+     * Marks that the task has already written the alignment result to the DB.
+     * A subclass must call this after an in-place DB update so the cached alignment
+     * is refreshed even if the task gets canceled before it finishes.
+     */
+    void markAlignmentResultApplied();
+
     QByteArray first;
     QByteArray second;
 
@@ -67,5 +74,6 @@ private:
     QPointer<MsaObject> lockedAlignment;
     QPointer<StateLock> alignmentLock;
     QList<qint64> modifiedRowIds;
+    bool alignmentResultApplied = false;
 };
 }  // namespace U2
