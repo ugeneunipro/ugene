@@ -23,6 +23,7 @@
 #include <utils/GTThread.h>
 
 #include <QListView>
+#include <memory>
 #include <QPointer>
 #include <QStandardItemModel>
 
@@ -146,9 +147,21 @@ static void selectItemWithMouseQt(QComboBox* comboBox, int index) {
         GT_CHECK(!visible.isEmpty(), "Combo box item is outside its viewport");
         position = visible.center();
     });
+    // A selection handler may open a dialog and restore the previous index on
+    // Cancel. Observe the selection itself, not its state after that handler.
+    auto selectedIndex = std::make_shared<bool>(false);
+    QMetaObject::Connection selectionConnection;
+    GTThread::runInMainThread([&] {
+        GT_CHECK(combo, "Combo box was destroyed before selection");
+        selectionConnection = QObject::connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), combo,
+                                               [selectedIndex, index](int current) {
+                                                   if (current == index) *selectedIndex = true;
+                                               });
+    });
     GTWidget::click(viewport, Qt::LeftButton, position);
     GTThread::runInMainThread([&] {
-        GT_CHECK(combo && combo->currentIndex() == index, "Combo box did not select the requested item");
+        QObject::disconnect(selectionConnection);
+        GT_CHECK(*selectedIndex, "Combo box did not select the requested item");
     });
 }
 
