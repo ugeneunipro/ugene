@@ -50,7 +50,7 @@ GUI_TEST_CLASS_DEFINITION(test_0001) {
     // GTWidget::click(GTWidget::findWidget("samples"));
 
     // 3. Click the "Name filter" line edit.
-    auto parent = GTWidget::findWidget("palette");
+    auto parent = tabs->currentWidget();
     auto nameFilter = GTWidget::findLineEdit("nameFilterLineEdit", parent);
     // hack. GTLineEdit can not set focus on widget. Don't know why
     GTWidget::click(nameFilter);
@@ -138,7 +138,7 @@ GUI_TEST_CLASS_DEFINITION(test_0003) {
     GTTabWidget::setCurrentIndex(tabs, 1);
 
     // 3. Click the "Name filter" line edit.
-    auto parent = GTWidget::findWidget("palette");
+    auto parent = tabs->currentWidget();
     auto nameFilter = GTWidget::findLineEdit("nameFilterLineEdit", parent);
 
     // 4. Write "NGS".

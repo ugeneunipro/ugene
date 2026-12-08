@@ -292,6 +292,26 @@ int main(int argc, char** argv) {
             HI::GTThread::runInMainThread([&] { mouseComboOk = combo.currentIndex() == 2; });
             if (!mouseComboOk) throw "Mouse combo selection failed";
 
+            // A real selection handler can restore the previous item after a
+            // nested dialog is canceled (MSA export's Custom region option).
+            QMetaObject::Connection rollbackConnection;
+            bool regionDialogRejected = false;
+            HI::GTThread::runInMainThread([&] {
+                rollbackConnection = QObject::connect(&combo, QOverload<int>::of(&QComboBox::currentIndexChanged), &dialog, [&](int index) {
+                    if (index != 3) return;
+                    QDialog regionDialog(&dialog);
+                    QTimer::singleShot(50, &regionDialog, &QDialog::reject);
+                    regionDialogRejected = regionDialog.exec() == QDialog::Rejected;
+                    combo.setCurrentIndex(2);
+                });
+            });
+            HI::GTComboBox::selectItemByIndex(&combo, 3, HI::GTGlobals::UseMouse);
+            HI::GTThread::runInMainThread([&] {
+                mouseComboOk = regionDialogRejected && combo.currentIndex() == 2;
+                QObject::disconnect(rollbackConnection);
+            });
+            if (!mouseComboOk) throw "Canceled region selection did not restore the previous combo item";
+
             QPointer<MovingTree> movingTree;
             QTreeWidgetItem* targetItem = nullptr;
             HI::GTThread::runInMainThread([&] {

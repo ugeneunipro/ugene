@@ -601,8 +601,16 @@ static bool clickWidgetImpl(QWidget* widget, Qt::MouseButton button, const QPoin
             if (!moved || state.position != position) return {};
             auto hit = QApplication::widgetAt(position);
             if (hit != target && (!hit || !target->isAncestorOf(hit))) {
-                return {QString("Qt input driver: click target '%1' is covered by '%2'")
-                            .arg(target->objectName(), hit ? hit->objectName() : QStringLiteral("no widget")), {}};
+                auto describe = [](QWidget* widget) {
+                    if (!widget) return QStringLiteral("no widget");
+                    const QRect rect(widget->mapToGlobal(QPoint()), widget->size());
+                    return QString("%1 '%2' [%3,%4 %5x%6], window=%7 '%8'")
+                        .arg(widget->metaObject()->className(), widget->objectName())
+                        .arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height())
+                        .arg(widget->window()->metaObject()->className(), widget->window()->objectName());
+                };
+                return {QString("Qt input driver: click target %1 is covered by %2 at (%3,%4)")
+                            .arg(describe(target), describe(hit)).arg(position.x()).arg(position.y()), {}};
             }
             Input input = prepareMouseEvent(QTest::MousePress, button);
             result->pressed = input.error.isEmpty();
