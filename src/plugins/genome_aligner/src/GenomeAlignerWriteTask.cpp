@@ -56,14 +56,27 @@ void GenomeAlignerWriteTask::setFinished() {
     waiter.wakeAll();
 }
 
+// Takes all pending results and writes them as one batch.
+// The caller must hold writeMutex: this way a concurrent flush()/close()
+// can neither observe an empty queue while a batch is being written
+// nor run concurrently with the actual writes.
+void GenomeAlignerWriteTask::writeBatch() {
+    QVector<WriteData> newResults;
+    listMutex.lock();
+    newResults += results;
+    results.clear();
+    listMutex.unlock();
+
+    foreach (WriteData data, newResults) {
+        seqWriter->write(data.qu, data.offset);
+        setReadWritten(data.qu, data.qu->getRevCompl());
+    }
+}
+
 void GenomeAlignerWriteTask::flush() {
     try {
         writeMutex.lock();
-        foreach (WriteData data, results) {
-            seqWriter->write(data.qu, data.offset);
-            setReadWritten(data.qu, data.qu->getRevCompl());
-        }
-        results.clear();
+        writeBatch();
         writeMutex.unlock();
     } catch (const QString& exeptionMessage) {
         setError(exeptionMessage);
@@ -87,19 +100,10 @@ void GenomeAlignerWriteTask::run() {
                 waitMutex.unlock();
                 break;
             }
-
-            QVector<WriteData> newResults;
-            listMutex.lock();
-            newResults += (results);
-            results.clear();
-            listMutex.unlock();
             waitMutex.unlock();
 
             writeMutex.lock();
-            foreach (WriteData data, newResults) {
-                seqWriter->write(data.qu, data.offset);
-                setReadWritten(data.qu, data.qu->getRevCompl());
-            }
+            writeBatch();
             writeMutex.unlock();
         }
     } catch (const QString& exeptionMessage) {

@@ -65,6 +65,9 @@ private:
 
     static const int MAX_LIST_SIZE = 1000;
 
+    // Drains the result queue and writes it as one batch. Must be called with writeMutex held.
+    void writeBatch();
+
     inline void setReadWritten(SearchQuery* read, SearchQuery* revCompl);
 };
 }  // namespace U2
