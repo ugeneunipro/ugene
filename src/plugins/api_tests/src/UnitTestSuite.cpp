@@ -37,6 +37,7 @@
 #include "core/gobjects/ChromatogramObjectUnitTests.h"
 #include "core/gobjects/FeaturesTableObjectUnitTest.h"
 #include "core/gobjects/MsaObjectUnitTests.h"
+#include "core/gobjects/SequenceObjectUnitTests.h"
 #include "core/gobjects/TextObjectUnitTests.h"
 
 namespace U2 {

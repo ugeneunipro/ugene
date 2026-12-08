@@ -99,6 +99,7 @@ DNASequence U2SequenceObject::getSequence(const U2Region& region, U2OpStatus& os
             updateCachedValuesLocked(os);
             CHECK_OP(os, DNASequence());
         }
+        res.setName(cachedName);
         res.alphabet = cachedAlphabet;
         res.circular = cachedCircular == TriState_Yes;
     }
