@@ -8,6 +8,9 @@
 # - Packs everything into zip file.
 # - Build symbols.tar.gz for all our libs/executables.
 
+# Prefer Cygwin tools over Windows FIND.EXE and SORT.EXE.
+export PATH="/usr/bin:${PATH}"
+
 TEAMCITY_WORK_DIR=$(pwd)
 UGENE_DIR="${TEAMCITY_WORK_DIR}/ugene"
 SCRIPTS_DIR="${UGENE_DIR}/etc/script/windows"
@@ -100,9 +103,12 @@ echo "##teamcity[blockClosed name='Dump symbols']"
 echo "##teamcity[blockOpened name='Validate bundle content']"
 REFERENCE_BUNDLE_FILE="${SCRIPTS_DIR}/release-bundle.txt"
 CURRENT_BUNDLE_FILE="${TEAMCITY_WORK_DIR}/release-bundle.txt"
-find "${DIST_DIR}"/* | sed -e "s/.*${DIST_DIR_NAME}\///" | sed 's/^tools\/.*\/.*$//g' | grep "\S" | sort >"${CURRENT_BUNDLE_FILE}"
+if ! (set -o pipefail; find "${DIST_DIR}"/* | sed -e "s/.*${DIST_DIR_NAME}\///" | sed 's/^tools\/.*\/.*$//g' | grep "\S" | LC_ALL=C sort >"${CURRENT_BUNDLE_FILE}"); then
+  echo "##teamcity[buildStatus status='FAILURE' text='{build.status.text}. Failed to list release bundle content']"
+  exit 1
+fi
 
-if diff --strip-trailing-cr "${REFERENCE_BUNDLE_FILE}" "${CURRENT_BUNDLE_FILE}"; then
+if diff --strip-trailing-cr <(LC_ALL=C sort "${REFERENCE_BUNDLE_FILE}") "${CURRENT_BUNDLE_FILE}"; then
   echo "Bundle content validated successfully."
 else
   echo "The file ${CURRENT_BUNDLE_FILE} is different from ${REFERENCE_BUNDLE_FILE}"
