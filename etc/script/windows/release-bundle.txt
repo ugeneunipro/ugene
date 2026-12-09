@@ -1,4 +1,3 @@
-D3Dcompiler_47.dll
 LICENSE.3rd_party.txt
 LICENSE.txt
 Qt6Core.dll
@@ -24,6 +23,7 @@ U2Script.dll
 U2Test.dll
 U2View.dll
 breakpad.dll
+d3dcompiler_47.dll
 data
 data/DBXRefRegistry.txt
 data/adapters
@@ -1254,6 +1254,8 @@ data/workflow_samples/users/LengthMarker.usa
 data/workflow_samples/users/LinkData Fetch.usa
 data/workflow_samples/users/QualityFilter.usa
 data/workflow_samples/users/Read one sequence.usa
+dxcompiler.dll
+dxil.dll
 generic
 generic/qtuiotouchplugin.dll
 iconengines
@@ -1263,6 +1265,10 @@ imageformats/qgif.dll
 imageformats/qico.dll
 imageformats/qjpeg.dll
 imageformats/qsvg.dll
+libcrypto-1_1-x64.dll
+libssl-1_1-x64.dll
+msvcp140.dll
+msvcp140_1.dll
 networkinformation
 networkinformation/qnetworklistmanager.dll
 opengl32.dll
@@ -1411,3 +1417,5 @@ ugenedb.dll
 ugenem.exe
 ugeneui.exe
 vc_redist.x64.exe
+vcruntime140.dll
+vcruntime140_1.dll

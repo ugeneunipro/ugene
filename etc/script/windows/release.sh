@@ -58,6 +58,12 @@ cp -a "${TOOLS_DIR}/." "${DIST_DIR}/tools/" || {
   exit 1
 }
 
+# SVN metadata must never be shipped, including nested working copies.
+find "${DIST_DIR}/tools" -type d -name .svn -prune -exec rm -rf -- {} + || {
+  echo "##teamcity[buildStatus status='FAILURE' text='{build.status.text}. Failed to remove SVN metadata']"
+  exit 1
+}
+
 echo "##teamcity[blockClosed name='Copy files']"
 
 echo "##teamcity[blockOpened name='Get version']"
