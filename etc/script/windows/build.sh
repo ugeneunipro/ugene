@@ -40,6 +40,14 @@ else
 fi
 echo "##teamcity[blockClosed name='CMake']"
 
+# Deploy the Qt installation actually selected by CMake, not a stale agent QT_DIR.
+QT_CMAKE_DIR=$(sed -n 's/^Qt6_DIR:PATH=//p' "${BUILD_DIR}/CMakeCache.txt" | tr -d '\r')
+WINDEPLOYQT="${QT_CMAKE_DIR}/../../../bin/windeployqt.exe"
+if [ -z "${QT_CMAKE_DIR}" ] || [ ! -f "${WINDEPLOYQT}" ]; then
+  echo "##teamcity[buildStatus status='FAILURE' text='windeployqt not found in the Qt installation selected by CMake']"
+  exit 1
+fi
+
 echo "##teamcity[blockOpened name='make']"
 if
   # We want these params to be individual params, so disabling inspection for quotes.
@@ -84,7 +92,7 @@ if [ "${UGENE_BUILD_KEEP_PDB_FILES}" == "1" ]; then
   WINDEPLOYQT_ARGS+=(--pdb)
 fi
 
-"${QT_DIR}/bin/windeployqt.exe" "${WINDEPLOYQT_ARGS[@]}" \
+"${WINDEPLOYQT}" "${WINDEPLOYQT_ARGS[@]}" \
   "${BUNDLE_DIR}/ugeneui.exe" \
   "${BUNDLE_DIR}/ugenecl.exe" \
   "${BUNDLE_DIR}/ugenem.exe" \
