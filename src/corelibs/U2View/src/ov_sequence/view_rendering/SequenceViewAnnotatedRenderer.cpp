@@ -148,7 +148,7 @@ void SequenceViewAnnotatedRenderer::drawAnnotation(QPainter& p, const QSize& can
     for (int ri = 0, ln = location.size(); ri < ln; ri++) {
         const U2Region& r = location.at(ri);
         if (r.intersects(visibleRange)) {
-            const QRect annotationRect = getAnnotationRect(r, canvasSize, visibleRange, selected, a, as);
+            const QRect annotationRect = getAnnotationRect(r, ri, canvasSize, visibleRange, selected, a, as);
             CHECK_CONTINUE(!annotationRect.isEmpty());
 
             QPainterPath rectPath;
@@ -259,9 +259,9 @@ int SequenceViewAnnotatedRenderer::getCutPosition(const U2Region& r, const QStri
     return cutPosition;
 }
 
-QRect SequenceViewAnnotatedRenderer::getAnnotationRect(const U2Region& reg, const QSize& canvasSize, const U2Region& visibleRange, bool selected, Annotation* a, const AnnotationSettings* as) const {
+QRect SequenceViewAnnotatedRenderer::getAnnotationRect(const U2Region& reg, int regionIndex, const QSize& canvasSize, const U2Region& visibleRange, bool selected, Annotation* a, const AnnotationSettings* as) const {
     QRect res;
-    const U2Region y = getAnnotationYRange(a, 0, as, canvasSize.height());
+    const U2Region y = getAnnotationYRange(a, regionIndex, as, canvasSize.height());
     CHECK(y.startPos >= 0, res);
 
     if (reg.intersects(visibleRange)) {
@@ -354,13 +354,13 @@ void SequenceViewAnnotatedRenderer::drawCutSite(QPainter& p, const QSize& canvas
         // draw direct cut
         auto cutPosDirect = getCutPosition(regionPair.first, qualifierValue, isDirectStrand, true);
         if (cutPosDirect != INCORRECT_CUT_POSITION) {
-            auto annRect = getAnnotationRect(regionPair.first, canvasSize, visibleRange, selected, a, as);
+            auto annRect = getAnnotationRect(regionPair.first, 0, canvasSize, visibleRange, selected, a, as);
             drawCutSite(p, aData, cutPosDirect, annRect, as->getActiveColor(), canvasSize, visibleRange, true);
         }
         // draw complement cut
         auto cutPosComplement = getCutPosition(regionPair.second, qualifierValue, isDirectStrand, false);
         if (cutPosComplement != INCORRECT_CUT_POSITION) {
-            auto annRect = getAnnotationRect(regionPair.second, canvasSize, visibleRange, selected, a, as);
+            auto annRect = getAnnotationRect(regionPair.second, 1, canvasSize, visibleRange, selected, a, as);
             drawCutSite(p, aData, cutPosComplement, annRect, as->getActiveColor(), canvasSize, visibleRange, false);
         }
     } else if (location.size() == 1) {
@@ -369,14 +369,14 @@ void SequenceViewAnnotatedRenderer::drawCutSite(QPainter& p, const QSize& canvas
         // draw direct cut
         auto cutPosDirect = getCutPosition(reg, qualifierValue, isDirectStrand, true);
         if (cutPosDirect != INCORRECT_CUT_POSITION) {
-            annRect = getAnnotationRect(reg, canvasSize, visibleRange, selected, a, as);
+            annRect = getAnnotationRect(reg, 0, canvasSize, visibleRange, selected, a, as);
             drawCutSite(p, aData, cutPosDirect, annRect, as->getActiveColor(), canvasSize, visibleRange, true);
         }
         // draw complement cut
         auto cutPosComplement = getCutPosition(reg, qualifierValue, isDirectStrand, false);
         if (cutPosComplement != INCORRECT_CUT_POSITION) {
             if (annRect.isEmpty()) {
-                annRect = getAnnotationRect(reg, canvasSize, visibleRange, selected, a, as);
+                annRect = getAnnotationRect(reg, 0, canvasSize, visibleRange, selected, a, as);
             }
             drawCutSite(p, aData, cutPosComplement, annRect, as->getActiveColor(), canvasSize, visibleRange, false);
         }
