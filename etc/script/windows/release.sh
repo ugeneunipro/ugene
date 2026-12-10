@@ -8,6 +8,9 @@
 # - Packs everything into zip file.
 # - Build symbols.tar.gz for all our libs/executables.
 
+# Prefer Cygwin tools over Windows FIND.EXE and SORT.EXE.
+export PATH="/usr/bin:${PATH}"
+
 TEAMCITY_WORK_DIR=$(pwd)
 UGENE_DIR="${TEAMCITY_WORK_DIR}/ugene"
 SCRIPTS_DIR="${UGENE_DIR}/etc/script/windows"
@@ -52,6 +55,12 @@ TOOLS_DIR="${EXTERNAL_TOOLS_DIR:-${TEAMCITY_WORK_DIR}/tools}"
 mkdir -p "${DIST_DIR}/tools"
 cp -a "${TOOLS_DIR}/." "${DIST_DIR}/tools/" || {
   echo "##teamcity[buildStatus status='FAILURE' text='{build.status.text}. Failed to copy tools dir']"
+  exit 1
+}
+
+# SVN metadata must never be shipped, including nested working copies.
+find "${DIST_DIR}/tools" -type d -name .svn -prune -exec rm -rf -- {} + || {
+  echo "##teamcity[buildStatus status='FAILURE' text='{build.status.text}. Failed to remove SVN metadata']"
   exit 1
 }
 
@@ -100,9 +109,12 @@ echo "##teamcity[blockClosed name='Dump symbols']"
 echo "##teamcity[blockOpened name='Validate bundle content']"
 REFERENCE_BUNDLE_FILE="${SCRIPTS_DIR}/release-bundle.txt"
 CURRENT_BUNDLE_FILE="${TEAMCITY_WORK_DIR}/release-bundle.txt"
-find "${DIST_DIR}"/* | sed -e "s/.*${DIST_DIR_NAME}\///" | sed 's/^tools\/.*\/.*$//g' | grep "\S" | sort >"${CURRENT_BUNDLE_FILE}"
+if ! (set -o pipefail; find "${DIST_DIR}"/* | sed -e "s/.*${DIST_DIR_NAME}\///" | sed 's/^tools\/.*\/.*$//g' | grep "\S" | LC_ALL=C sort >"${CURRENT_BUNDLE_FILE}"); then
+  echo "##teamcity[buildStatus status='FAILURE' text='{build.status.text}. Failed to list release bundle content']"
+  exit 1
+fi
 
-if diff --strip-trailing-cr "${REFERENCE_BUNDLE_FILE}" "${CURRENT_BUNDLE_FILE}"; then
+if diff --strip-trailing-cr <(LC_ALL=C sort "${REFERENCE_BUNDLE_FILE}") "${CURRENT_BUNDLE_FILE}"; then
   echo "Bundle content validated successfully."
 else
   echo "The file ${CURRENT_BUNDLE_FILE} is different from ${REFERENCE_BUNDLE_FILE}"
@@ -112,10 +124,20 @@ fi
 echo "##teamcity[blockClosed name='Validate bundle content']"
 
 echo "##teamcity[blockOpened name='Sign']"
+SIGNTOOL=$(command -v signtool.exe || true)
+if [ -z "${SIGNTOOL}" ]; then
+  SDK_BIN=$(cygpath -u "${WindowsSdkDir:-C:/Program Files (x86)/Windows Kits/10}/bin")
+  SIGNTOOL=$(find "${SDK_BIN}" -path '*/x64/signtool.exe' -type f | LC_ALL=C sort -V | tail -n 1)
+fi
+if [ "${UGENE_SKIP_SIGNING:-0}" != "1" ] && [ ! -f "${SIGNTOOL}" ]; then
+  echo "##teamcity[buildStatus status='FAILURE' text='Windows SDK signtool.exe not found']"
+  exit 1
+fi
+
 function code_sign() {
   FILE_TO_SIGN=$1
   echo "Signing ${FILE_TO_SIGN}"
-  if signtool.exe sign /a /tr http://timestamp.globalsign.com/tsa/r6advanced1 /td SHA256 /fd SHA256 /n "NTSIT UNIPRO LLC" /debug /v "${FILE_TO_SIGN}"; then
+  if "${SIGNTOOL}" sign /a /tr http://timestamp.globalsign.com/tsa/r6advanced1 /td SHA256 /fd SHA256 /n "NTSIT UNIPRO LLC" /debug /v "${FILE_TO_SIGN}"; then
     echo "File is signed successfully: ${FILE_TO_SIGN}"
   else
     echo "Failed to sign ${FILE_TO_SIGN}"
