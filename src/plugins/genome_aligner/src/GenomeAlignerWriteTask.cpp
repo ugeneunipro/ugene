@@ -75,9 +75,10 @@ void GenomeAlignerWriteTask::writeBatch() {
 
 void GenomeAlignerWriteTask::flush() {
     try {
-        writeMutex.lock();
+        // QMutexLocker releases writeMutex even if writeBatch() throws on a database error,
+        // so the next flush() call can not deadlock on a mutex left locked.
+        QMutexLocker locker(&writeMutex);
         writeBatch();
-        writeMutex.unlock();
     } catch (const QString& exeptionMessage) {
         setError(exeptionMessage);
     }
@@ -102,9 +103,11 @@ void GenomeAlignerWriteTask::run() {
             }
             waitMutex.unlock();
 
-            writeMutex.lock();
-            writeBatch();
-            writeMutex.unlock();
+            // See flush(): the locker keeps writeMutex released on the error path too.
+            {
+                QMutexLocker locker(&writeMutex);
+                writeBatch();
+            }
         }
     } catch (const QString& exeptionMessage) {
         setError(exeptionMessage);
