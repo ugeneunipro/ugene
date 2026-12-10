@@ -58,10 +58,13 @@ public:
         const auto& product = products.at(index.row());
         switch (index.column()) {
             case 0: {
-                qint64 end = product.region.endPos();
+                // Show the product end in template coordinates: primer overhangs
+                // are not a part of the template. An end still beyond the template
+                // length belongs to a circular product crossing the origin.
                 const int ledge = product.forwardPrimerLedge.size() + product.reversePrimerLedge.size();
-                if (end > sequenceLength && end != sequenceLength + ledge) {
-                    end %= sequenceLength;
+                qint64 end = product.region.endPos() - ledge;
+                if (end > sequenceLength) {
+                    end = (end - 1) % sequenceLength + 1;
                 }
                 return QString("%1 - %2").arg(product.region.startPos + 1).arg(end);
             }

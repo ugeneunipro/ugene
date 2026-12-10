@@ -599,20 +599,30 @@ QString runProductsTableTest(const QString& scenario) {
             return "Empty PCR results retained old rows or selection";
         }
     } else if (scenario == "display") {
+        // A linear product with a 5' overhang that does not reach the template end:
+        // the Region column shows template coordinates, Length includes the overhang.
+        auto partialOverhang = product;
+        partialOverhang.region = U2Region(0, 102);
+        partialOverhang.forwardPrimerLedge = "AAA";
+        const QList<InSilicoPcrProduct> displayProducts {product, wrapped, overhang, partialOverhang};
+        table.showProducts(displayProducts, &context);
         const QList<QStringList> expected {{"11 - 40", "30", "46.5"},
                                            {"91 - 10", "20", InSilicoPcrProductsTable::tr("N/A")},
-                                           {"1 - 105", "105", "46.5"}};
-        if (model->rowCount() != 3 || model->columnCount() != 3 || table.getAllProducts() != products) {
+                                           {"1 - 100", "105", "46.5"},
+                                           {"1 - 99", "102", "46.5"}};
+        if (model->rowCount() != 4 || model->columnCount() != 3 || table.getAllProducts() != displayProducts) {
             return "Incorrect PCR table dimensions or products";
         }
-        for (int row = 0; row < 3; ++row) {
+        for (int row = 0; row < 4; ++row) {
             for (int column = 0; column < 3; ++column) {
                 const auto index = model->index(row, column);
                 if (model->data(index).toString() != expected[row][column] || model->flags(index).testFlag(Qt::ItemIsEditable)) {
                     return QString("Incorrect PCR cell %1 / %2: %3").arg(row).arg(column).arg(model->data(index).toString());
                 }
             }
-            if (model->headerData(row, Qt::Horizontal).toString().isEmpty()) {
+        }
+        for (int column = 0; column < 3; ++column) {
+            if (model->headerData(column, Qt::Horizontal).toString().isEmpty()) {
                 return "Missing PCR column header";
             }
         }
