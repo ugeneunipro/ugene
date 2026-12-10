@@ -50,6 +50,34 @@ static const QString DB_EXTERNAL_LINK = QString(R"(<a href="%1"><img src=":core/
 
 namespace U2 {
 
+namespace {
+class DownloadDocumentsTask : public MultiTask {
+public:
+    using MultiTask::MultiTask;
+
+    ReportResult report() override {
+        const auto result = MultiTask::report();
+        if (isCanceled()) {
+            return result;
+        }
+
+        QStringList errors;
+        const auto tasks = getTasks();
+        for (const Task* task : tasks) {
+            if (task->hasError()) {
+                errors << task->getError();
+            }
+        }
+        if (!errors.isEmpty() && errors.size() == tasks.size()) {
+            setError(errors.join("\n"));
+        } else if (!errors.isEmpty()) {
+            stateInfo.addWarnings(errors);
+        }
+        return result;
+    }
+};
+}  // namespace
+
 QString DownloadRemoteFileDialog::defaultDB("");
 
 DownloadRemoteFileDialog::DownloadRemoteFileDialog(QWidget* p)
@@ -219,7 +247,7 @@ void DownloadRemoteFileDialog::accept() {
     }
 
     TaskFlags flags = TaskFlag_NoRun | TaskFlag_ReportingIsSupported | TaskFlag_ReportingIsEnabled;
-    Task* topLevelTask = new MultiTask(tr("Download remote documents"), tasks, false, flags);
+    Task* topLevelTask = new DownloadDocumentsTask(tr("Download remote documents"), tasks, false, flags);
     AppContext::getTaskScheduler()->registerTopLevelTask(topLevelTask);
 
     QDialog::accept();
