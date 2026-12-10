@@ -125,14 +125,14 @@ void FindEnzymesDialogSequenceView::initResultsCountFilter() {
     SAFE_POINT_NN(advSequenceContext.data(), );
 
     countFilter = new ResultsCountFilter(this);
-    layout()->addWidget(countFilter);
+    contentLayout->addWidget(countFilter);
 }
 
 void FindEnzymesDialogSequenceView::initRegionSelectorWithExclude() {
     SAFE_POINT_NN(advSequenceContext.data(), );
 
     regionSelector = new RegionSelectorWithExclude(this, advSequenceContext);
-    layout()->addWidget(regionSelector);
+    contentLayout->addWidget(regionSelector);
 }
 
 void FindEnzymesDialogSequenceView::saveSettings() {

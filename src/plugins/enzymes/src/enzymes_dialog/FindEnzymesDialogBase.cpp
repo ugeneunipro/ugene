@@ -23,6 +23,8 @@
 
 #include <QDialogButtonBox>
 #include <QMessageBox>
+#include <QScreen>
+#include <QScrollArea>
 
 #include <U2Core/L10n.h>
 
@@ -48,12 +50,24 @@ void FindEnzymesDialogBase::initTitleAndLayout() {
 
     auto layout = new QVBoxLayout(this);
     layout->setSpacing(0);
+
+    auto content = new QWidget();
+    contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
+    contentLayout->setSpacing(0);
+
+    auto scrollArea = new QScrollArea(this);
+    scrollArea->setFrameShape(QFrame::NoFrame);
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+    scrollArea->setWidget(content);
+    layout->addWidget(scrollArea);
 }
 
 void FindEnzymesDialogBase::initEnzymesSelectorWidget() {
     enzSel = new EnzymesSelectorWidget(this);
     enzSel->setObjectName("enzymesSelectorWidget");
-    layout()->addWidget(enzSel);
+    contentLayout->addWidget(enzSel);
 }
 
 void FindEnzymesDialogBase::saveSettings() {
@@ -69,6 +83,11 @@ void FindEnzymesDialogBase::initDialogButtonBox() {
     buttonBox->button(QDialogButtonBox::Cancel)->setText(tr("Cancel"));
 
     layout()->addWidget(buttonBox);
+    const auto margins = layout()->contentsMargins();
+    const QSize contentSize = contentLayout->sizeHint();
+    const QSize desiredSize(qMax(contentSize.width(), buttonBox->sizeHint().width()) + margins.left() + margins.right(),
+                            contentSize.height() + buttonBox->sizeHint().height() + margins.top() + margins.bottom());
+    resize(desiredSize.boundedTo(screen()->availableGeometry().size() * 0.95));
 
     QObject::connect(buttonBox, &QDialogButtonBox::accepted, this, &FindEnzymesDialogBase::accept);
     QObject::connect(buttonBox, &QDialogButtonBox::rejected, this, &FindEnzymesDialogBase::reject);
