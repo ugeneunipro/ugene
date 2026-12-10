@@ -21,6 +21,8 @@
 
 #pragma once
 
+#include <QMutex>
+
 #include <U2Core/DNASequence.h>
 #include <U2Core/GObject.h>
 #include <U2Core/U2Region.h>
@@ -120,8 +122,11 @@ signals:
     void si_sequenceChanged();
     void si_sequenceCircularStateChanged();
 
-protected:
-    void updateCachedValues() const;
+private:
+    // The caller holds cacheMutex while loading and using the metadata.
+    void updateCachedValuesLocked(U2OpStatus& os) const;
+
+    mutable QMutex cacheMutex;
 
     mutable const DNAAlphabet* cachedAlphabet;
     mutable qint64 cachedLength;
