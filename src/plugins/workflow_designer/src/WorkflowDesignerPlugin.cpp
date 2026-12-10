@@ -191,8 +191,9 @@ void WorkflowDesignerPlugin::registerCMDLineHelp() {
     auto galaxyConfigSection = new CMDLineHelpProvider(
         GalaxyConfigTask::GALAXY_CONFIG_OPTION,
         tr("Creates new Galaxy tool config."),
-        tr("Creates new Galaxy tool config from existing workflow. Paths to UGENE"
-           " and Galaxy can be set"),
+        tr("Example: ugenecl --galaxy-config=convert-seq.uwl\n"
+           "Creates convert-seq.xml alongside the workflow. If Galaxy is found or "
+           "specified with --galaxy-path, installs the tool into that Galaxy instance."),
         tr("<uwl-file> [--ugene-path=value] [--galaxy-path=value]"));
 
     cmdLineRegistry->registerCMDLineHelpProvider(galaxyConfigSection);
