@@ -124,10 +124,20 @@ fi
 echo "##teamcity[blockClosed name='Validate bundle content']"
 
 echo "##teamcity[blockOpened name='Sign']"
+SIGNTOOL=$(command -v signtool.exe || true)
+if [ -z "${SIGNTOOL}" ]; then
+  SDK_BIN=$(cygpath -u "${WindowsSdkDir:-C:/Program Files (x86)/Windows Kits/10}/bin")
+  SIGNTOOL=$(find "${SDK_BIN}" -path '*/x64/signtool.exe' -type f | LC_ALL=C sort -V | tail -n 1)
+fi
+if [ "${UGENE_SKIP_SIGNING:-0}" != "1" ] && [ ! -f "${SIGNTOOL}" ]; then
+  echo "##teamcity[buildStatus status='FAILURE' text='Windows SDK signtool.exe not found']"
+  exit 1
+fi
+
 function code_sign() {
   FILE_TO_SIGN=$1
   echo "Signing ${FILE_TO_SIGN}"
-  if signtool.exe sign /a /tr http://timestamp.globalsign.com/tsa/r6advanced1 /td SHA256 /fd SHA256 /n "NTSIT UNIPRO LLC" /debug /v "${FILE_TO_SIGN}"; then
+  if "${SIGNTOOL}" sign /a /tr http://timestamp.globalsign.com/tsa/r6advanced1 /td SHA256 /fd SHA256 /n "NTSIT UNIPRO LLC" /debug /v "${FILE_TO_SIGN}"; then
     echo "File is signed successfully: ${FILE_TO_SIGN}"
   else
     echo "Failed to sign ${FILE_TO_SIGN}"
