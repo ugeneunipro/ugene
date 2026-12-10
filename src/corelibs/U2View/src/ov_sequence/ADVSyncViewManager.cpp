@@ -595,7 +595,7 @@ void ADVSyncViewManager::sl_toggleAutoAnnotationHighlighting() {
     QVariant val = menuAction->property(HAVE_ENABLED_AUTOANNOTATIONS);
     assert(val.isValid());
     bool haveEnabledAutoAnnotations = val.toBool();
-    QList<QAction*> aaActions = {aaActionMap[menuAction->objectName()]};
+    QList<QAction*> aaActions = aaActionMap.values(menuAction->objectName());
     foreach (QAction* aaAction, aaActions) {
         aaAction->setChecked(!haveEnabledAutoAnnotations);
     }
@@ -608,7 +608,7 @@ void ADVSyncViewManager::sl_updateAutoAnnotationsMenu() {
         QString aName = menuAction->objectName();
         bool haveEnabledAutoAnnotations = false;
         // if have at least 1 checked  -> uncheck all
-        QList<QAction*> aaActions = {aaActionMap[aName]};
+        QList<QAction*> aaActions = aaActionMap.values(aName);
         foreach (QAction* aaAction, aaActions) {
             if (aaAction->isChecked()) {
                 haveEnabledAutoAnnotations = true;
