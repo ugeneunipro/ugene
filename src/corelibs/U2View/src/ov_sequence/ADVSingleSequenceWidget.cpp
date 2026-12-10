@@ -153,7 +153,7 @@ ADVSingleSequenceWidget::ADVSingleSequenceWidget(ADVSequenceObjectContext* seqCt
     l->setContentsMargins(0, 0, 0, 0);
     l->setSpacing(0);
     l->addWidget(linesSplitter);
-    l->setSizeConstraint(QLayout::SetMinAndMaxSize);
+    l->setSizeConstraint(QLayout::SetMinimumSize);
     setLayout(l);
 
     headerWidget = new ADVSingleSequenceHeaderWidget(this);
@@ -417,11 +417,18 @@ void ADVSingleSequenceWidget::centerPosition(int pos, QWidget* skipView) {
 }
 
 void ADVSingleSequenceWidget::updateMinMaxHeight() {
-    if (lineViews.size() == 1 && lineViews.first() == overview) {
-        setMaximumHeight(ADV_HEADER_HEIGHT + lineViews.first()->minimumHeight());
-    } else {
-        setMaximumHeight(QWIDGETSIZE_MAX);
+    int height = ADV_HEADER_HEIGHT;
+    for (const GSequenceLineView* view : qAsConst(lineViews)) {
+        if (view->isHidden()) {
+            continue;
+        }
+        if (view != overview) {
+            setMaximumHeight(QWIDGETSIZE_MAX);
+            return;
+        }
+        height += view->minimumHeight();
     }
+    setMaximumHeight(height);
 }
 
 void ADVSingleSequenceWidget::addZoomMenu(const QPoint& globalPos, QMenu* m) {
