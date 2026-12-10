@@ -21,6 +21,9 @@
 
 #include "PairwiseAlignmentTask.h"
 
+#include <U2Core/MsaObject.h>
+#include <U2Core/U2SafePoints.h>
+
 namespace U2 {
 
 const QString PairwiseAlignmentTaskSettings::DEFAULT_RESULT_FILE_NAME("pairwise-alignment.aln");
@@ -43,6 +46,35 @@ bool PairwiseAlignmentTaskSettings::isValid() const {
 
 PairwiseAlignmentTask::PairwiseAlignmentTask(TaskFlags flags)
     : AbstractAlignmentTask(tr("Pairwise alignment task"), flags) {
+}
+
+void PairwiseAlignmentTask::lockAlignmentForUpdate(MsaObject* msaObject, const QList<qint64>& rowIds) {
+    SAFE_POINT(alignmentLock == nullptr, "Alignment is already locked by this task", );
+    lockedAlignment = msaObject;
+    modifiedRowIds = rowIds;
+    alignmentLock = new StateLock(getTaskName());
+    msaObject->lockState(alignmentLock);
+    connect(this, &Task::si_stateChanged, this, &PairwiseAlignmentTask::sl_stateChanged);
+}
+
+void PairwiseAlignmentTask::markAlignmentResultApplied() {
+    alignmentResultApplied = true;
+}
+
+void PairwiseAlignmentTask::sl_stateChanged() {
+    CHECK(isFinished() && lockedAlignment != nullptr && alignmentLock != nullptr, );
+    // The lock must be released before updating the cached alignment:
+    // MsaObject::updateCachedMultipleAlignment marks the object as modified, which is not allowed while it is state-locked.
+    lockedAlignment->unlockState(alignmentLock);
+    delete alignmentLock;
+    // A canceled task may still have written its result to the DB before the cancellation arrived:
+    // the cached alignment must be refreshed in this case, otherwise the editor keeps showing stale rows.
+    if (!isCanceled() || alignmentResultApplied) {
+        MaModificationInfo mi;
+        mi.rowListChanged = false;
+        mi.modifiedRowIds = modifiedRowIds;
+        lockedAlignment->updateCachedMultipleAlignment(mi);
+    }
 }
 
 }  // namespace U2

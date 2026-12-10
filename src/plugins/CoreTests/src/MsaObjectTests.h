@@ -40,6 +40,20 @@ private:
     static const QString DOC2_ATTR;
 };
 
+class GTest_AlignmentEditLock : public XmlTest {
+    Q_OBJECT
+public:
+    SIMPLE_XML_TEST_BODY_WITH_FACTORY(GTest_AlignmentEditLock, "check-alignment-edit-lock")
+
+private:
+    void prepare() override;
+    ReportResult report() override;
+
+    QString documentContext;
+    QString mode;
+    bool sawLock = false;
+};
+
 class MsaObjectTests {
 public:
     static QList<XMLTestFactory*> createTestFactories();
