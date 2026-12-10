@@ -32,6 +32,7 @@
 #include <U2Core/L10n.h>
 #include <U2Core/LoadDocumentTask.h>
 #include <U2Core/MultiTask.h>
+#include <U2Core/PrimerValidator.h>
 
 #include <U2Designer/DelegateEditors.h>
 
@@ -65,6 +66,12 @@ const QString USE_AMBIGUOUS_BASES_ID = "use-ambiguous-bases";
 const QString EXTRACT_ANNOTATIONS_ATTR_ID = "extract-annotations";
 
 const char* PAIR_NUMBER_PROP_ID = "pair-number";
+
+bool isSupportedPrimer(QString sequence, const PrimerValidator& validator) {
+    int pos = 0;
+    return PrimerStatistics::validatePrimerLength(sequence.toLatin1()) &&
+           validator.validate(sequence, pos) == QValidator::Acceptable;
+}
 }  // namespace
 
 /************************************************************************/
@@ -209,6 +216,7 @@ void InSilicoPcrWorker::onPrepared(Task* task, U2OpStatus& os) {
     CHECK_OP(os, );
 
     auto TmCalculator = AppContext::getTmCalculatorRegistry()->createTmCalculator(getValue<QVariantMap>(InSilicoPcrWorkerFactory::TEMPERATURE_SETTINGS_ID));
+    const PrimerValidator validator(nullptr, getValue<bool>(USE_AMBIGUOUS_BASES_ID));
     QList<QPair<Primer, Primer>> primersToExclude;
     for (const auto& primerPair : qAsConst(primers)) {
         bool isCriticalError = false;
@@ -218,6 +226,10 @@ void InSilicoPcrWorker::onPrepared(Task* task, U2OpStatus& os) {
                                                                 isCriticalError);
         CHECK_CONTINUE(isCriticalError);
 
+        if (isSupportedPrimer(primerPair.first.sequence, validator) && isSupportedPrimer(primerPair.second.sequence, validator)) {
+            coreLog.info(message);
+            continue;
+        }
         coreLog.error(message);
         primersToExclude << primerPair;
     }
@@ -457,14 +469,17 @@ QString InSilicoPcrReportTask::primerDetails() {
     QByteArray result;
     for (int i = 0; i < primers.size(); i++) {
         QPair<Primer, Primer> pair = primers[i];
+        const auto title = chapterName("<span class=\"span-closed\">&#9656;</span> " + pair.first.name.toHtmlEscaped() + " / " + pair.second.name.toHtmlEscaped());
+        if (!PrimerStatistics::validate(pair.first.sequence) || !PrimerStatistics::validate(pair.second.sequence)) {
+            result += chapter(title, chapterContent(tr("Unable to calculate primer statistics for ambiguous bases.").toUtf8()));
+            continue;
+        }
         PrimersPairStatistics calc(pair.first.sequence.toLocal8Bit(), pair.second.sequence.toLocal8Bit(), temperatureCalculator);
         if (!calc.getInitializationError().isEmpty()) {
             setError(tr("An error '%1' has occurred during processing file with primers '%2'").arg(calc.getInitializationError()).arg(primersUrl));
             return "";
         }
-        result += chapter(
-            chapterName("<span class=\"span-closed\">&#9656;</span> " + pair.first.name + " / " + pair.second.name),
-            chapterContent(calc.generateReport().toLocal8Bit()));
+        result += chapter(title, chapterContent(calc.generateReport().toLocal8Bit()));
     }
     return chapterName(tr("Primer pair details")) + chapterContent(result);
 }
