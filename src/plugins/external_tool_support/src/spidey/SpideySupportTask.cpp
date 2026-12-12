@@ -224,13 +224,14 @@ void PrepareInputForSpideyTask::run() {
 //////////////////////////////////////////
 ////SpideySupportTask
 
-SpideySupportTask::SpideySupportTask(const SplicedAlignmentTaskConfig& cfg,
-    AnnotationTableObject* ao,
-    const QString& annDescription)
+SpideySupportTask::SpideySupportTask(SplicedAlignmentTaskConfig cfg,
+                                     AnnotationTableObject* ao,
+                                     const QString& annDescription)
     : Task("SpideySupportTask", TaskFlags_NR_FOSCOE),
-    settings(cfg),
-    spideyAlignmentTask(new SpideyAlignmentTask(cfg, annDescription)),
-    aObj(ao) {}
+      genomicSequence(cfg.getGenomicSequence()),
+      spideyAlignmentTask(new SpideyAlignmentTask(cfg, annDescription)),
+      aObj(ao) {
+}
 
 void SpideySupportTask::prepare() {
     addSubTask(spideyAlignmentTask);
@@ -243,12 +244,16 @@ QList<Task*> SpideySupportTask::onSubTaskFinished(Task* subTask) {
 
     if (subTask == spideyAlignmentTask) {
         if (aObj == nullptr) {
+            CHECK_EXT(genomicSequence != nullptr, setError(tr("The genomic sequence is no longer available.")), {});
+            auto project = AppContext::getProject();
+            CHECK_EXT(project != nullptr && project->getDocuments().contains(genomicSequence->getDocument()),
+                      setError(tr("The genomic sequence is no longer in the current project.")),
+                      {});
+
             taskLog.details("The result of the \"SpideySupportTask\" should be saved to the annotation table, which has been removed. The new annotation table is about to be created.");
 
-            auto dnaSeq = settings.getCDnaSequence();
             auto documentFilePath = GUrlUtils::getDefaultDataPath() + "/MyDocument.gb";
             documentFilePath = GUrlUtils::rollFileName(documentFilePath, "_");
-            auto project = AppContext::getProject();
             auto document = project->findDocumentByURL(documentFilePath);
             if (document == nullptr) {
                 IOAdapterFactory* iof = AppContext::getIOAdapterRegistry()->getIOAdapterFactoryById(BaseIOAdapters::LOCAL_FILE);
@@ -263,7 +268,7 @@ QList<Task*> SpideySupportTask::onSubTaskFinished(Task* subTask) {
 
             aObj = new AnnotationTableObject("Annotations", localDbiRef);
             document->addObject(aObj);
-            aObj->addObjectRelation(dnaSeq, ObjectRole_Sequence);
+            aObj->addObjectRelation(genomicSequence, ObjectRole_Sequence);
         }
 
         const QList<SharedAnnotationData> results = spideyAlignmentTask->getAlignmentResult();

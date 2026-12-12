@@ -113,6 +113,7 @@
 #include "spades/SpadesWorker.h"
 #include "spidey/SpideySupport.h"
 #include "spidey/SpideySupportTask.h"
+#include "spidey/SpideyTests.h"
 #include "stringtie/StringTieSupport.h"
 #include "stringtie/StringTieWorker.h"
 #include "stringtie/StringtieGeneAbundanceReportWorkerFactory.h"
@@ -404,6 +405,7 @@ ExternalToolSupportPlugin::ExternalToolSupportPlugin()
     xmlTestFormat->registerTestFactories(PhyMLToolTests::createTestFactories());
     xmlTestFormat->registerTestFactories(HmmerTests::createTestFactories());
     xmlTestFormat->registerTestFactories(MfoldTests::createTestFactories());
+    xmlTestFormat->registerTestFactories({GTest_SpideyRemovedSequence::createFactory()});
 
     auto externalToolManager = new ExternalToolManagerImpl();
     externalToolManager->setParent(this);
