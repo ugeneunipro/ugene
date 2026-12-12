@@ -818,7 +818,9 @@ GUI_TEST_CLASS_DEFINITION(test_7193) {
     GTWidget::click(GTWidget::findWidget("findProductButton"));
     GTUtilsTaskTreeView::waitTaskFinished();
 
-    CHECK_SET_ERR(GTUtilsPcr::productsCount() == 22, QString("Expected 22 result instead of %1").arg(QString::number(GTUtilsPcr::productsCount())));
+    // Exhaustive pairing of all primer sites (9 substitutions, exact 3-base 3' ends,
+    // products up to 5000 bases), including both primer orientations.
+    CHECK_SET_ERR(GTUtilsPcr::productsCount() == 26269, QString("Expected 26269 results instead of %1").arg(GTUtilsPcr::productsCount()));
 }
 
 GUI_TEST_CLASS_DEFINITION(test_7212) {

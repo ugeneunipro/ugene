@@ -60,6 +60,7 @@
 #include <U2View/MsaEditorSequenceArea.h>
 #include <U2Core/HttpFileAdapter.h>
 #include <U2Core/IOAdapterUtils.h>
+#include <U2Core/MsaObject.h>
 #include <U2Core/UserApplicationsSettings.h>
 
 #include <U2Gui/GUIUtils.h>
@@ -637,7 +638,11 @@ GUI_TEST_CLASS_DEFINITION(test_6135) {
         }
     };
 
-    GTUtilsMSAEditorSequenceArea::renameSequence("Isophya_altaica_EF540820", "Phaneroptera_falcata");
+    // Duplicate names remain valid in imported alignments, but the rename UI rejects them.
+    // Prepare the legacy alignment directly to retain this regression coverage.
+    GTThread::runInMainThread([] {
+        GTUtilsMsaEditor::getEditor()->getMaObject()->renameRow(1, "Phaneroptera_falcata");
+    });
 
     GTUtilsDialog::add(new PopupChooser({MSAE_MENU_EXPORT, "Save subalignment"}));
     GTUtilsDialog::add(new ExtractSelectedAsMSADialogFiller(new NoButtonClickScenario()));
@@ -3833,7 +3838,8 @@ GUI_TEST_CLASS_DEFINITION(test_6649) {
     GTUtilsTaskTreeView::waitTaskFinished();
 
     int length = GTUtilsSequenceView::getLengthOfSequence();
-    CHECK_SET_ERR(length == 642, QString("Sequence length mismatch. Expected: %1. Actual: %2").arg(642).arg(length));
+    // Exact primer sites span 5296..5310 and 1..623: 15 + 623 = 638 bases.
+    CHECK_SET_ERR(length == 638, QString("Sequence length mismatch. Expected: %1. Actual: %2").arg(638).arg(length));
 }
 
 GUI_TEST_CLASS_DEFINITION(test_6651) {

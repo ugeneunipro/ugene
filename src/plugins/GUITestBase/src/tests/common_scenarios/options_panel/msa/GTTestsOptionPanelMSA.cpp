@@ -158,18 +158,16 @@ GUI_TEST_CLASS_DEFINITION(general_test_0004) {
     GTUtilsTaskTreeView::waitTaskFinished();
     //    2. Open general option panel tab
     GTUtilsOptionPanelMsa::openTab(GTUtilsOptionPanelMsa::General);
-    //    3. Rename Isophya_altaica_EF540820 to Phaneroptera_falcata
-    GTUtilsMSAEditorSequenceArea::renameSequence("Isophya_altaica_EF540820", "Phaneroptera_falcata");
+    //    3. Use a distinct name with the same completion prefix.
+    GTUtilsMSAEditorSequenceArea::renameSequence("Isophya_altaica_EF540820", "Phaneroptera_falcata_2");
     //    4. Type "phan" in reference line edit
     auto sequenceLineEdit = GTWidget::findLineEdit("sequenceLineEdit");
     GTLineEdit::setText(sequenceLineEdit, "Phan");
     QStringList completerList = GTBaseCompleter::getNames(sequenceLineEdit);
-    //    Expected state: two sequence names "Phaneroptera_falcata" appeared in popup helper
-    CHECK_SET_ERR(completerList.count() == 2, "wrong number of sequences in completer");
-    QString first = completerList[0];
-    QString second = completerList[1];
-    CHECK_SET_ERR(first == "Phaneroptera_falcata", QString("first sequence in completer is wrong: %1").arg(first))
-    CHECK_SET_ERR(second == "Phaneroptera_falcata", QString("second sequence in completer is wrong: %1").arg(second))
+    // Both matching names must appear, regardless of completion order.
+    completerList.sort();
+    const QStringList expectedNames = {"Phaneroptera_falcata", "Phaneroptera_falcata_2"};
+    CHECK_SET_ERR(completerList == expectedNames, "Unexpected completion names: " + completerList.join(", "));
     GTWidget::click(sequenceLineEdit);  // needed to close completer
 }
 

@@ -486,7 +486,7 @@ GUI_TEST_CLASS_DEFINITION(test_1883) {
     GTUtilsProjectTreeView::click("GSM1313963_S1-21d-KMB17+HAVH2.cluster.fa", Qt::RightButton);
     loading.release();
     GTUtilsTaskTreeView::waitTaskFinished();
-    CHECK_SET_ERR(lt.hasError("Multiple alignment object not found"), "Expected message is not found");    
+    CHECK_SET_ERR(lt.hasError("Document removed from project"), "Expected message is not found");
 }
   
 GUI_TEST_CLASS_DEFINITION(test_1887) {

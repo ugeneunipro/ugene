@@ -62,6 +62,7 @@
 #include <U2Core/BaseDocumentFormats.h>
 #include <U2Core/DocumentModel.h>
 #include <U2Core/IOAdapterUtils.h>
+#include <U2Core/MsaObject.h>
 #include <U2Core/U2SafePoints.h>
 
 #include <U2Gui/GUIUtils.h>
@@ -71,6 +72,7 @@
 #include <U2View/ADVSequenceObjectContext.h>
 #include <U2View/DetView.h>
 #include <U2View/MaEditorNameList.h>
+#include <U2View/MsaEditor.h>
 #include <U2View/MaGraphOverview.h>
 #include <U2View/MsaEditorTreeViewer.h>
 #include <U2View/ScrollController.h>
@@ -2437,7 +2439,11 @@ GUI_TEST_CLASS_DEFINITION(test_4323_4) {
 
     //    2. Rename the first two sequences to "1".
     GTUtilsMSAEditorSequenceArea::renameSequence("Phaneroptera_falcata", "1");
-    GTUtilsMSAEditorSequenceArea::renameSequence("Isophya_altaica_EF540820", "1");
+    // Duplicate names remain valid in imported alignments, but the rename UI rejects them.
+    // Prepare the legacy alignment directly to retain this regression coverage.
+    GTThread::runInMainThread([] {
+        GTUtilsMsaEditor::getEditor()->getMaObject()->renameRow(1, "1");
+    });
 
     //    3. Click "align_new_sequences_to_alignment_action" button on the toolbar, select "samples/FASTQ/eas.fastq".
     GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "samples/FASTQ/eas.fastq"));

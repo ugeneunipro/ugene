@@ -363,8 +363,9 @@ GUI_TEST_CLASS_DEFINITION(test_0008) {
     GTWidget::click(GTWidget::findWidget("findProductButton"));
     GTUtilsTaskTreeView::waitTaskFinished();
 
-    // Expected: no results found.
-    CHECK_SET_ERR(0 == GTUtilsPcr::productsCount(), "Wrong results count 1");
+    // The forward primer also binds to the linear template with a 13-base 5' overhang.
+    // Its 3' binding region is exact, so this is a valid linear product.
+    CHECK_SET_ERR(1 == GTUtilsPcr::productsCount(), "Wrong linear-template results count");
 
     // 5. Right click on the sequence object in the project view -> Mark as circular.
     GTMouseDriver::moveTo(GTUtilsProjectTreeView::getItemCenter("pIB2-SEC13"));
