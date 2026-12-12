@@ -110,7 +110,7 @@ QString getTypeFromNormalWidget(QWidget* dialog) {
 }
 
 void setTypeInNormalWidget(const QString& type, QWidget* dialog) {
-    GTComboBox::selectItemByText(GTWidget::findComboBox("cbAnnotationType", dialog), type, GTGlobals::UseMouse);
+    GTComboBox::selectItemByText(GTWidget::findComboBox("cbAnnotationType", dialog), type, GTGlobals::UseKey);
 }
 
 bool checkTypePresenceInNormalWidget(const QString& type, QWidget* dialog) {

@@ -22,6 +22,8 @@
 #include <math.h>
 
 #include <QMessageBox>
+#include <QScreen>
+#include <QScrollArea>
 
 #include <U2Core/AppResources.h>
 #include <U2Core/DNASequenceObject.h>
@@ -145,6 +147,18 @@ FindRepeatsDialog::FindRepeatsDialog(ADVSequenceObjectContext* _sc)
     connect(maxDistCheck, SIGNAL(toggled(bool)), SLOT(sl_minMaxToggle(bool)));
 
     updateStatus();
+
+    const QSize preferredSize = sizeHint();
+    const QSize screenLimit = screen()->availableGeometry().size() * 0.95;
+    if (preferredSize.height() > screenLimit.height() || preferredSize.width() > screenLimit.width()) {
+        auto scrollArea = new QScrollArea(this);
+        scrollArea->setFrameShape(QFrame::NoFrame);
+        scrollArea->setWidgetResizable(true);
+        verticalLayout->removeWidget(tabWidget);
+        scrollArea->setWidget(tabWidget);
+        verticalLayout->insertWidget(0, scrollArea);
+        resize(preferredSize.boundedTo(screenLimit));
+    }
 
     setWindowIcon(QIcon(":/ugene/images/ugene.png"));
 }

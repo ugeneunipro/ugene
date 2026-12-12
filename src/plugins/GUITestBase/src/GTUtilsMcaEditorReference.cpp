@@ -21,17 +21,16 @@
 
 #include <GTGlobals.h>
 #include <drivers/GTMouseDriver.h>
-#include <primitives/GTScrollBar.h>
 
 #include <U2Core/U2SafePoints.h>
 
 #include <U2View/BaseWidthController.h>
 #include <U2View/McaEditorReferenceArea.h>
 #include <U2View/McaEditorSequenceArea.h>
-#include <U2View/ScrollController.h>
 
 #include "GTUtilsMcaEditor.h"
 #include "GTUtilsMcaEditorReference.h"
+#include "GTUtilsMcaEditorSequenceArea.h"
 
 using namespace HI;
 namespace U2 {
@@ -54,11 +53,8 @@ void GTUtilsMcaEditorReference::clickToPosition(int position) {
 }
 
 void GTUtilsMcaEditorReference::scrollToPosition(int position) {
-    const int scrollBarValue = GTUtilsMcaEditor::getEditorUi()->getBaseWidthController()->getBaseGlobalRange(position).center() -
-                               GTUtilsMcaEditor::getEditorUi()->getSequenceArea()->width() / 2;
     CHECK(!GTUtilsMcaEditor::getReferenceArea()->getVisibleRange().contains(position), );
-    GTScrollBar::moveSliderWithMouseToValue(GTUtilsMcaEditor::getHorizontalScrollBar(),
-                                            scrollBarValue);
+    GTUtilsMcaEditorSequenceArea::scrollToBase(position);
 }
 
 #undef GT_CLASS_NAME
