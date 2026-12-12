@@ -132,6 +132,7 @@ void GalaxyConfigTask::prepare() {
     tryToAppendSlash(destinationPath);
 
     if (galaxyPath.isEmpty() && !getGalaxyPath()) {
+        galaxyPath.clear();
         coreLog.info("Galaxy folder is not found");
     }
 
@@ -145,7 +146,7 @@ void GalaxyConfigTask::run() {
     CHECK(getWorkflowName(), );
     CHECK(defineAliases(), );
     CHECK(createConfigForGalaxy(), );
-    if (tryToCopySchemeConfigFile()) {
+    if (tryToCopySchemeConfigFile() && !galaxyPath.isEmpty()) {
         addToolToGalaxy();
     }
 }
