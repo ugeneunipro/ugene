@@ -132,6 +132,8 @@ workflow "Gene-by-gene approach for characterization of genomes"{
                         title:"Additional";
                         label-size:120;
                         type:hideable;
+                        blast-plus.max-hits {
+                        }
                         blast-plus.temp-dir {
                         }
                         blast-plus.gap-costs {
@@ -143,23 +145,41 @@ workflow "Gene-by-gene approach for characterization of genomes"{
             }
             page {
                 id:3;
-                title:"Output data";
+                next:4;
+                title:"Write sequence";
                 parameters-area {
                     group {
                         label-size:120;
-                        title:"Output data";
+                        title:"Write sequence";
                         write-sequence.url-out {
-                            label:"Result file";
+                        }
+                        write-sequence.url-suffix {
+                        }
+                        write-sequence.document-format {
+                        }
+                        write-sequence.write-mode {
                         }
                         write-sequence.accumulate {
-                            label:"Accumulate results";
+                        }
+                        write-sequence.split {
                         }
                     }
+                }
+            }
+            page {
+                id:4;
+                title:"Gene-by-gene approach report";
+                parameters-area {
                     group {
                         label-size:120;
-                        title:"Gene by gene approach report";
+                        title:"Gene-by-gene approach report";
                         genebygene-report-id.output-file {
-                            label:"Report file";
+                        }
+                        genebygene-report-id.existing {
+                        }
+                        genebygene-report-id.annotation_name {
+                        }
+                        genebygene-report-id.identity {
                         }
                     }
                 }
