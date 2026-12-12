@@ -50,19 +50,35 @@ void GenomeAlignerWriteTask::addResult(SearchQuery* qu) {
 }
 
 void GenomeAlignerWriteTask::setFinished() {
+    waitMutex.lock();
     end = true;
+    waitMutex.unlock();
     waiter.wakeAll();
+}
+
+// Takes all pending results and writes them as one batch.
+// The caller must hold writeMutex: this way a concurrent flush()/close()
+// can neither observe an empty queue while a batch is being written
+// nor run concurrently with the actual writes.
+void GenomeAlignerWriteTask::writeBatch() {
+    QVector<WriteData> newResults;
+    listMutex.lock();
+    newResults += results;
+    results.clear();
+    listMutex.unlock();
+
+    foreach (WriteData data, newResults) {
+        seqWriter->write(data.qu, data.offset);
+        setReadWritten(data.qu, data.qu->getRevCompl());
+    }
 }
 
 void GenomeAlignerWriteTask::flush() {
     try {
-        writeMutex.lock();
-        foreach (WriteData data, results) {
-            seqWriter->write(data.qu, data.offset);
-            setReadWritten(data.qu, data.qu->getRevCompl());
-        }
-        results.clear();
-        writeMutex.unlock();
+        // QMutexLocker releases writeMutex even if writeBatch() throws on a database error,
+        // so the next flush() call can not deadlock on a mutex left locked.
+        QMutexLocker locker(&writeMutex);
+        writeBatch();
     } catch (const QString& exeptionMessage) {
         setError(exeptionMessage);
     }
@@ -71,29 +87,28 @@ void GenomeAlignerWriteTask::flush() {
 void GenomeAlignerWriteTask::run() {
     stateInfo.setProgress(0);
     try {
-        do {
+        while (true) {
             waitMutex.lock();
             writing = false;
+            // Check 'end' under the same mutex it is set with, so a wake-up can not be lost.
+            if (end) {
+                waitMutex.unlock();
+                break;
+            }
             waiter.wait(&waitMutex);
             if (end) {
                 writing = false;
+                waitMutex.unlock();
                 break;
             }
-
-            QVector<WriteData> newResults;
-            listMutex.lock();
-            newResults += (results);
-            results.clear();
-            listMutex.unlock();
             waitMutex.unlock();
 
-            writeMutex.lock();
-            foreach (WriteData data, newResults) {
-                seqWriter->write(data.qu, data.offset);
-                setReadWritten(data.qu, data.qu->getRevCompl());
+            // See flush(): the locker keeps writeMutex released on the error path too.
+            {
+                QMutexLocker locker(&writeMutex);
+                writeBatch();
             }
-            writeMutex.unlock();
-        } while (!end);
+        }
     } catch (const QString& exeptionMessage) {
         setError(exeptionMessage);
     }

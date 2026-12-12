@@ -253,6 +253,10 @@ QList<Task*> GenomeAlignerTask::onSubTaskFinished(Task* subTask) {
         if (alignContext.data.count() == 0) {
             // no more reads to align
             if (!alignContext.bestMode) {
+                // flush() waits for the write task to finish its current batch and drains
+                // the result queue, so close() below runs only after all pending results
+                // are written and never races with an in-progress write batch.
+                pWriteTask->flush();
                 pWriteTask->setFinished();
             }
             seqWriter->close();
