@@ -23,6 +23,7 @@
 
 #include <QDialog>
 #include <QPointer>
+#include <QVBoxLayout>
 
 namespace U2 {
 
@@ -57,6 +58,7 @@ protected:
 
     virtual void saveSettings();
 
+    QVBoxLayout* contentLayout = nullptr;
     EnzymesSelectorWidget* enzSel = nullptr;
 };
 
