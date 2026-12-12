@@ -88,7 +88,9 @@ int main(int argc, char* argv[]) {
         ReportSender sender(true);
         sender.setFailedTest(Utils::getFailedTestName());
         sender.parse(message, dumpUrl);
-        sender.send("", dumpUrl);
+        if (qgetenv("UGENE_SEND_CRASH_REPORTS") == "1") {
+            sender.send("", dumpUrl);
+        }
         return 0;
     }
 
