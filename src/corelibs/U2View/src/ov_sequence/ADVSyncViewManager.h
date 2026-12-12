@@ -109,7 +109,7 @@ private:
     QList<ADVSingleSequenceWidget*> views;
 
     // auto annotation highlighting
-    QMap<QString, QAction*> aaActionMap;
+    QMultiMap<QString, QAction*> aaActionMap;
     QAction* toggleAutoAnnotationsAction;
     QMenu* toggleAutoAnnotationsMenu;
     QToolButton* toggleAutoAnnotationsButton;
