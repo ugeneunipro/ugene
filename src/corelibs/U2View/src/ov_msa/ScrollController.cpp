@@ -350,16 +350,10 @@ void ScrollController::updateScrollBarsOnFontOrZoomChange() {
 
     // Keep the top-left point in place while zooming,
     // so when zooming in a just opened alignment the start position is always visible.
-    double sequenceAreaWidth = ui->getSequenceArea()->width();
-    double leftX = hScrollBar->value();
-    double alignmentLength = maEditor->getAlignmentLen();
-
-    int baseWidth = (hScrollBar->maximum() + sequenceAreaWidth) / alignmentLength;
-    sequenceAreaWidth = ui->getSequenceArea()->width() - ui->getSequenceArea()->width() % (int)baseWidth;
-    double maxX = hScrollBar->maximum() + sequenceAreaWidth;
-    double leftXPointPos = alignmentLength * leftX / (double)maxX;
+    // The scrollbar step still holds the column width from before the zoom.
+    int firstVisibleBase = hScrollBar->value() / qMax(1, hScrollBar->singleStep());
     updateHorizontalScrollBarPrivate();
-    setFirstVisibleBase(qMax(0, (int)leftXPointPos));
+    setFirstVisibleBase(firstVisibleBase);
 
     double sequenceAreaHeight = ui->getSequenceArea()->height();
     double topY = vScrollBar->value();
