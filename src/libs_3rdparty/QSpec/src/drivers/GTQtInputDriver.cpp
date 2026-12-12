@@ -407,6 +407,9 @@ Input prepareMouseEvent(QTest::MouseAction action, Qt::MouseButton button) {
         }
         return {QString("Qt input driver: no application window at (%1, %2)").arg(state.position.x()).arg(state.position.y()), {}};
     }
+    if (!QGuiApplication::allWindows().contains(target)) {
+        return {"Qt input driver: mouse target is not an application window", {}};
+    }
     const QPoint global = state.position;
     const QPoint local = target->mapFromGlobal(global);
     if (qEnvironmentVariableIsSet("UGENE_QT_INPUT_TRACE")) {
@@ -477,6 +480,9 @@ bool sendKey(bool press, Qt::Key key, const QString& text, Qt::KeyboardModifiers
         if (!target) {
             return {"Qt input driver: no focused application window for keyboard input", {}};
         }
+        if (!QGuiApplication::allWindows().contains(target)) {
+            return {"Qt input driver: keyboard target is not an application window", {}};
+        }
         const auto ownModifier = modifierFor(key);
         const auto eventModifiers = state.modifiers | modifiers;
         if (press) {
@@ -535,11 +541,11 @@ bool GTQtInputDriver::isEnabled() {
 #ifdef Q_OS_DARWIN
     static const bool enabled = [] {
         const auto backend = qgetenv("UGENE_GUI_TEST_INPUT_DRIVER");
-        const bool useQt = backend.isEmpty() || backend == "qt";
-        if (useQt) {
-            qInfo("QSpec input backend: Qt Test (macOS default)");
+        if (!backend.isEmpty() && backend != "qt") {
+            qWarning() << "Ignoring unsupported macOS input backend:" << backend;
         }
-        return useQt;
+        qInfo("QSpec input backend: Qt Test (macOS only mode; global input disabled)");
+        return true;
     }();
     return enabled;
 #else
