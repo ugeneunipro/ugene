@@ -28,10 +28,6 @@
 #include <QStandardPaths>
 #include <QStyle>
 
-#ifdef Q_OS_WIN
-#    include <QStyleFactory>
-#endif
-
 #include <U2Core/AppContext.h>
 #include <U2Core/GUrlUtils.h>
 #include <U2Core/Settings.h>
@@ -129,18 +125,7 @@ void UserAppsSettings::setResetSettings(bool b) {
 }
 
 QString UserAppsSettings::getVisualStyle() const {
-    QString defaultStyle = QApplication::style()->objectName();
-
-#ifdef Q_OS_WIN
-#    define DEFAULT_STYLE_NAME ".NET"
-    const char* version = qVersion();
-    if (QString("4.4.0") != version) {
-        if (QStyleFactory::keys().contains(DEFAULT_STYLE_NAME)) {
-            defaultStyle = DEFAULT_STYLE_NAME;
-        }
-    }
-#endif
-
+    const QString defaultStyle = isOsWindows() ? QStringLiteral("fusion") : QApplication::style()->objectName();
     return AppContext::getSettings()->getValue(SETTINGS_ROOT + VISUAL_STYLE, defaultStyle).toString();
 }
 
