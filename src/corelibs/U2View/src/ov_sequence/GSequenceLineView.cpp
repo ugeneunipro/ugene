@@ -355,7 +355,16 @@ void GSequenceLineView::wheelEvent(QWheelEvent* we) {
         return;
     }
     setFocus();
-    bool toMin = we->angleDelta().y() > 0;
+    QPoint delta = we->angleDelta();
+    int step = delta.y();
+    if (step == 0 && we->modifiers().testFlag(Qt::AltModifier)) {
+        step = delta.x();
+    }
+    if (step == 0) {
+        we->ignore();
+        return;
+    }
+    bool toMin = step > 0;
     if (we->modifiers() == 0) {
         scrollBar->triggerAction(toMin ? QAbstractSlider::SliderSingleStepSub : QAbstractSlider::SliderSingleStepAdd);
     } else if (we->modifiers() & Qt::SHIFT) {
