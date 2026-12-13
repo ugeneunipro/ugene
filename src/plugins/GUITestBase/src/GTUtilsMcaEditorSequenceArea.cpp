@@ -20,7 +20,6 @@
  */
 
 #include <drivers/GTMouseDriver.h>
-#include <primitives/GTScrollBar.h>
 #include <utils/GTThread.h>
 
 #include <QMainWindow>
@@ -38,6 +37,7 @@
 #include <U2View/McaEditorReferenceArea.h>
 #include <U2View/McaEditorSequenceArea.h>
 #include <U2View/RowHeightController.h>
+#include <U2View/ScrollController.h>
 #include <U2View/SequenceObjectContext.h>
 
 #include "GTUtilsMcaEditor.h"
@@ -126,10 +126,10 @@ void GTUtilsMcaEditorSequenceArea::scrollToPosition(const QPoint& position) {
 }
 
 void GTUtilsMcaEditorSequenceArea::scrollToBase(int position) {
-    BaseWidthController* widthController = GTUtilsMcaEditor::getEditorUi()->getBaseWidthController();
-    int scrollBarValue = widthController->getBaseGlobalRange(position).center() -
-                         GTUtilsMcaEditor::getEditorUi()->getSequenceArea()->width() / 2;
-    GTScrollBar::moveSliderWithMouseToValue(GTUtilsMcaEditor::getHorizontalScrollBar(), scrollBarValue);
+    auto ui = GTUtilsMcaEditor::getEditorUi();
+    GTThread::runInMainThread([ui, position]() {
+        ui->getScrollController()->centerBase(position, ui->getSequenceArea()->width());
+    });
 }
 
 void GTUtilsMcaEditorSequenceArea::clickCollapseTriangle(const QString& rowName, bool showChromatogram) {
