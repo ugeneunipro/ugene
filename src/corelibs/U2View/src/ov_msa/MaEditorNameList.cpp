@@ -711,17 +711,27 @@ void MaEditorNameList::drawAll() {
         completeRedraw = true;
     }
     if (completeRedraw) {
-        QPainter pCached(cachedView);
-        drawContent(pCached);
-        completeRedraw = false;
+        QPainter pCached;
+        if (!cachedView->isNull() && pCached.begin(cachedView)) {
+            drawContent(pCached);
+            completeRedraw = false;
+        } else {
+            // A pixmap can have the requested size but no paint engine. Recreate it on the next paint event.
+            *cachedView = QPixmap();
+        }
     }
     QPainter p(this);
-    p.drawPixmap(0, 0, *cachedView);
+    CHECK(p.isActive(), );
+    if (cachedView->isNull()) {
+        drawContent(p);
+    } else {
+        p.drawPixmap(0, 0, *cachedView);
+    }
     drawSelection(p);
 }
 
 void MaEditorNameList::drawContent(QPainter& painter) {
-    painter.fillRect(cachedView->rect(), QPalette().base().color());
+    painter.fillRect(rect(), QPalette().base().color());
     CHECK(!editor->isAlignmentEmpty(), );
 
     painter.setPen(QPalette().text().color());
