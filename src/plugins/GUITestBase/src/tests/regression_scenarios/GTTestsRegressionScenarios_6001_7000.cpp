@@ -638,15 +638,19 @@ GUI_TEST_CLASS_DEFINITION(test_6135) {
         }
     };
 
+    const QString expectedSequence = GTUtilsMSAEditorSequenceArea::getSequenceData(1);
+
     // Duplicate names remain valid in imported alignments, but the rename UI rejects them.
     // Prepare the legacy alignment directly to retain this regression coverage.
     GTThread::runInMainThread([] {
         GTUtilsMsaEditor::getEditor()->getMaObject()->renameRow(1, "Phaneroptera_falcata");
     });
 
+    GTUtilsMsaEditor::clickSequence(1);
     GTUtilsDialog::add(new PopupChooser({MSAE_MENU_EXPORT, "Save subalignment"}));
     GTUtilsDialog::add(new ExtractSelectedAsMSADialogFiller(new NoButtonClickScenario()));
-    GTMenu::showContextMenu(GTUtilsMSAEditorSequenceArea::getSequenceArea(0));
+    GTUtilsMsaEditor::clickSequence(1, Qt::RightButton);
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTMouseDriver::moveTo(GTUtilsProjectTreeView::getItemCenter("COI.aln"));
     GTMouseDriver::click();
@@ -658,6 +662,7 @@ GUI_TEST_CLASS_DEFINITION(test_6135) {
 
     QStringList sequencesNameList = GTUtilsMSAEditorSequenceArea::getNameList();
     CHECK_SET_ERR(sequencesNameList.length() == 1, "Length of namelist is not 1! Length: " + QString::number(sequencesNameList.length()));
+    CHECK_SET_ERR(GTUtilsMSAEditorSequenceArea::getSequenceData(0) == expectedSequence, "Exported the wrong sequence with the duplicate name");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_6136) {
