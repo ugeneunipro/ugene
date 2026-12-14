@@ -95,14 +95,14 @@ public:
 class SpideySupportTask : public Task {
     Q_OBJECT
 public:
-    SpideySupportTask(const SplicedAlignmentTaskConfig& cfg,
+    SpideySupportTask(SplicedAlignmentTaskConfig cfg,
                       AnnotationTableObject* aobj,
                       const QString& annDescription);
     void prepare();
     QList<Task*> onSubTaskFinished(Task* subTask);
 
 private:
-    SplicedAlignmentTaskConfig settings;
+    QPointer<U2SequenceObject> genomicSequence;
     SpideyAlignmentTask* spideyAlignmentTask;
     QPointer<AnnotationTableObject> aObj;
 };
