@@ -566,7 +566,7 @@ bool GTQtInputDriver::moveTo(const QPoint& position) {
 #ifdef Q_OS_DARWIN
         if (QGuiApplication::platformName() == "cocoa") {
             auto result = CGWarpMouseCursorPosition(CGPointMake(position.x(), position.y()));
-            if (result != kCGErrorSuccess || QCursor::pos() != position) {
+            if (result != kCGErrorSuccess) {
                 return {"Qt input driver: could not synchronize the system cursor", {}};
             }
         } else
@@ -576,7 +576,24 @@ bool GTQtInputDriver::moveTo(const QPoint& position) {
         }
         return {};
     });
-    return accepted && mouseEvent(QTest::MouseMove, Qt::NoButton);
+    if (!accepted) return false;
+#ifdef Q_OS_DARWIN
+    if (QGuiApplication::platformName() == "cocoa") {
+        // Quartz may acknowledge a warp before Qt sees the new cursor position.
+        // Poll in separate GUI callbacks so the event loop remains responsive.
+        bool synchronized = false;
+        for (int attempt = 0; attempt < 10 && !synchronized; ++attempt) {
+            auto observed = std::make_shared<bool>(false);
+            if (!dispatch([=]() -> Input {
+                    *observed = QCursor::pos() == position;
+                    return {};
+                })) return false;
+            synchronized = *observed;
+        }
+        DRIVER_CHECK(synchronized, "Qt input driver: system cursor did not reach the requested position");
+    }
+#endif
+    return mouseEvent(QTest::MouseMove, Qt::NoButton);
 }
 
 // Resolve geometry again after hover/layout events. Validation and press are

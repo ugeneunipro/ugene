@@ -1355,6 +1355,7 @@ GUI_TEST_CLASS_DEFINITION(pairwise_alignment_test_0008) {
 
     setOutputPath(sandBoxDir, fileName);
     GTWidget::click(GTWidget::findWidget("alignButton"));
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    Expected state: file is rewritten.
     qint64 size = GTFile::getSize(sandBoxDir + fileName);
     CHECK_SET_ERR(size == 185, QString("unexpected file size %1").arg(size));
@@ -1388,6 +1389,7 @@ GUI_TEST_CLASS_DEFINITION(pairwise_alignment_test_0009) {
 
     setOutputPath(sandBoxDir + dirName, fileName);
     GTWidget::click(GTWidget::findWidget("alignButton"));
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    Expected state: error in log: Task {Pairwise alignment task} finished with error: No permission to write to 'pairwise_alignment_test_0009.aln' file.
     QString error = lt.getJoinedErrorString();
     const QString expectedFilePath = QFileInfo(filePath).absoluteFilePath();
@@ -1421,6 +1423,7 @@ GUI_TEST_CLASS_DEFINITION(pairwise_alignment_test_0010) {
 
     setOutputPath(dirPath, fileName, false);
     GTWidget::click(GTWidget::findWidget("alignButton"));
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    Expected state: error in log: Task {Pairwise alignment task} finished with error: No permission to write to 'COI_transl.aln' file.
     QString error = lt.getJoinedErrorString();
     const QString expectedFilePath = QFileInfo(filePath).absoluteFilePath();

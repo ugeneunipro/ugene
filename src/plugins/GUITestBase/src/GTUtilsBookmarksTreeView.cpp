@@ -49,13 +49,9 @@ using namespace HI;
 const QString GTUtilsBookmarksTreeView::widgetName = ACTION_BOOKMARK_TREE_VIEW;
 
 QTreeWidget* GTUtilsBookmarksTreeView::getTreeWidget() {
-    auto treeWidget = GTWidget::findTreeWidget(widgetName, nullptr, false);
-
-    if (!treeWidget) {
-        GTUtilsProjectTreeView::toggleView();
-        GTGlobals::sleep(3000);
-    }
-
+    // ProjectView may still be initializing after the document view opens.
+    // Wait for it before deciding whether its dock needs to be opened.
+    GTUtilsProjectTreeView::openView();
     return GTWidget::findTreeWidget(widgetName);
 }
 
