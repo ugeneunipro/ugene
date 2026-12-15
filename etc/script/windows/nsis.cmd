@@ -28,7 +28,7 @@ echo "    ##teamcity[blockOpened name='Building NSIS binary']"
     echo !define PrintableVersion %UGENE_VERSION%  >> %GENERATED_BUILD_NSH%
     cat "%UGENE_GIT_DIR%/etc/script/windows/nsis/ugene.nsh" >> %GENERATED_BUILD_NSH%
     cp "%UGENE_GIT_DIR%/etc/script/windows/nsis/ugene_extensions.nsh" .
-    makensis %GENERATED_BUILD_NSH%
+    powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0run_makensis.ps1" %GENERATED_BUILD_NSH%
     if errorlevel 1 exit /b 1
 echo "    ##teamcity[blockClosed name='Building NSIS binary']"
 
