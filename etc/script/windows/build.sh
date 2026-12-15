@@ -62,7 +62,10 @@ fi
 echo "##teamcity[blockClosed name='make']"
 
 echo "##teamcity[blockOpened name='bundle']"
-rm -rf "${BUNDLE_DIR}"
+# Native Python cache directories left by older builds can be inaccessible to Cygwin.
+if ! rm -rf "${BUNDLE_DIR}"; then
+  (cd "${TEAMCITY_WORK_DIR}" && cmd.exe /d /c "rmdir /s /q bundle") || exit 1
+fi
 cp -r "${DIST_DIR}" "${BUNDLE_DIR}"
 rm "${BUNDLE_DIR}/"*.exp
 rm "${BUNDLE_DIR}/"*.lib
