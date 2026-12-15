@@ -67,7 +67,8 @@ find "${DIST_DIR}/tools" -type d -name .svn -prune -exec rm -rf -- {} + || {
 echo "##teamcity[blockClosed name='Copy files']"
 
 echo "##teamcity[blockOpened name='Get version']"
-VERSION=$("${DIST_DIR}/ugenecl.exe" --version | grep 'version of UGENE' | sed -n "s/.*version of UGENE \([0-9.A-Za-z-]\+\).*/\1/p")
+# The version probe starts bundled Python tools. Keep their bytecode caches out of the package.
+VERSION=$(PYTHONDONTWRITEBYTECODE=1 "${DIST_DIR}/ugenecl.exe" --version | grep 'version of UGENE' | sed -n "s/.*version of UGENE \([0-9.A-Za-z-]\+\).*/\1/p")
 if [ -z "${VERSION}" ]; then
   echo "##teamcity[buildStatus status='FAILURE' text='{build.status.text}. Failed to get version of UGENE']"
   exit 1
