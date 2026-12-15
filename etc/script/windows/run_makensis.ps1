@@ -16,7 +16,7 @@ New-Item -ItemType Directory -Path $temp | Out-Null
 try {
     $zip = Join-Path $temp 'nsis.zip'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip' -OutFile $zip
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://netix.dl.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip' -OutFile $zip
     if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8') {
         throw 'Unexpected checksum for the NSIS compiler archive'
     }
