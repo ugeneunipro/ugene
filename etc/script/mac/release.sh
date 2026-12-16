@@ -92,16 +92,20 @@ echo " ##teamcity[blockClosed name='Copy files']"
 echo "##teamcity[blockOpened name='Validate bundle content']"
 REFERENCE_BUNDLE_FILE="${SCRIPTS_DIR}/release-bundle.txt"
 CURRENT_BUNDLE_FILE="${TEAMCITY_WORK_DIR}/release-bundle.txt"
-BUNDLE_CONTENT=$(find "${WORKSPACE_APP_BUNDLE_DIR}"/* | sed -e "s/.*${APP_BUNDLE_DIR_NAME}\///" | sed 's/^.*\/tools\/.*\/.*$//g' | sed 's/^.*\/python2\.7.*$//g' | grep "\S" | sort)
-echo "${BUNDLE_CONTENT}" >"${CURRENT_BUNDLE_FILE}"
-if cmp -s "${CURRENT_BUNDLE_FILE}" "${REFERENCE_BUNDLE_FILE}"; then
-  echo 'Bundle content validated successfully.'
-else
-  echo "The file ${CURRENT_BUNDLE_FILE} is different from ${REFERENCE_BUNDLE_FILE}"
-  diff "${REFERENCE_BUNDLE_FILE}" "${CURRENT_BUNDLE_FILE}"
-#  echo "##teamcity[buildStatus Failed to validate release bundle content']"
-#  exit 1
+if ! (
+  set -o pipefail
+  cd "${WORKSPACE_APP_BUNDLE_DIR}" || exit 1
+  find . -mindepth 1 \( -path "./${APP_NAME}/Contents/MacOS/tools/*" -prune -print \) -o -print |
+    sed 's|^\./||' | LC_ALL=C sort >"${CURRENT_BUNDLE_FILE}"
+); then
+  echo "Failed to list release bundle contents" >&2
+  exit 1
 fi
+if ! diff -u "${REFERENCE_BUNDLE_FILE}" "${CURRENT_BUNDLE_FILE}"; then
+  echo "##teamcity[buildStatus status='FAILURE' text='Unexpected release bundle contents']"
+  exit 1
+fi
+echo "Bundle content validated successfully."
 echo "##teamcity[blockClosed name='Validate bundle content']"
 
 echo "##teamcity[blockOpened name='Dump symbols']"
