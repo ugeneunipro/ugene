@@ -52,6 +52,7 @@ echo "##teamcity[blockOpened name='Get version']"
 APP_ARCHS=$(lipo -archs "${APP_EXE_DIR}/ugenecl") || exit 1
 echo "Release host: $(uname -m), ugenecl architectures: ${APP_ARCHS}"
 case "${APP_ARCHS}" in
+  "arm64 x86_64"|"x86_64 arm64") ARCHITECTURE_FILE_SUFFIX=universal ;;
   arm64) ARCHITECTURE_FILE_SUFFIX=arm64 ;;
   x86_64) ARCHITECTURE_FILE_SUFFIX=x86-64 ;;
   *) echo "Unsupported release architectures: ${APP_ARCHS}" >&2; exit 1 ;;
@@ -110,20 +111,18 @@ function dump_symbols() {
   BASE_NAME=$(basename "${1}")
   SYMBOL_FILE="${SYMBOLS_DIR}/${BASE_NAME}.sym"
 
-  "${SOURCE_DIR}/etc/script/mac/dump_syms" "${1}" >"${SYMBOLS_DIR}/${BASE_NAME}.sym" 2>"${SYMBOLS_LOG}"
-
-  FILE_HEAD=$(head -n 1 "${SYMBOL_FILE}")
-  FILE_HASH=$(echo "${FILE_HEAD}" | awk '{ print $4 }')
-  FILE_NAME=$(echo "${FILE_HEAD}" | awk '{ print $5 }')
-
-  DEST_PATH="${SYMBOLS_DIR}/${FILE_NAME}/${FILE_HASH}"
-  mkdir -p "${DEST_PATH}"
-  mv "${SYMBOL_FILE}" "${DEST_PATH}/${FILE_NAME}.sym"
+  for arch in ${APP_ARCHS}; do
+    "${SCRIPTS_DIR}/dump_syms" -a "$arch" "$1" >"${SYMBOL_FILE}" 2>>"${SYMBOLS_LOG}" || return 1
+    read -r module os cpu hash name <"${SYMBOL_FILE}"
+    [[ "$module" == MODULE && -n "$hash" && -n "$name" ]] || return 1
+    local dest="${SYMBOLS_DIR}/${name}/${hash}"
+    mkdir -p "$dest" && mv "${SYMBOL_FILE}" "$dest/${name}.sym" || return 1
+  done
 }
 
-find "${APP_DIR}" | sed 's/.*\/tools\/.*$//g' | grep -e ugeneui -e ugenecl -e lib.*.dylib | while read -r BINARY_FILE; do
-  dump_symbols "${BINARY_FILE}"
-done
+while IFS= read -r -d '' binary; do
+  dump_symbols "$binary" || exit 1
+done < <(find "${APP_EXE_DIR}" -path "${APP_EXE_DIR}/tools" -prune -o -type f \( -name ugeneui -o -name ugenecl -o -name 'lib*.dylib' \) -print0)
 
 echo Compressing symbols...
 tar cfz "${SYMBOLS_DIR_NAME}-r${TEAMCITY_RELEASE_BUILD_COUNTER}-mac-${ARCHITECTURE_FILE_SUFFIX}.tar.gz" "${SYMBOLS_DIR_NAME}"

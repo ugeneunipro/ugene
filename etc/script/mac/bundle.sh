@@ -185,6 +185,16 @@ echo Running macdeployqt
   -executable="${TARGET_EXE_DIR}/ugenem" \
   -executable="${TARGET_EXE_DIR}/plugins_checker" || exit 1
 
+echo "Checking universal application binaries"
+while IFS= read -r -d '' binary; do
+  if [[ $(file -b "$binary") == *Mach-O* ]]; then
+    lipo -verify_arch arm64 x86_64 "$binary" || {
+      echo "Missing architecture in $binary" >&2
+      exit 1
+    }
+  fi
+done < <(find "${TARGET_APP_DIR}/Contents" -type f \( -perm -100 -o -name '*.dylib' \) -print0)
+
 echo "Signing and verifying Qt plugins"
 if ! (
   set -o pipefail
