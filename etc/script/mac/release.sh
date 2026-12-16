@@ -22,7 +22,6 @@ APP_EXE_DIR="${APP_CONTENTS_DIR}/MacOS"
 SYMBOLS_DIR_NAME=symbols
 SYMBOLS_DIR="${TEAMCITY_WORK_DIR}/$SYMBOLS_DIR_NAME"
 SYMBOLS_LOG="${TEAMCITY_WORK_DIR}/symbols.log"
-ARCHITECTURE_FILE_SUFFIX=x86-64
 SIGN_IDENTITY="Developer ID Application: Alteametasoft, S.L. (QBDVMPDVPQ)"
 
 rm -rf "${SYMBOLS_DIR}"
@@ -50,9 +49,16 @@ echo "Prepared signing workspace: ${WORKSPACE_APP_BUNDLE_DIR}"
 echo "##teamcity[blockClosed name='Prepare signing workspace']"
 
 echo "##teamcity[blockOpened name='Get version']"
+APP_ARCHS=$(lipo -archs "${APP_EXE_DIR}/ugenecl") || exit 1
+echo "Release host: $(uname -m), ugenecl architectures: ${APP_ARCHS}"
+case "${APP_ARCHS}" in
+  arm64) ARCHITECTURE_FILE_SUFFIX=arm64 ;;
+  x86_64) ARCHITECTURE_FILE_SUFFIX=x86-64 ;;
+  *) echo "Unsupported release architectures: ${APP_ARCHS}" >&2; exit 1 ;;
+esac
 VERSION=$("${APP_EXE_DIR}/ugenecl" --version | grep 'version of UGENE' | sed -n "s/.*version of UGENE \([0-9\.A-Za-z-]*\).*/\1/p")
 if [ -z "${VERSION}" ]; then
-  echo "##teamcity[buildStatus Failed to get version of UGENE']"
+  echo "##teamcity[buildStatus status='FAILURE' text='Failed to get version of UGENE']"
   exit 1
 fi
 echo "Version of UGENE: ${VERSION}"
@@ -68,7 +74,8 @@ rm -rf "${APP_EXE_DIR}/plugins/"*test_runner*
 
 # Copy UGENE files & tools into 'bundle' dir.
 rsync -a --exclude=.svn* "${TEAMCITY_WORK_DIR}/tools" "${APP_EXE_DIR}" || {
-  echo "##teamcity[buildStatus Failed to copy tools dir']"
+  echo "Failed to copy external tools" >&2
+  exit 1
 }
 
 # These tools can't be notarized today:
