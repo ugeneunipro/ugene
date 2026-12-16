@@ -22,7 +22,6 @@ APP_EXE_DIR="${APP_CONTENTS_DIR}/MacOS"
 SYMBOLS_DIR_NAME=symbols
 SYMBOLS_DIR="${TEAMCITY_WORK_DIR}/$SYMBOLS_DIR_NAME"
 SYMBOLS_LOG="${TEAMCITY_WORK_DIR}/symbols.log"
-ARCHITECTURE_FILE_SUFFIX=x86-64
 SIGN_IDENTITY="Developer ID Application: Alteametasoft, S.L. (QBDVMPDVPQ)"
 
 rm -rf "${SYMBOLS_DIR}"
@@ -50,9 +49,17 @@ echo "Prepared signing workspace: ${WORKSPACE_APP_BUNDLE_DIR}"
 echo "##teamcity[blockClosed name='Prepare signing workspace']"
 
 echo "##teamcity[blockOpened name='Get version']"
+APP_ARCHS=$(lipo -archs "${APP_EXE_DIR}/ugenecl") || exit 1
+echo "Release host: $(uname -m), ugenecl architectures: ${APP_ARCHS}"
+case "${APP_ARCHS}" in
+  "arm64 x86_64"|"x86_64 arm64") ARCHITECTURE_FILE_SUFFIX=universal ;;
+  arm64) ARCHITECTURE_FILE_SUFFIX=arm64 ;;
+  x86_64) ARCHITECTURE_FILE_SUFFIX=x86-64 ;;
+  *) echo "Unsupported release architectures: ${APP_ARCHS}" >&2; exit 1 ;;
+esac
 VERSION=$("${APP_EXE_DIR}/ugenecl" --version | grep 'version of UGENE' | sed -n "s/.*version of UGENE \([0-9\.A-Za-z-]*\).*/\1/p")
 if [ -z "${VERSION}" ]; then
-  echo "##teamcity[buildStatus Failed to get version of UGENE']"
+  echo "##teamcity[buildStatus status='FAILURE' text='Failed to get version of UGENE']"
   exit 1
 fi
 echo "Version of UGENE: ${VERSION}"
@@ -68,7 +75,8 @@ rm -rf "${APP_EXE_DIR}/plugins/"*test_runner*
 
 # Copy UGENE files & tools into 'bundle' dir.
 rsync -a --exclude=.svn* "${TEAMCITY_WORK_DIR}/tools" "${APP_EXE_DIR}" || {
-  echo "##teamcity[buildStatus Failed to copy tools dir']"
+  echo "Failed to copy external tools" >&2
+  exit 1
 }
 
 # These tools can't be notarized today:
@@ -84,16 +92,20 @@ echo " ##teamcity[blockClosed name='Copy files']"
 echo "##teamcity[blockOpened name='Validate bundle content']"
 REFERENCE_BUNDLE_FILE="${SCRIPTS_DIR}/release-bundle.txt"
 CURRENT_BUNDLE_FILE="${TEAMCITY_WORK_DIR}/release-bundle.txt"
-BUNDLE_CONTENT=$(find "${WORKSPACE_APP_BUNDLE_DIR}"/* | sed -e "s/.*${APP_BUNDLE_DIR_NAME}\///" | sed 's/^.*\/tools\/.*\/.*$//g' | sed 's/^.*\/python2\.7.*$//g' | grep "\S" | sort)
-echo "${BUNDLE_CONTENT}" >"${CURRENT_BUNDLE_FILE}"
-if cmp -s "${CURRENT_BUNDLE_FILE}" "${REFERENCE_BUNDLE_FILE}"; then
-  echo 'Bundle content validated successfully.'
-else
-  echo "The file ${CURRENT_BUNDLE_FILE} is different from ${REFERENCE_BUNDLE_FILE}"
-  diff "${REFERENCE_BUNDLE_FILE}" "${CURRENT_BUNDLE_FILE}"
-#  echo "##teamcity[buildStatus Failed to validate release bundle content']"
-#  exit 1
+if ! (
+  set -o pipefail
+  cd "${WORKSPACE_APP_BUNDLE_DIR}" || exit 1
+  find . -mindepth 1 \( -path "./${APP_NAME}/Contents/MacOS/tools/*" -prune -print \) -o -print |
+    sed 's|^\./||' | LC_ALL=C sort >"${CURRENT_BUNDLE_FILE}"
+); then
+  echo "Failed to list release bundle contents" >&2
+  exit 1
 fi
+if ! diff -u "${REFERENCE_BUNDLE_FILE}" "${CURRENT_BUNDLE_FILE}"; then
+  echo "##teamcity[buildStatus status='FAILURE' text='Unexpected release bundle contents']"
+  exit 1
+fi
+echo "Bundle content validated successfully."
 echo "##teamcity[blockClosed name='Validate bundle content']"
 
 echo "##teamcity[blockOpened name='Dump symbols']"
@@ -103,20 +115,18 @@ function dump_symbols() {
   BASE_NAME=$(basename "${1}")
   SYMBOL_FILE="${SYMBOLS_DIR}/${BASE_NAME}.sym"
 
-  "${SOURCE_DIR}/etc/script/mac/dump_syms" "${1}" >"${SYMBOLS_DIR}/${BASE_NAME}.sym" 2>"${SYMBOLS_LOG}"
-
-  FILE_HEAD=$(head -n 1 "${SYMBOL_FILE}")
-  FILE_HASH=$(echo "${FILE_HEAD}" | awk '{ print $4 }')
-  FILE_NAME=$(echo "${FILE_HEAD}" | awk '{ print $5 }')
-
-  DEST_PATH="${SYMBOLS_DIR}/${FILE_NAME}/${FILE_HASH}"
-  mkdir -p "${DEST_PATH}"
-  mv "${SYMBOL_FILE}" "${DEST_PATH}/${FILE_NAME}.sym"
+  for arch in ${APP_ARCHS}; do
+    "${SCRIPTS_DIR}/dump_syms" -a "$arch" "$1" >"${SYMBOL_FILE}" 2>>"${SYMBOLS_LOG}" || return 1
+    read -r module os cpu hash name <"${SYMBOL_FILE}"
+    [[ "$module" == MODULE && -n "$hash" && -n "$name" ]] || return 1
+    local dest="${SYMBOLS_DIR}/${name}/${hash}"
+    mkdir -p "$dest" && mv "${SYMBOL_FILE}" "$dest/${name}.sym" || return 1
+  done
 }
 
-find "${APP_DIR}" | sed 's/.*\/tools\/.*$//g' | grep -e ugeneui -e ugenecl -e lib.*.dylib | while read -r BINARY_FILE; do
-  dump_symbols "${BINARY_FILE}"
-done
+while IFS= read -r -d '' binary; do
+  dump_symbols "$binary" || exit 1
+done < <(find "${APP_EXE_DIR}" -path "${APP_EXE_DIR}/tools" -prune -o -type f \( -name ugeneui -o -name ugenecl -o -name 'lib*.dylib' \) -print0)
 
 echo Compressing symbols...
 tar cfz "${SYMBOLS_DIR_NAME}-r${TEAMCITY_RELEASE_BUILD_COUNTER}-mac-${ARCHITECTURE_FILE_SUFFIX}.tar.gz" "${SYMBOLS_DIR_NAME}"

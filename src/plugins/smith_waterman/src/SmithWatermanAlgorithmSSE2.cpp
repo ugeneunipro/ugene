@@ -23,6 +23,9 @@ U2_DISABLE_WARNINGS
  * MA 02110-1301, USA.
  */
 
+#include <QtGlobal>
+
+#ifdef Q_PROCESSOR_X86
 #include <emmintrin.h>
 #include <iostream>
 
@@ -1187,3 +1190,5 @@ int SmithWatermanAlgorithmSSE2::calculateMatrixSSE2(unsigned queryLength, unsign
 }
 
 }  // namespace U2
+
+#endif  // Q_PROCESSOR_X86

@@ -1,3 +1,6 @@
+#include <QtGlobal>
+
+#ifdef Q_PROCESSOR_X86
 #include <assert.h>
 #include <emmintrin.h>
 #include <hmmer2/funcs.h>
@@ -491,3 +494,5 @@ QList<float> sseScoring(unsigned char* dsq, int seqlen, plan7_s* hmm, HMMSeqGran
 
     return results;
 }
+
+#endif  // Q_PROCESSOR_X86
