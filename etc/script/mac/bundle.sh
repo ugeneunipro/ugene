@@ -188,7 +188,7 @@ echo Running macdeployqt
 echo "Checking universal application binaries"
 while IFS= read -r -d '' binary; do
   if [[ $(file -b "$binary") == *Mach-O* ]]; then
-    lipo -verify_arch arm64 x86_64 "$binary" || {
+    lipo "$binary" -verify_arch arm64 x86_64 || {
       echo "Missing architecture in $binary" >&2
       exit 1
     }
