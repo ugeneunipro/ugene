@@ -32,6 +32,7 @@
 
 #include <QApplication>
 #include <QMessageBox>
+#include <QPointer>
 
 namespace U2 {
 
@@ -72,12 +73,14 @@ SaveMultipleDocuments::SaveMultipleDocuments(const QList<Document*>& docs, bool 
             GUrl url = doc->getURL();
             if (FileAndDirectoryUtils::isNoWritePermission(url)) {
                 url = chooseAnotherUrl(doc);
-                if (!url.isEmpty()) {
-                    if (saveAndOpenFlag == SavedNewDoc_Open) {
-                        addSubTask(new SaveDocumentTask(doc, doc->getIOAdapterFactory(), url, SaveDocFlags(SaveDoc_DestroyAfter | SaveDoc_OpenAfter)));
-                    } else {
-                        addSubTask(new SaveDocumentTask(doc, doc->getIOAdapterFactory(), url));
-                    }
+                if (url.isEmpty()) {
+                    cancel();
+                    break;
+                }
+                if (saveAndOpenFlag == SavedNewDoc_Open) {
+                    addSubTask(new SaveDocumentTask(doc, doc->getIOAdapterFactory(), url, SaveDocFlags(SaveDoc_DestroyAfter | SaveDoc_OpenAfter)));
+                } else {
+                    addSubTask(new SaveDocumentTask(doc, doc->getIOAdapterFactory(), url));
                 }
             } else {
                 addSubTask(new SaveDocumentTask(doc));
@@ -112,27 +115,21 @@ GUrl SaveMultipleDocuments::chooseAnotherUrl(Document* doc) {
         msgBox->setObjectName("permissionBox");
         int res = msgBox->exec();
 
-        if (res == QMessageBox::Save) {
-            QString newFileUrl = GUrlUtils::rollFileName(doc->getURLString(), "_modified_", DocumentUtils::getNewDocFileNameExcludesHint());
-            QString saveFileFilter = doc->getDocumentFormat()->getSupportedDocumentFileExtensions().join(" *.").prepend("*.");
-            auto activeWindow = qobject_cast<QWidget*>(QApplication::activeWindow());
-            QString fileName = U2FileDialog::getSaveFileName(activeWindow, tr("Save as"), newFileUrl, saveFileFilter);
-            if (isOsMac()) {
-                activeWindow->activateWindow();
-            }
-            if (!fileName.isEmpty()) {
-                url = fileName;
-            } else {  // Cancel in "Save as" dialog clicked
-                cancel();
-                break;
-            }
-        } else if (res == QMessageBox::Cancel) {
-            cancel();
-            break;
-        } else {
-            return GUrl();
+        if (res != QMessageBox::Save) {
+            return {};
         }
 
+        QString newFileUrl = GUrlUtils::rollFileName(doc->getURLString(), "_modified_", DocumentUtils::getNewDocFileNameExcludesHint());
+        QString saveFileFilter = doc->getDocumentFormat()->getSupportedDocumentFileExtensions().join(" *.").prepend("*.");
+        QPointer<QWidget> activeWindow = QApplication::activeWindow();
+        QString fileName = U2FileDialog::getSaveFileName(activeWindow, tr("Save as"), newFileUrl, saveFileFilter);
+        if (isOsMac() && activeWindow) {
+            activeWindow->activateWindow();
+        }
+        if (fileName.isEmpty()) {
+            return {};
+        }
+        url = fileName;
     } while (FileAndDirectoryUtils::isNoWritePermission(url));
 
     return url;
