@@ -222,7 +222,7 @@ QList<QTreeWidgetItem*> GTTreeWidget::findItems(QTreeWidget* tree, const QString
     return items;
 }
 
-void GTTreeWidget::click(QTreeWidgetItem* item, int column, Qt::MouseButton button) {
+static void clickTreeItem(QTreeWidgetItem* item, int column, Qt::MouseButton button, bool doubleClick) {
     GT_CHECK(item != nullptr, "item is NULL");
     GTTreeWidget::scrollToItem(item);
 
@@ -238,7 +238,7 @@ void GTTreeWidget::click(QTreeWidgetItem* item, int column, Qt::MouseButton butt
             GT_CHECK(tree, "Tree was destroyed before item click");
             *index = tree->indexFromItem(item, column < 0 ? 0 : column);
         });
-        const bool clicked = GTQtInputDriver::clickItemView(tree, *index, button, column < 0);
+        const bool clicked = GTQtInputDriver::clickItemView(tree, *index, button, column < 0, doubleClick);
         GT_CHECK(clicked, "Qt tree item click failed");
         GTThread::waitForMainThread();
         return;
@@ -246,34 +246,28 @@ void GTTreeWidget::click(QTreeWidgetItem* item, int column, Qt::MouseButton butt
 
     QPoint point;
     if (column == -1) {
-        point = getItemCenter(item);
+        point = GTTreeWidget::getItemCenter(item);
     } else {
         QTreeWidget* tree = item->treeWidget();
-        QRect itemRect = getItemRect(item);
+        QRect itemRect = GTTreeWidget::getItemRect(item);
         point = tree->viewport()->mapToGlobal(itemRect.topLeft());
         point += QPoint(tree->columnViewportPosition(column) + tree->columnWidth(column) / 2, itemRect.height() / 2);
     }
 
     GTMouseDriver::moveTo(point);
-    GTMouseDriver::click(button);
+    if (doubleClick) {
+        GTMouseDriver::doubleClick();
+    } else {
+        GTMouseDriver::click(button);
+    }
+}
+
+void GTTreeWidget::click(QTreeWidgetItem* item, int column, Qt::MouseButton button) {
+    clickTreeItem(item, column, button, false);
 }
 
 void GTTreeWidget::doubleClick(QTreeWidgetItem* item, int column) {
-    GT_CHECK(item != nullptr, "item is NULL");
-    GTTreeWidget::scrollToItem(item);
-
-    QPoint point;
-    if (column == -1) {
-        point = getItemCenter(item);
-    } else {
-        QTreeWidget* tree = item->treeWidget();
-        QRect itemRect = getItemRect(item);
-        point = tree->viewport()->mapToGlobal(itemRect.topLeft());
-        point += QPoint(tree->columnViewportPosition(column) + tree->columnWidth(column) / 2, itemRect.height() / 2);
-    }
-
-    GTMouseDriver::moveTo(point);
-    GTMouseDriver::doubleClick();
+    clickTreeItem(item, column, Qt::LeftButton, true);
 }
 
 int GTTreeWidget::getItemLevel(QTreeWidgetItem* item) {

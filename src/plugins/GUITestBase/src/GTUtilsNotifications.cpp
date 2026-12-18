@@ -21,9 +21,11 @@
 
 #include "GTUtilsNotifications.h"
 #include <primitives/GTWidget.h>
+#include <utils/GTThread.h>
 
 #include <QApplication>
 #include <QMainWindow>
+#include <QPointer>
 #include <QTextBrowser>
 #include <QTimer>
 
@@ -36,6 +38,26 @@
 
 namespace U2 {
 
+// Widgets can be destroyed while the test thread is polling (for example,
+// when a menu closes). Enumerate and inspect them only on the GUI thread.
+static QPointer<Notification> findAnyVisibleNotificationWidget(bool requireNoModal = false) {
+    QPointer<Notification> result;
+    GTThread::runInMainThread([&] {
+        if (requireNoModal && QApplication::activeModalWidget() != nullptr) {
+            return;
+        }
+        const auto widgets = requireNoModal ? QApplication::topLevelWidgets() : QApplication::allWidgets();
+        for (QWidget* widget : widgets) {
+            auto notification = qobject_cast<Notification*>(widget);
+            if (notification != nullptr && notification->isVisible()) {
+                result = notification;
+                return;
+            }
+        }
+    });
+    return result;
+}
+
 #define GT_CLASS_NAME "NotificationChecker"
 
 NotificationChecker::NotificationChecker() {
@@ -45,17 +67,12 @@ NotificationChecker::NotificationChecker() {
 }
 
 void NotificationChecker::sl_checkNotification() {
-    CHECK(QApplication::activeModalWidget() == nullptr, );  // Active modal widget will prevent click on the notification.
-    // Activate floating notification.
-    QWidgetList widgetList = QApplication::topLevelWidgets();
-    for (QWidget* widget : qAsConst(widgetList)) {
-        auto notification = qobject_cast<Notification*>(widget);
-        if (notification != nullptr && notification->isVisible()) {
-            uiLog.trace("notification is found");
-            t->stop();
-            GTWidget::click(notification);
-            return;
-        }
+    // An active modal widget would prevent clicking the notification.
+    auto notification = findAnyVisibleNotificationWidget(true);
+    if (notification) {
+        uiLog.trace("notification is found");
+        t->stop();
+        GTWidget::click(notification);
     }
 }
 #undef GT_CLASS_NAME
@@ -121,32 +138,17 @@ void GTUtilsNotifications::checkNotificationDialogText(const QString& textToken)
 void GTUtilsNotifications::clickOnNotificationWidget() {
     for (int time = 0; time < GT_OP_WAIT_MILLIS; time += GT_OP_CHECK_MILLIS) {
         GTGlobals::sleep(time > 0 ? GT_OP_CHECK_MILLIS : 0);
-        QWidgetList widgetList = QApplication::allWidgets();
-        for (QWidget* widget : qAsConst(widgetList)) {
-            auto notification = qobject_cast<Notification*>(widget);
-            if (notification != nullptr && notification->isVisible()) {
-                GTWidget::click(notification);
-                return;
-            }
+        auto notification = findAnyVisibleNotificationWidget();
+        if (notification) {
+            GTWidget::click(notification);
+            return;
         }
     }
     GT_FAIL("Notification widget is not found!", );
 }
 
-/** Returns any visible notification popover widget or nullptr if no widget is found.*/
-static QWidget* findAnyVisibleNotificationWidget() {
-    QList<QWidget*> list = QApplication::allWidgets();
-    foreach (QWidget* wid, list) {
-        auto notification = qobject_cast<Notification*>(wid);
-        if (notification != nullptr && notification->isVisible()) {
-            return notification;
-        }
-    }
-    return nullptr;
-}
-
 void GTUtilsNotifications::waitAllNotificationsClosed() {
-    QWidget* notification = nullptr;
+    QPointer<Notification> notification;
     for (int time = 0; time < GT_OP_WAIT_MILLIS; time += GT_OP_CHECK_MILLIS) {
         GTGlobals::sleep(time > 0 ? GT_OP_CHECK_MILLIS : 0);
         notification = findAnyVisibleNotificationWidget();
@@ -158,7 +160,7 @@ void GTUtilsNotifications::waitAllNotificationsClosed() {
 }
 
 void GTUtilsNotifications::checkNoVisibleNotifications() {
-    QWidget* notification = findAnyVisibleNotificationWidget();
+    auto notification = findAnyVisibleNotificationWidget();
     GT_CHECK(notification == nullptr, "Found active notification!");
 }
 

@@ -299,8 +299,7 @@ GUI_TEST_CLASS_DEFINITION(test_0011) {
     GTUtilsTaskTreeView::waitTaskFinished();
 
     GTUtilsDialog::waitForDialog(new PopupChooser({"ADV_MENU_COPY", "action_copy_annotation_sequence"}));
-    GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("DUMMY_1"));
-    GTMouseDriver::click(Qt::RightButton);
+    GTUtilsAnnotationsTreeView::callContextMenuOnItem("DUMMY_1");
 
     QString expectedSequence = "AATGA";
 

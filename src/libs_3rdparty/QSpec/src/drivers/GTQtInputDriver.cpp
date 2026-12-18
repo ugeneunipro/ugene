@@ -599,7 +599,7 @@ bool GTQtInputDriver::moveTo(const QPoint& position) {
 // Resolve geometry again after hover/layout events. Validation and press are
 // one GUI callback: no unrelated layout change can intervene between them.
 static bool clickWidgetImpl(QWidget* widget, Qt::MouseButton button, const QPoint& point,
-                            const std::function<QRect()>& targetArea = {}) {
+                            const std::function<QRect()>& targetArea = {}, bool doubleClick = false) {
     DRIVER_CHECK(QThread::currentThread() != qApp->thread(), "Widget click must run on the test thread");
     QPointer<QWidget> target(widget);
     struct Attempt { QPoint position; bool pressed = false; };
@@ -616,10 +616,29 @@ static bool clickWidgetImpl(QWidget* widget, Qt::MouseButton button, const QPoin
                 visible &= QRect(parent->mapToGlobal(QPoint()), parent->size());
             }
             if (targetArea) visible &= targetArea();
-            if (visible.isEmpty()) return {"Qt input driver: click target has no visible area", {}};
+            if (visible.isEmpty()) {
+                QString details;
+                for (auto current = target.data(); current; current = current->isWindow() ? nullptr : current->parentWidget()) {
+                    const QRect rect(current->mapToGlobal(QPoint()), current->size());
+                    details += QString(" %1 '%2' [%3,%4 %5x%6]")
+                                   .arg(current->metaObject()->className(), current->objectName())
+                                   .arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height());
+                }
+                if (targetArea) {
+                    const QRect rect = targetArea();
+                    details += QString(" item=[%1,%2 %3x%4]").arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height());
+                }
+                return {"Qt input driver: click target has no visible area:" + details, {}};
+            }
             QPoint position = point.isNull() ? visible.center() : target->mapToGlobal(point);
             if (point.isNull() && target->objectName().contains("ADV_single_sequence_widget")) position += QPoint(0, 8);
-            if (!visible.contains(position)) return {"Qt input driver: click point is clipped", {}};
+            if (!visible.contains(position)) {
+                return {QString("Qt input driver: click point is clipped: %1 '%2', local=(%3,%4), global=(%5,%6), target=%7x%8, visible=[%9,%10 %11x%12]")
+                            .arg(target->metaObject()->className(), target->objectName())
+                            .arg(point.x()).arg(point.y()).arg(position.x()).arg(position.y())
+                            .arg(target->width()).arg(target->height())
+                            .arg(visible.x()).arg(visible.y()).arg(visible.width()).arg(visible.height()), {}};
+            }
             result->position = position;
             if (!moved || state.position != position) return {};
             auto hit = QApplication::widgetAt(position);
@@ -635,12 +654,12 @@ static bool clickWidgetImpl(QWidget* widget, Qt::MouseButton button, const QPoin
                 return {QString("Qt input driver: click target %1 is covered by %2 at (%3,%4)")
                             .arg(describe(target), describe(hit)).arg(position.x()).arg(position.y()), {}};
             }
-            Input input = prepareMouseEvent(QTest::MousePress, button);
+            Input input = prepareMouseEvent(doubleClick ? QTest::MouseDClick : QTest::MousePress, button);
             result->pressed = input.error.isEmpty();
             return input;
         });
         if (!accepted) return false;
-        if (result->pressed) return GTQtInputDriver::release(button);
+        if (result->pressed) return doubleClick || GTQtInputDriver::release(button);
         if (!GTQtInputDriver::moveTo(result->position)) return false;
         moved = true;
     }
@@ -651,7 +670,7 @@ bool GTQtInputDriver::clickWidget(QWidget* widget, Qt::MouseButton button, const
     return clickWidgetImpl(widget, button, point);
 }
 
-bool GTQtInputDriver::clickItemView(QAbstractItemView* itemView, const QPersistentModelIndex& modelIndex, Qt::MouseButton button, bool wholeRow) {
+bool GTQtInputDriver::clickItemView(QAbstractItemView* itemView, const QPersistentModelIndex& modelIndex, Qt::MouseButton button, bool wholeRow, bool doubleClick) {
     DRIVER_CHECK(QThread::currentThread() != qApp->thread(), "Item click must run on the test thread");
     QPointer<QAbstractItemView> view(itemView);
     QPersistentModelIndex index(modelIndex);
@@ -664,10 +683,14 @@ bool GTQtInputDriver::clickItemView(QAbstractItemView* itemView, const QPersiste
     if (!accepted) return false;
     return clickWidgetImpl(*viewport, button, {}, [=] {
         if (!view || !index.isValid()) return QRect();
+        // Deferred tree layout/sorting can move the row after the caller's
+        // scrollTo(). Reveal the persistent index again when resolving the
+        // click geometry, including after hover events.
+        view->scrollTo(index, QAbstractItemView::EnsureVisible);
         auto tree = wholeRow ? qobject_cast<QTreeWidget*>(view.data()) : nullptr;
         const QRect rect = tree ? tree->visualItemRect(tree->itemFromIndex(index)) : view->visualRect(index);
         return QRect(view->viewport()->mapToGlobal(rect.topLeft()), rect.size());
-    });
+    }, doubleClick);
 }
 
 bool GTQtInputDriver::dragAndDrop(const QPoint& start, const QPoint& end) {

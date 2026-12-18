@@ -419,12 +419,10 @@ void GTUtilsAnnotationsTreeView::clickItem(const QString& itemName, int itemInde
     GT_CHECK_RESULT(!itemName.isEmpty(), "Empty item name", );
 
     QTreeWidgetItem* item = findItemWithIndex(itemName, itemIndex);
-    GTTreeWidget::scrollToItem(item);
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
     if (isDoubleClick) {
-        GTMouseDriver::doubleClick();
+        GTTreeWidget::doubleClick(item);
     } else {
-        GTMouseDriver::click();
+        GTTreeWidget::click(item);
     }
     GTThread::waitForMainThread();
 }
@@ -449,9 +447,7 @@ void GTUtilsAnnotationsTreeView::deleteItem(QTreeWidgetItem* item) {
 }
 
 void GTUtilsAnnotationsTreeView::callContextMenuOnItem(QTreeWidgetItem* item) {
-    GTTreeWidget::scrollToItem(item);
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
-    GTMouseDriver::click(Qt::RightButton);
+    GTTreeWidget::click(item, -1, Qt::RightButton);
 }
 
 void GTUtilsAnnotationsTreeView::callContextMenuOnItem(const QString& itemName) {

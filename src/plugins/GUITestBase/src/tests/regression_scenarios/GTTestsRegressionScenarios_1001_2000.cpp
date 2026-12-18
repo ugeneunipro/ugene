@@ -610,22 +610,15 @@ GUI_TEST_CLASS_DEFINITION(test_1029) {
         GTUtilsProjectTreeView::click(seqName, Qt::RightButton);
     }
 
-    class MainThreadScenario : public CustomScenario {
-    public:
-        void run() override {
-            auto scroll = GTWidget::findScrollArea("annotated_DNA_scrollarea");
-            int seqNum = GTUtilsSequenceView::getSeqWidgetsNumber();
-            for (int i = 0; i < seqNum; i++) {
-                ADVSingleSequenceWidget* seqWgt = GTUtilsSequenceView::getSeqWidgetByNumber(i);
-                scroll->ensureWidgetVisible(seqWgt);
-                if (GTUtilsCv::isCvPresent(seqWgt)) {
-                    GTUtilsCv::cvBtn::click(seqWgt);
-                }
-            }
+    auto scroll = GTWidget::findScrollArea("annotated_DNA_scrollarea");
+    const int sequenceCount = GTUtilsSequenceView::getSeqWidgetsNumber();
+    for (int i = 0; i < sequenceCount; i++) {
+        auto seqWidget = GTUtilsSequenceView::getSeqWidgetByNumber(i);
+        GTThread::runInMainThread([=] { scroll->ensureWidgetVisible(seqWidget); });
+        if (GTUtilsCv::isCvPresent(seqWidget)) {
+            GTUtilsCv::cvBtn::click(seqWidget);
         }
-    };
-
-    GTThread::runInMainThread(new MainThreadScenario());
+    }
 
     GTUtilsCv::commonCvBtn::click();
 
@@ -6093,6 +6086,7 @@ GUI_TEST_CLASS_DEFINITION(test_1662) {
     GTUtilsDialog::add(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Full", "Single-end"}));
     GTUtilsDialog::add(new WizardFiller("Tuxedo Wizard", QList<QStringList>() << (QStringList() << testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq" << testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_2.fastq") << (QStringList() << testDir + "_common_data/e_coli/e_coli_reads/e_coli_2_1.fastq" << testDir + "_common_data/e_coli/e_coli_reads/e_coli_2_2.fastq"), map));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
     //    3. Click {show wizard} toolbar button
     //    4. Add several files to each dataset. Fill other fields with proper data
     //    5. Run schema
@@ -6294,8 +6288,10 @@ public:
         : GTFileDialogUtils(path) {
     }
     void commonScenario() override {
-        GTFileDialogUtils::commonScenario();
+        // Accepting the file dialog can open the paired-reads prompt before
+        // commonScenario() returns, while input processing pumps events.
         GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Yes));
+        GTFileDialogUtils::commonScenario();
     }
 };
 }  // namespace
@@ -6335,6 +6331,7 @@ GUI_TEST_CLASS_DEFINITION(test_1677) {
     GTUtilsDialog::add(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Full", "Paired-end"}));
     GTUtilsDialog::add(new WizardFiller("Tuxedo Wizard", new customWizard()));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
     //    3. Press {show widget} toolbutton
     //    Expected state: wizard appears
     //    4. Add file {test/_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq} to {First short  reads files} window
@@ -6418,6 +6415,7 @@ GUI_TEST_CLASS_DEFINITION(test_1681) {
     GTUtilsDialog::add(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"No-new-transcripts", "Single-end"}));
     GTUtilsDialog::add(new WizardFiller("Tuxedo Wizard", QList<QStringList>() << (QStringList() << testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq") << (QStringList() << testDir + "_common_data/e_coli/e_coli_reads/e_coli_2_1.fastq"), map));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
     //    3. Click {show wizard} toolbar button
     //    4. Fill wizard with proper data
     GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::Ok, "Workflow is valid."));
@@ -6480,6 +6478,7 @@ GUI_TEST_CLASS_DEFINITION(test_1681_1) {
     GTUtilsDialog::add(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"No-new-transcripts", "Paired-end"}));
     GTUtilsDialog::add(new WizardFiller("Tuxedo Wizard", new customWizard()));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
     //    3. Click {show wizard} toolbar button
     //    4. Fill wizard with proper data
     GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::Ok, "Workflow is valid."));
@@ -6503,6 +6502,7 @@ GUI_TEST_CLASS_DEFINITION(test_1681_2) {
     GTUtilsDialog::add(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Single-sample", "Single-end"}));
     GTUtilsDialog::add(new WizardFiller("Tuxedo Wizard", {testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq"}, map));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
     //    3. Click {show wizard} toolbar button
     //    4. Fill wizard with proper data
     GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::Ok, "Workflow is valid."));
@@ -6549,6 +6549,7 @@ GUI_TEST_CLASS_DEFINITION(test_1681_3) {
     GTUtilsDialog::add(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Single-sample", "Paired-end"}));
     GTUtilsDialog::add(new WizardFiller("Tuxedo Wizard", new customWizard()));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
     //    3. Click {show wizard} toolbar button
     //    4. Fill wizard with proper data
     GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::Ok, "Workflow is valid."));
@@ -7084,27 +7085,33 @@ GUI_TEST_CLASS_DEFINITION(test_1759) {
     GTUtilsDialog::waitForDialog(new WizardFiller("Tuxedo Wizard", new custom()));
     GTUtilsDialog::waitForDialog(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Full", "Single-end"}));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsDialog::waitForDialog(new WizardFiller("Tuxedo Wizard", new custom()));
     GTUtilsDialog::waitForDialog(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Single-sample", "Single-end"}));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsDialog::waitForDialog(new WizardFiller("Tuxedo Wizard", new custom()));
     GTUtilsDialog::waitForDialog(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"No-new-transcripts", "Single-end"}));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // paired
     GTUtilsDialog::waitForDialog(new WizardFiller("Tuxedo Wizard", new custom()));
     GTUtilsDialog::waitForDialog(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Full", "Paired-end"}));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsDialog::waitForDialog(new WizardFiller("Tuxedo Wizard", new custom()));
     GTUtilsDialog::waitForDialog(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"Single-sample", "Paired-end"}));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsDialog::waitForDialog(new WizardFiller("Tuxedo Wizard", new custom()));
     GTUtilsDialog::waitForDialog(new ConfigurationWizardFiller("Configure Tuxedo Workflow", {"No-new-transcripts", "Paired-end"}));
     GTUtilsWorkflowDesigner::addSample("RNA-seq analysis with Tuxedo tools");
+    GTUtilsDialog::checkNoActiveWaiters();
     //    Expected state: "Tuxedo Wizard" dialog has appeared
 
     //    3. Press the "Next" button

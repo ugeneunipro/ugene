@@ -2310,6 +2310,7 @@ GUI_TEST_CLASS_DEFINITION(test_3472) {
 
     GTLineEdit::setText("outputFileLineEdit", sandBoxDir + "123/123/123/1.aln");
     GTWidget::click(GTWidget::findWidget("alignButton"));
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     QString expected = "TTAGCTTATTAATT\n"
                        "TTAGCTTATTAATT";

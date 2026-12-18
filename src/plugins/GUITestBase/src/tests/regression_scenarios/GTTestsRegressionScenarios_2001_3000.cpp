@@ -1359,9 +1359,15 @@ GUI_TEST_CLASS_DEFINITION(test_2314) {
 }
 
 GUI_TEST_CLASS_DEFINITION(test_2316) {
+    class CancelWizard : public CustomScenario {
+        void run() override {
+            GTUtilsWizard::clickButton(GTUtilsWizard::WizardButton::Cancel);
+        }
+    };
+    GTUtilsDialog::waitForDialog(new WizardFiller("Align Sequences with MUSCLE Wizard", new CancelWizard()));
     GTUtilsDialog::waitForDialog(new StartupDialogFiller());
     GTFileDialog::openFile(dataDir + "samples/../workflow_samples/Alignment", "basic_align.uwl");
-    GTUtilsWizard::clickButton(GTUtilsWizard::WizardButton::Cancel);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
 
     CHECK_SET_ERR(!GTUtilsProjectTreeView::isVisible(), "Project tree view is visible");

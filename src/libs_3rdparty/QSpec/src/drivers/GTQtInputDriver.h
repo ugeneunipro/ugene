@@ -35,7 +35,7 @@ namespace HI {
 class GTQtInputDriver {
 public:
     static bool isEnabled();
-    static bool clickItemView(QAbstractItemView* view, const QPersistentModelIndex& index, Qt::MouseButton button, bool wholeRow = false);
+    static bool clickItemView(QAbstractItemView* view, const QPersistentModelIndex& index, Qt::MouseButton button, bool wholeRow = false, bool doubleClick = false);
     static bool clickWidget(QWidget* widget, Qt::MouseButton button, const QPoint& point = {});
     static bool moveTo(const QPoint& position);
     static bool dragAndDrop(const QPoint& start, const QPoint& end);
