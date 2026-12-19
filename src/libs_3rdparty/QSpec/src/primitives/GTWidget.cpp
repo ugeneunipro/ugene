@@ -298,6 +298,21 @@ QPoint GTWidget::getWidgetVisibleCenter(QWidget* widget) {
 
 QPoint GTWidget::getWidgetVisibleCenterGlobal(QWidget* widget) {
     GT_CHECK_RESULT(widget != nullptr, "getWidgetVisibleCenterGlobal: widget is null!", {});
+    if (!GTQtInputDriver::isEnabled()) {
+        // Preserve native-driver geometry semantics on Windows and Linux.
+        QRect rect = widget->rect();
+        QRect visibleRect(widget->mapToGlobal(rect.topLeft()), rect.size());
+        QWidget* parent = widget->isWindow() ? nullptr : widget->parentWidget();
+        while (parent) {
+            QRect parentRect(parent->mapToGlobal(parent->rect().topLeft()), parent->rect().size());
+            visibleRect = visibleRect.intersected(parentRect);
+            if (parent->isWindow()) {
+                break;
+            }
+            parent = parent->parentWidget();
+        }
+        return visibleRect.center();
+    }
     QPoint result;
     QPointer<QWidget> guardedWidget(widget);
     GTThread::runInMainThread([&] {
