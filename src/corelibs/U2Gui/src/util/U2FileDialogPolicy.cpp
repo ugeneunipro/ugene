@@ -43,6 +43,14 @@ void U2FileDialogPolicy::checkIfShouldUseNonNativeDialog() {
     auto settings = AppContext::getSettings();
     SAFE_POINT(settings != nullptr, "Too early, app settings are not initialized yet", );
 
+    const QString& markerRoot = U2FileDialog::CRASH_DETECTING_SETTINGS_ROOT;
+    // Older versions stored one boolean. New versions record each open picker separately.
+    if (settings->getValue(markerRoot, false).toBool() || !settings->getAllKeys(markerRoot).isEmpty()) {
+        coreLog.details(QObject::tr("UGENE crashed previously with native dialog, switching to non-native dialog..."));
+        U2FileDialog::FORCE_USE_NON_NATIVE_DIALOG = true;
+        return;
+    }
+
     // Installed IBM Aspera Connect makes native Windows File Selection dialogs fail
     // In latest versions of Aspera it was fixed, but we often recieve crash reports from the older once
     QString version;
@@ -55,12 +63,8 @@ void U2FileDialogPolicy::checkIfShouldUseNonNativeDialog() {
         static const QString MIN_MALICIOUS_ASPERA_VERSION = "4.2.12.780";
         bool skipFileDialogCompatibilityCheck = qgetenv(UGENE_SKIP_FILE_DIALOG_COMPATIBILITY_CHECK) == "1";
         bool isMalicious = versionLessThan(version, MIN_MALICIOUS_ASPERA_VERSION);
-        bool crashedPreviously = settings->getValue(U2FileDialog::CRASH_DETECTING_SETTINGS_ROOT, false).toBool();
         if (isMalicious && !skipFileDialogCompatibilityCheck) {
             coreLog.details(QObject::tr("Aspera Connect malicious version detected, switching to non-native dialog..."));
-            U2FileDialog::FORCE_USE_NON_NATIVE_DIALOG = true;
-        } else if (crashedPreviously) {
-            coreLog.details(QObject::tr("UGENE crashed previously with native dialog, switching to non-native dialog..."));
             U2FileDialog::FORCE_USE_NON_NATIVE_DIALOG = true;
         }
     }
