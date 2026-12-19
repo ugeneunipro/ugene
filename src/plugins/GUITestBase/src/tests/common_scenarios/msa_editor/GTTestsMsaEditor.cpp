@@ -265,6 +265,7 @@ GUI_TEST_CLASS_DEFINITION(test_0002_4) {
     QPoint p = GTUtilsProjectTreeView::getItemCenter("revcompl");
     GTMouseDriver::moveTo(p);
     GTMouseDriver::doubleClick();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTUtilsDialog::waitForDialog(new PopupChooser({MSAE_MENU_APPEARANCE, "show_offsets"}));
     GTMenu::showContextMenu(GTUtilsMdi::activeWindow());

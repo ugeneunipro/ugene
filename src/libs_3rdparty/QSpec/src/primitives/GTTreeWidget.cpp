@@ -21,9 +21,13 @@
 
 #include <drivers/GTKeyboardDriver.h>
 #include <drivers/GTMouseDriver.h>
+#include <drivers/GTQtInputDriver.h>
+#include <QPersistentModelIndex>
 #include <primitives/GTWidget.h>
 
 #include <QHeaderView>
+#include <QCoreApplication>
+#include <memory>
 
 #include "primitives/GTTreeWidget.h"
 
@@ -94,25 +98,27 @@ void GTTreeWidget::checkItem(QTreeWidgetItem* item, int column, GTGlobals::UseMe
 
 QRect GTTreeWidget::getItemRect(QTreeWidgetItem* item) {
     GT_CHECK_RESULT(item != nullptr, "treeWidgetItem is NULL", {});
-    GT_CHECK_RESULT(!item->isHidden(), "item is hidden", {});
-
-    QTreeWidget* treeWidget = item->treeWidget();
-    GT_CHECK_RESULT(treeWidget != nullptr, "treeWidget is NULL", {});
-    // The item parent must already be expanded. Expanding it with mouse/keyboard may break current selection state.
-    GT_CHECK_RESULT(item->parent() == nullptr || item->parent()->isExpanded(), "Item parent is not expanded: " + item->text(0), {});
-    return treeWidget->visualItemRect(item);
+    QRect rect;
+    GTThread::runInMainThread([&] {
+        GT_CHECK(!item->isHidden(), "Item is hidden");
+        auto tree = item->treeWidget();
+        GT_CHECK(tree, "Tree is null");
+        GT_CHECK(item->parent() == nullptr || item->parent()->isExpanded(), "Item parent is not expanded");
+        rect = tree->visualItemRect(item);
+    });
+    return rect;
 }
 
 QPoint GTTreeWidget::getItemCenter(QTreeWidgetItem* item) {
     GT_CHECK_RESULT(item != nullptr, "item is NULL", {});
-
-    QTreeWidget* treeWidget = item->treeWidget();
-    GT_CHECK_RESULT(treeWidget != nullptr, "treeWidget is NULL", {});
-
     GTTreeWidget::scrollToItem(item);
-
-    QPoint itemRectCenterPoint = getItemRect(item).center();
-    return treeWidget->viewport()->mapToGlobal(itemRectCenterPoint);
+    QPoint position;
+    GTThread::runInMainThread([&] {
+        auto tree = item->treeWidget();
+        GT_CHECK(tree, "Tree is null");
+        position = tree->viewport()->mapToGlobal(getItemRect(item).center());
+    });
+    return position;
 }
 
 QList<QTreeWidgetItem*> GTTreeWidget::getItems(QTreeWidgetItem* root) {
@@ -216,40 +222,52 @@ QList<QTreeWidgetItem*> GTTreeWidget::findItems(QTreeWidget* tree, const QString
     return items;
 }
 
-void GTTreeWidget::click(QTreeWidgetItem* item, int column, Qt::MouseButton button) {
+static void clickTreeItem(QTreeWidgetItem* item, int column, Qt::MouseButton button, bool doubleClick) {
     GT_CHECK(item != nullptr, "item is NULL");
     GTTreeWidget::scrollToItem(item);
 
+    if (GTQtInputDriver::isEnabled()) {
+        QPointer<QTreeWidget> tree;
+        // Register and release the persistent index on the model's GUI thread,
+        // including when a failed click unwinds the test-thread stack.
+        auto index = std::shared_ptr<QPersistentModelIndex>(new QPersistentModelIndex, [](auto* value) {
+            QMetaObject::invokeMethod(QCoreApplication::instance(), [value] { delete value; }, Qt::QueuedConnection);
+        });
+        GTThread::runInMainThread([&] {
+            tree = item->treeWidget();
+            GT_CHECK(tree, "Tree was destroyed before item click");
+            *index = tree->indexFromItem(item, column < 0 ? 0 : column);
+        });
+        const bool clicked = GTQtInputDriver::clickItemView(tree, *index, button, column < 0, doubleClick);
+        GT_CHECK(clicked, "Qt tree item click failed");
+        GTThread::waitForMainThread();
+        return;
+    }
+
     QPoint point;
     if (column == -1) {
-        point = getItemCenter(item);
+        point = GTTreeWidget::getItemCenter(item);
     } else {
         QTreeWidget* tree = item->treeWidget();
-        QRect itemRect = getItemRect(item);
+        QRect itemRect = GTTreeWidget::getItemRect(item);
         point = tree->viewport()->mapToGlobal(itemRect.topLeft());
         point += QPoint(tree->columnViewportPosition(column) + tree->columnWidth(column) / 2, itemRect.height() / 2);
     }
 
     GTMouseDriver::moveTo(point);
-    GTMouseDriver::click(button);
+    if (doubleClick) {
+        GTMouseDriver::doubleClick();
+    } else {
+        GTMouseDriver::click(button);
+    }
+}
+
+void GTTreeWidget::click(QTreeWidgetItem* item, int column, Qt::MouseButton button) {
+    clickTreeItem(item, column, button, false);
 }
 
 void GTTreeWidget::doubleClick(QTreeWidgetItem* item, int column) {
-    GT_CHECK(item != nullptr, "item is NULL");
-    GTTreeWidget::scrollToItem(item);
-
-    QPoint point;
-    if (column == -1) {
-        point = getItemCenter(item);
-    } else {
-        QTreeWidget* tree = item->treeWidget();
-        QRect itemRect = getItemRect(item);
-        point = tree->viewport()->mapToGlobal(itemRect.topLeft());
-        point += QPoint(tree->columnViewportPosition(column) + tree->columnWidth(column) / 2, itemRect.height() / 2);
-    }
-
-    GTMouseDriver::moveTo(point);
-    GTMouseDriver::doubleClick();
+    clickTreeItem(item, column, Qt::LeftButton, true);
 }
 
 int GTTreeWidget::getItemLevel(QTreeWidgetItem* item) {

@@ -23,6 +23,7 @@
 #include <utils/GTThread.h>
 
 #include <QListView>
+#include <QPointer>
 #include <QStandardItemModel>
 
 #include <U2Core/Log.h>
@@ -39,64 +40,57 @@ namespace U2 {
 void GTComboBoxWithCheckBoxes::selectItemByIndex(QComboBox* comboBox, const QList<int>& indexes, GTGlobals::UseMethod method) {
     GT_CHECK(comboBox != nullptr, "QComboBox* == NULL");
 
-    // Access to the internal comboBox->view() must be done from the main thread (the view is lazily instantiated).
-    class MainThreadAction : public CustomScenario {
-    public:
-        MainThreadAction(QComboBox* comboBox, const QList<int>& indexes, GTGlobals::UseMethod method)
-            : comboBox(comboBox), indexes(indexes), method(method) {
+    // Inspect Qt widgets in the GUI thread, but dispatch input from the test
+    // thread so popup handlers can enter a nested event loop.
+    QPointer<QComboBox> combo(comboBox);
+    QPointer<QAbstractItemView> view;
+    int itemsCount = 0;
+    GTThread::runInMainThread([&] {
+        view = combo->view();
+        itemsCount = combo->count();
+        for (int index : indexes) {
+            GT_CHECK(index >= 0 && index < itemsCount, "Invalid checkbox item index");
         }
-
-        void run() override {
-            GTWidget::click(comboBox);
-            QStandardItemModel* standartModel = qobject_cast<QStandardItemModel*>(comboBox->model());
-            GT_CHECK(standartModel != nullptr, "QStandardItemModel* == nullptr");
-
-            int itemsCount = comboBox->count();
-            for (int index = 0; index < itemsCount; index++) {
-                Qt::CheckState expectedState = Qt::Checked;
-                if (!indexes.contains(index)) {
-                    expectedState = Qt::Unchecked;
-                }
-
-                QStandardItem* currentItem = standartModel->item(index);
-                GT_CHECK(currentItem != nullptr, "QStandardItem* == nullptr");
-
-                auto state = static_cast<Qt::CheckState>(currentItem->data(Qt::CheckStateRole).toInt());
-                switch (method) {
-                    case GTGlobals::UseKey:
-                    case GTGlobals::UseKeyBoard: {
-                        if (state != expectedState) {
-                            GTKeyboardDriver::keyClick(Qt::Key_Space);
-                        }
-
-                        GTKeyboardDriver::keyClick(Qt::Key_Down);
-                        break;
-                    }
-                    case GTGlobals::UseMouse: {
-                        CHECK_CONTINUE(state != expectedState);
-
-                        QListView* listView = comboBox->findChild<QListView*>();
-                        GT_CHECK(listView != nullptr, "list view not found");
-                        QModelIndex modelIndex = listView->model()->index(index, 0);
-                        GTWidget::scrollToIndex(listView, modelIndex);
-                        QRect rect = listView->visualRect(modelIndex);
-                        QPoint itemPointLocal = rect.topLeft() + QPoint(12, rect.height() / 2);  // 12 - checkbox position
-                        QPoint itemPointGlobal = listView->viewport()->mapToGlobal(itemPointLocal);
-                        qDebug("GT_DEBUG_MESSAGE moving to the list item: %d %d -> %d %d", QCursor::pos().x(), QCursor::pos().y(), itemPointGlobal.x(), itemPointGlobal.y());
-                        GTMouseDriver::moveTo(itemPointGlobal);
-                        GTMouseDriver::click();
-                        break;
-                    }
-                    default:
-                        GT_FAIL("Unexpected method", );
-                }
+    });
+    GTWidget::click(combo);
+    const bool useKeyboard = method == GTGlobals::UseKey || method == GTGlobals::UseKeyBoard;
+    GT_CHECK(useKeyboard || method == GTGlobals::UseMouse, "Unexpected method");
+    if (useKeyboard) GTKeyboardDriver::keyClick(Qt::Key_Home);
+    for (int index = 0; index < itemsCount; ++index) {
+        const auto expectedState = indexes.contains(index) ? Qt::Checked : Qt::Unchecked;
+        bool needsToggle = false;
+        QPoint point;
+        QPointer<QWidget> viewport;
+        GTThread::runInMainThread([&] {
+            GT_CHECK(combo && view && view->isVisible(), "Checkbox combo popup is not visible");
+            const auto modelIndex = combo->model()->index(index, combo->modelColumn(), combo->rootModelIndex());
+            GT_CHECK(modelIndex.isValid(), "Invalid checkbox model index");
+            needsToggle = modelIndex.data(Qt::CheckStateRole).toInt() != expectedState;
+            if (needsToggle && !useKeyboard) view->scrollTo(modelIndex);
+        });
+        if (needsToggle) {
+            if (useKeyboard) {
+                GTKeyboardDriver::keyClick(Qt::Key_Space);
+            } else {
+                GTThread::waitForMainThread();
+                GTThread::runInMainThread([&] {
+                    GT_CHECK(combo && view && view->isVisible(), "Checkbox combo popup closed before click");
+                    const auto modelIndex = combo->model()->index(index, combo->modelColumn(), combo->rootModelIndex());
+                    viewport = view->viewport();
+                    const QRect rect = view->visualRect(modelIndex);
+                    point = rect.topLeft() + QPoint(12, rect.height() / 2);
+                    GT_CHECK(viewport->rect().contains(point), "Checkbox is outside the viewport");
+                });
+                GTWidget::click(viewport, Qt::LeftButton, point);
             }
         }
-        QComboBox* comboBox;
-        QList<int> indexes;
-        GTGlobals::UseMethod method;
-    };
-    GTThread::runInMainThread(new MainThreadAction(comboBox, indexes, method));
+        GTThread::runInMainThread([&] {
+            GT_CHECK(combo, "Checkbox combo was destroyed");
+            const auto modelIndex = combo->model()->index(index, combo->modelColumn(), combo->rootModelIndex());
+            GT_CHECK(modelIndex.data(Qt::CheckStateRole).toInt() == expectedState, "Checkbox state did not change as expected");
+        });
+        if (useKeyboard && index + 1 < itemsCount) GTKeyboardDriver::keyClick(Qt::Key_Down);
+    }
     GTKeyboardDriver::keyClick(Qt::Key_Escape);
 }
 

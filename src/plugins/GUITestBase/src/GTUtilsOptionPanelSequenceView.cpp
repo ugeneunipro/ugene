@@ -158,7 +158,12 @@ bool GTUtilsOptionPanelSequenceView::isGetAnnotationsEnabled() {
 }
 
 void GTUtilsOptionPanelSequenceView::toggleCircularView() {
-    GTWidget::click(GTWidget::findButtonByText("Open Circular View(s)", GTUtilsSequenceView::getActiveSequenceViewWindow()));
+    auto openButton = GTWidget::findButtonByText("Open Circular View(s)", GTUtilsSequenceView::getActiveSequenceViewWindow());
+    bool openButtonVisible = false;
+    GTThread::runInMainThread([&] { openButtonVisible = openButton->isVisible(); });
+    // The options panel hides its open button while circular views are shown.
+    // Close them through the toolbar toggle instead of clicking the hidden button.
+    GTWidget::click(openButtonVisible ? openButton : GTWidget::findWidget("globalToggleViewAction_widget"));
     GTThread::waitForMainThread();
 }
 

@@ -564,11 +564,13 @@ GUI_TEST_CLASS_DEFINITION(test_0038) {
 
     // check for first document
     GTUtilsProjectTreeView::doubleClickItem("Contig1");
+    GTUtilsTaskTreeView::waitTaskFinished();
     QString title1 = GTUtilsMdi::activeWindowTitle();
     CHECK_SET_ERR(title1 == "Contig1 [BL060C3.ace]", "unexpected title for doc1: " + title1);
 
     // check for second document
     GTUtilsProjectTreeView::doubleClickItem("Contig2");
+    GTUtilsTaskTreeView::waitTaskFinished();
     QString title2 = GTUtilsMdi::activeWindowTitle();
     CHECK_SET_ERR(title2 == "Contig2 [BL060C3.ace]", "unexpected title for doc2: " + title2);
 
@@ -581,13 +583,13 @@ GUI_TEST_CLASS_DEFINITION(test_0038) {
 
     // check for first document
     GTUtilsProjectTreeView::doubleClickItem("Contig1");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
     title1 = GTUtilsMdi::activeWindowTitle();
     CHECK_SET_ERR(title1 == "Contig1 [BL060C3.ace]", "unexpected title for doc1: " + title1);
 
     // check for second document
     GTUtilsProjectTreeView::doubleClickItem("Contig2");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
     title2 = GTUtilsMdi::activeWindowTitle();
     CHECK_SET_ERR(title2 == "Contig2 [BL060C3.ace]", "unexpected title for doc2: " + title2);
 }

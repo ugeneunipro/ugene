@@ -66,8 +66,11 @@ public:
 
         //    Expected state: warning messagebox appeared
         GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(b, message));
-        GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
-        GTUtilsDialog::clickButtonBox(QDialogButtonBox::Cancel);
+        GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
+        // The warning may still be active after Start. Finish its handler
+        // before cancelling the mapping dialog, not the transient message box.
+        GTUtilsDialog::checkNoActiveWaiters();
+        GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
     }
 };
 

@@ -25,6 +25,7 @@
 #include <QScreen>
 
 #include "GTMouseDriver.h"
+#include "GTQtInputDriver.h"
 
 namespace HI {
 
@@ -41,6 +42,9 @@ bool GTMouseDriver::click(const QPoint& p, Qt::MouseButton button) {
 }
 
 bool GTMouseDriver::dragAndDrop(const QPoint& start, const QPoint& end) {
+    if (GTQtInputDriver::isEnabled()) {
+        return GTQtInputDriver::dragAndDrop(start, end);
+    }
     GTGlobals::sleep(QApplication::doubleClickInterval() + 1);  // Protect from double-clicks.
     DRIVER_CHECK(moveTo(start), QString("Mouse was not moved to the start point (%1, %2)").arg(start.x()).arg(start.y()));
     DRIVER_CHECK(press(), "Mouse button was not be pressed");
@@ -79,6 +83,11 @@ bool GTMouseDriver::selectArea(const QPoint& start, const QPoint& end) {
 }
 
 bool GTMouseDriver::doubleClick() {
+    if (GTQtInputDriver::isEnabled()) {
+        bool result = GTQtInputDriver::doubleClick();
+        GTThread::waitForMainThread();
+        return result;
+    }
     DRIVER_CHECK(press(Qt::LeftButton), "Left button could not be pressed on first click");
     DRIVER_CHECK(release(Qt::LeftButton), "Left button could not be released on first click");
     // Use an interval below "doubleClickInterval" between clicks because we want it to be a "double-click".

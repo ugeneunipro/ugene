@@ -73,11 +73,11 @@ QString GUITestThread::launchTest(GUITest* test) {
     GTGlobals::resetOpStatus();
     QTimer::singleShot(testToRun->timeout, this, SLOT(sl_testTimeOut()));
 
-    // Start all tests with some common mouse position.
-    GTMouseDriver::moveTo({400, 300});
     UGUITestBase* testBase = UGUITestBase::getInstance();
 
     try {
+        // Driver setup can fail too (for example, in a locked desktop session).
+        GTMouseDriver::moveTo({400, 300});
         QList<GUITest*> preCheckList = testBase->getTests(UGUITestBase::PreCheck);
         for (GUITest* preCheck : qAsConst(preCheckList)) {
             GT_LOG("running pre check: " + preCheck->getFullName());

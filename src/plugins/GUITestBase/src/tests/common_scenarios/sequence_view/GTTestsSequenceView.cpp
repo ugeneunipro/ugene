@@ -1063,6 +1063,10 @@ GUI_TEST_CLASS_DEFINITION(test_0035) {
     GTFileDialog::openFile(dataDir + "samples/FASTA/", "human_T1.fa");
     GTUtilsTaskTreeView::waitTaskFinished();
 
+    // ProjectView is enabled asynchronously after opening the document and
+    // resizes the sequence view. Wait for it before sampling click coordinates.
+    GTUtilsProjectTreeView::checkProjectViewIsOpened();
+
     //    Double click on pan view
     auto panView = GTWidget::findWidget("pan_view_human_T1 (UCSC April 2002 chr7:115977709-117855134)");
     GTWidget::click(panView, Qt::LeftButton, QPoint(panView->rect().right() - 50, panView->rect().center().y()));

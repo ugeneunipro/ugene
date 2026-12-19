@@ -362,8 +362,7 @@ void GTUtilsAnnotationsTreeView::createQualifier(const QString& qualifierName, c
     selectItems({annotation});
     GTUtilsDialog::waitForDialog(new EditQualifierFiller(qualifierName, qualifierValue));
     GTUtilsDialog::waitForDialog(new PopupChooser({"ADV_MENU_ADD", "add_qualifier_action"}));
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(annotation));
-    GTMouseDriver::click(Qt::RightButton);
+    GTTreeWidget::click(annotation, -1, Qt::RightButton);
 }
 
 void GTUtilsAnnotationsTreeView::selectItemsByName(const QStringList& itemNames) {
@@ -378,6 +377,21 @@ void GTUtilsAnnotationsTreeView::selectItemsByName(const QStringList& itemNames)
 void GTUtilsAnnotationsTreeView::selectItems(const QList<QTreeWidgetItem*>& items) {
     GT_CHECK_RESULT(!items.empty(), "List of items to select is empty", );
 
+    // AnnotationsTreeView batches updates with a delayed sort. Selecting a row
+    // before sorting finishes leaves the pointer over a different row when the
+    // caller opens its context menu without moving the mouse.
+    bool sortingEnabled = false;
+    for (int elapsed = 0; elapsed < GT_OP_WAIT_MILLIS; elapsed += GT_OP_CHECK_MILLIS) {
+        GTThread::runInMainThread([&] {
+            auto tree = items.first()->treeWidget();
+            GT_CHECK(tree, "Annotation tree was destroyed before selection");
+            sortingEnabled = tree->isSortingEnabled();
+        });
+        if (sortingEnabled) break;
+        GTGlobals::sleep(GT_OP_CHECK_MILLIS, "Waiting for annotation tree sorting");
+    }
+    GT_CHECK(sortingEnabled, "Annotation tree sorting did not finish");
+
     // Prepare the tree: make all items accessible (with parents expanded).
     for (QTreeWidgetItem* item : qAsConst(items)) {
         QTreeWidgetItem* parentItem = item->parent();
@@ -387,16 +401,14 @@ void GTUtilsAnnotationsTreeView::selectItems(const QList<QTreeWidgetItem*>& item
     }
 
     // Click on the first item to remove current selection. After this point only the first item is selected.
-    GTTreeWidget::scrollToItem(items.first());
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(items.first()));
-    GTMouseDriver::click();
+    GTTreeWidget::click(items.first());
 
     for (QTreeWidgetItem* item : qAsConst(items)) {
-        if (!item->isSelected()) {
-            GTTreeWidget::scrollToItem(item);
-            GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
+        bool selected = false;
+        GTThread::runInMainThread([&] { selected = item->isSelected(); });
+        if (!selected) {
             GTKeyboardDriver::keyPress(Qt::Key_Control);
-            GTMouseDriver::click();
+            GTTreeWidget::click(item);
             GTKeyboardDriver::keyRelease(Qt::Key_Control);
             GTThread::waitForMainThread();
         }
@@ -407,12 +419,10 @@ void GTUtilsAnnotationsTreeView::clickItem(const QString& itemName, int itemInde
     GT_CHECK_RESULT(!itemName.isEmpty(), "Empty item name", );
 
     QTreeWidgetItem* item = findItemWithIndex(itemName, itemIndex);
-    GTTreeWidget::scrollToItem(item);
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
     if (isDoubleClick) {
-        GTMouseDriver::doubleClick();
+        GTTreeWidget::doubleClick(item);
     } else {
-        GTMouseDriver::click();
+        GTTreeWidget::click(item);
     }
     GTThread::waitForMainThread();
 }
@@ -437,9 +447,7 @@ void GTUtilsAnnotationsTreeView::deleteItem(QTreeWidgetItem* item) {
 }
 
 void GTUtilsAnnotationsTreeView::callContextMenuOnItem(QTreeWidgetItem* item) {
-    GTTreeWidget::scrollToItem(item);
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
-    GTMouseDriver::click(Qt::RightButton);
+    GTTreeWidget::click(item, -1, Qt::RightButton);
 }
 
 void GTUtilsAnnotationsTreeView::callContextMenuOnItem(const QString& itemName) {

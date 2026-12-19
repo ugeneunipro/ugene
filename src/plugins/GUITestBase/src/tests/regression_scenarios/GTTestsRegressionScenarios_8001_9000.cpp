@@ -465,6 +465,8 @@ GUI_TEST_CLASS_DEFINITION(test_8049) {
     GTUtilsProjectTreeView::markSequenceAsCircular("8049_name");
     GTUtilsDialog::waitForDialog(new SaveProjectDialogFiller(QDialogButtonBox::No));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_MAIN, "Save all");
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     QString fileContentCircular = GTFile::readAll(fileName);
     QList<QString> linesCircular = fileContentCircular.split("\n");

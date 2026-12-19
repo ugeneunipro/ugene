@@ -455,6 +455,7 @@ GUI_TEST_CLASS_DEFINITION(test_0005) {
     // Location: 1..1000
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(true, "group", "misc_feature", "1..1000"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsTaskTreeView::waitTaskFinished();
     // 4. CHECK if new gb-format document is loaded into the annotation editor
     // 4.1 CHECK if it contains group "group" with annotation "misc_feature" in it
     GTUtilsAnnotationsTreeView::findItem("group  (0, 1)");

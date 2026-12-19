@@ -25,8 +25,10 @@
 #include <QCoreApplication>
 #include <QThread>
 
+#include <atomic>
+#include <memory>
+
 #include "GTGlobals.h"
-#include "core/MainThreadTimer.h"
 #include "utils/GTThread.h"
 #include "utils/GTUtilsDialog.h"
 
@@ -37,10 +39,17 @@ namespace HI {
 void GTThread::waitForMainThread() {
     // Wait enough time for all active dialog waiters to be activated.
     int waitTime = GUIDialogWaiter::ACTIVATION_TIME;
-    MainThreadTimer mainThreadTimer(waitTime);
-    while (mainThreadTimer.getCounter() == 0) {  // Wait until incremented at least once.
+    // A timer opened by another GUI timer callback may not fire while that
+    // callback is inside a modal event loop (Cocoa). A queued invocation can
+    // acknowledge that the GUI is responsive without waiting for that timer.
+    auto delivered = std::make_shared<std::atomic<bool>>(false);
+    QMetaObject::invokeMethod(QCoreApplication::instance(), [delivered] {
+        delivered->store(true);
+    }, Qt::QueuedConnection);
+    do {
+        // Keep the activation delay and process the test thread's dialog waiters.
         GTGlobals::sleep(waitTime);
-    }
+    } while (!delivered->load());
 }
 
 void GTThread::runInMainThread(CustomScenario* scenario) {

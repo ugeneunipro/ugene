@@ -285,6 +285,7 @@ GUI_TEST_CLASS_DEFINITION(test_0006) {
 
     GTMouseDriver::moveTo(GTUtilsProjectTreeView::getItemCenter("NC_001363 sequence"));
     GTMouseDriver::doubleClick();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // Press ctrl+f. Check focus. Find subsequence TA
     GTUtilsOptionsPanel::runFindPatternWithHotKey("TA");

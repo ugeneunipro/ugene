@@ -236,8 +236,7 @@ GUI_TEST_CLASS_DEFINITION(test_6045) {
     // Expected state: message box about not allowed editing is appear.
     GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Ok, "Editing of \"comment\" annotation is not allowed!"));
     QTreeWidgetItem* item = GTUtilsAnnotationsTreeView::findItem("comment");
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
-    GTMouseDriver::click();
+    GTTreeWidget::click(item);
     GTKeyboardDriver::keyClick(Qt::Key_F2);
 }
 
