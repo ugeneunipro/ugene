@@ -21,7 +21,6 @@
 
 #include "WorkflowSettingsController.h"
 
-#include <QFileDialog>
 #include <QMouseEvent>
 
 #include <U2Core/AppContext.h>
@@ -30,6 +29,7 @@
 #include <U2Designer/DashboardInfoRegistry.h>
 
 #include <U2Gui/DialogUtils.h>
+#include <U2Gui/U2FileDialog.h>
 
 #include <U2Lang/WorkflowSettings.h>
 
@@ -99,17 +99,15 @@ WorkflowSettingsPageWidget::WorkflowSettingsPageWidget(WorkflowSettingsPageContr
     colorWidget->installEventFilter(this);
 }
 
-void WorkflowSettingsPageWidget::sl_getDirectory() {
-    QString url = WorkflowSettings::getUserDirectory();
-
-    QFileDialog dialog(this);
-    dialog.setFileMode(QFileDialog::Directory);
-    dialog.setViewMode(QFileDialog::List);
-    dialog.setDirectory(url);
-    if (dialog.exec() == QDialog::Accepted) {
-        QString dir = dialog.selectedFiles().first();
-        dirEdit->setText(dir + "/");
+static void chooseDir(const QString& current, QLineEdit* edit, QWidget* parent) {
+    QString dir = U2FileDialog::getExistingDirectory(parent, {}, current, {});
+    if (!dir.isEmpty()) {
+        edit->setText(dir + "/");
     }
+}
+
+void WorkflowSettingsPageWidget::sl_getDirectory() {
+    chooseDir(WorkflowSettings::getUserDirectory(), dirEdit, this);
 }
 
 void WorkflowSettingsPageWidget::sl_getColor() {
@@ -166,18 +164,6 @@ AppSettingsGUIPageState* WorkflowSettingsPageWidget::getState(QString&) const {
     state->includedElementsDir = includedlDirEdit->text();
     state->workflowOutputDir = workflowOutputEdit->text();
     return state;
-}
-
-static void chooseDir(const QString& current, QLineEdit* edit, QWidget* parent) {
-    QFileDialog dialog(parent);
-    dialog.setFileMode(QFileDialog::Directory);
-    dialog.setViewMode(QFileDialog::List);
-    dialog.setDirectory(current);
-    bool chosen = (dialog.exec() == QDialog::Accepted);
-    if (chosen) {
-        QString dir = dialog.selectedFiles().first();
-        edit->setText(dir + "/");
-    }
 }
 
 void WorkflowSettingsPageWidget::sl_getExternalToolCfgDir() {

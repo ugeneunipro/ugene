@@ -22,7 +22,6 @@
 #include "CreateScriptWorker.h"
 
 #include <QAbstractItemModel>
-#include <QFileDialog>
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QPushButton>
@@ -31,6 +30,7 @@
 #include <U2Core/Log.h>
 
 #include <U2Gui/HelpButton.h>
+#include <U2Gui/U2FileDialog.h>
 
 #include <U2Lang/ActorPrototypeRegistry.h>
 #include <U2Lang/BaseSlots.h>
@@ -476,14 +476,8 @@ void CreateScriptElementDialog::fillFields(ActorPrototype* proto) {
 }
 
 void CreateScriptElementDialog::sl_getDirectory() {
-    QString url = WorkflowSettings::getUserDirectory();
-
-    QFileDialog dialog(this);
-    dialog.setFileMode(QFileDialog::Directory);
-    dialog.setViewMode(QFileDialog::List);
-    dialog.setDirectory(url);
-    if (dialog.exec() == QDialog::Accepted) {
-        QString dir = dialog.selectedFiles().first();
+    QString dir = U2FileDialog::getExistingDirectory(this, {}, WorkflowSettings::getUserDirectory(), {});
+    if (!dir.isEmpty()) {
         fileEdit->setText(dir);
     }
 }
