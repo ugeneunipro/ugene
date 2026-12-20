@@ -702,6 +702,7 @@ bool GTQtInputDriver::dragAndDrop(const QPoint& start, const QPoint& end) {
         return {};
     });
     DRIVER_CHECK(prepared, "Could not prepare native drag");
+    DRIVER_CHECK(moveTo(start), "Could not position the cursor at the native drag source");
     DRIVER_CHECK(qtNativeDragAndDrop(start, end, *modifiers), "Native drag failed");
     return moveTo(end);
 #else

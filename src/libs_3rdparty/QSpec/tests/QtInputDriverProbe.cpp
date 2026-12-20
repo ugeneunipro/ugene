@@ -53,6 +53,19 @@
 #include <primitives/GTComboBox.h>
 #include <utils/GTThread.h>
 
+class SlowDragSource : public QListWidget {
+public:
+    bool delayNextDrag = false;
+    void mouseMoveEvent(QMouseEvent* event) override {
+        if (delayNextDrag && event->buttons().testFlag(Qt::LeftButton)) {
+            delayNextDrag = false;
+            // A busy GUI must not let the driver release before QDrag starts.
+            QThread::msleep(1500);
+        }
+        QListWidget::mouseMoveEvent(event);
+    }
+};
+
 class MouseArea : public QWidget {
 public:
     int presses = 0;
@@ -165,7 +178,8 @@ int main(int argc, char** argv) {
     layout.addWidget(&modalButton);
     layout.addWidget(&buttons);
     QHBoxLayout dragLayout;
-    QListWidget dragSource, dragTarget;
+    SlowDragSource dragSource;
+    QListWidget dragTarget;
     dragSource.addItem("Qt drag payload");
     dragSource.setDragDropMode(QAbstractItemView::DragOnly);
     dragSource.setDefaultDropAction(Qt::CopyAction);
@@ -453,6 +467,24 @@ int main(int argc, char** argv) {
             HI::GTThread::runInMainThread([&] { modalVisible = nestedDialog && nestedDialog->isVisible(); });
             if (modalVisible) throw "Input blocked in timer-created modal dialog";
 
+            QPoint selectionStart, selectionEnd;
+            int pressesBeforeDrag = 0;
+            int releasesBeforeDrag = 0;
+            HI::GTThread::runInMainThread([&] {
+                selectionStart = area.mapToGlobal(QPoint(20, 30));
+                selectionEnd = area.mapToGlobal(QPoint(150, 70));
+                pressesBeforeDrag = area.presses;
+                releasesBeforeDrag = area.releases;
+                area.dragButtons = Qt::NoButton;
+            });
+            HI::GTMouseDriver::dragAndDrop(selectionStart, selectionEnd);
+            bool selectionOk = false;
+            HI::GTThread::runInMainThread([&] {
+                selectionOk = area.presses == pressesBeforeDrag + 1 && area.releases == releasesBeforeDrag + 1
+                              && area.dragButtons == Qt::LeftButton;
+            });
+            if (!selectionOk) throw "Selection drag lost its mouse press, movement or release";
+
             QPoint dragStart, dragEnd;
             HI::GTThread::runInMainThread([&] {
                 dragStart = dragSource.viewport()->mapToGlobal(dragSource.visualItemRect(dragSource.item(0)).center());
@@ -464,6 +496,13 @@ int main(int argc, char** argv) {
                 dropOk = dragSource.count() == 1 && dragTarget.count() == 1 && dragTarget.item(0)->text() == "Qt drag payload";
             });
             if (!dropOk) throw "QDrag payload was not copied to the target";
+            HI::GTThread::runInMainThread([&] { dragSource.delayNextDrag = true; });
+            HI::GTMouseDriver::dragAndDrop(dragStart, dragEnd);
+            HI::GTThread::runInMainThread([&] {
+                dropOk = !dragSource.delayNextDrag && dragSource.count() == 1 && dragTarget.count() == 2
+                         && dragTarget.item(0)->text() == "Qt drag payload" && dragTarget.item(1)->text() == "Qt drag payload";
+            });
+            if (!dropOk) throw "QDrag payload was lost while the GUI thread was busy";
             bool nestedWaitCompleted = false;
             QTimer nestedWait;
             nestedWait.setSingleShot(true);
@@ -482,7 +521,7 @@ int main(int argc, char** argv) {
                 });
                 if (!ranOnGuiThread) throw "Synchronous GUI callback did not complete on the GUI thread";
             }
-            std::puts("PASS: mouse input, grouped combos, toolbar overflow, wheel propagation, multiline text, shifted symbols, shortcuts, direct and timer-created modal dialogs, native drag, nested wait and 100 GUI barriers");
+            std::puts("PASS: mouse input, grouped combos, toolbar overflow, wheel propagation, multiline text, shifted symbols, shortcuts, direct and timer-created modal dialogs, selection drag, native drag with a busy GUI, nested wait and 100 GUI barriers");
         } catch (HI::GUITestOpStatus* error) {
             std::fprintf(stderr, "FAIL: %s\n", error->getError().toUtf8().constData()); exitCode = 1;
         } catch (const char* error) {
