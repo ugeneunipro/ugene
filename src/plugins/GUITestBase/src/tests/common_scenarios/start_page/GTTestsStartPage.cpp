@@ -107,6 +107,7 @@ GUI_TEST_CLASS_DEFINITION(test_0006) {
     GTUtilsStartPage::openStartPage();
     //    Click project name in "Resent projects" list
     GTWidget::click(GTWidget::findLabelByText("proj1.uprj").first());
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    Expected state: project is opened
     GTUtilsDocument::checkDocument("1CF7.pdb");
     GTMainWindow::checkTitle("proj1 UGENE");

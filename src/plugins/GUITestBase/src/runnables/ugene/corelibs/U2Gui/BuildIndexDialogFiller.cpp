@@ -43,6 +43,7 @@ void BuildIndexDialogFiller::commonScenario() {
 
     GTUtilsDialog::waitForDialog(new GTFileDialogUtils(refPath, refFileName));
     GTWidget::click(GTWidget::findWidget("addRefButton", dialog));
+    GTUtilsDialog::checkNoActiveWaiters();
 
     if (!useDefaultIndexName) {
         GTLineEdit::setText("indexFileNameEdit", indPath + indFileName, dialog);

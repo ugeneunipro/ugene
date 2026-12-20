@@ -2502,6 +2502,7 @@ GUI_TEST_CLASS_DEFINITION(test_0045_1) {
                               {"Montana_montana", "Conocephalus_percaudata"})));
             auto select = GTWidget::findPushButton("selectRegionButton", dialog);
             GTWidget::click(select);
+            GTUtilsDialog::checkNoActiveWaiters();
 
             CHECK_SET_ERR(exportType->currentText() == "Custom region", "Wrong combo box text!");
 

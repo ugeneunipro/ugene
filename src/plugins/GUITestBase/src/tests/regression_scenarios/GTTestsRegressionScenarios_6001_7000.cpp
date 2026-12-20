@@ -4819,15 +4819,18 @@ GUI_TEST_CLASS_DEFINITION(test_6709) {
 
     GTUtilsDialog::waitForDialog(new PopupChooser({"translate_selection_radiobutton"}));
     GTWidget::click(translationsMenuToolbarButton);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTKeyboardDriver::keyClick(Qt::Key_Escape);
 
     // Select the following region "1..10, 740..744".
     GTUtilsDialog::waitForDialog(new SelectSequenceRegionDialogFiller("1..10, 740..744"));
     GTKeyboardUtils::selectAll();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // Expected result: the selected strand translation is "LS*LP".
     GTUtilsDialog::waitForDialog(new PopupChooserByText({"Copy/Paste", "Copy amino acids"}));
     GTMenu::showContextMenu(GTUtilsSequenceView::getPanOrDetView());
+    GTUtilsDialog::checkNoActiveWaiters();
 
     QString text = GTClipboard::text();
     CHECK_SET_ERR(text == "LS*LP", QString("Unexpected text in the clipboard, expected: LS*LP, current: %1").arg(text));
