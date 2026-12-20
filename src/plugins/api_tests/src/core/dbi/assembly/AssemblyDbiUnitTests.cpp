@@ -306,7 +306,12 @@ void AssemblyDbiUnitTests_getReadsByRow::Test() {
 }
 
 void AssemblyDbiUnitTests_getReadsByRowInvalid::Test() {
-    U2AssemblyDbi* assemblyDbi = AssemblyTestData::getAssemblyDbi();
+    QTemporaryDir data;
+    CHECK_TRUE(data.isValid(), "Cannot create temporary database directory");
+    U2OpStatusImpl modelStatus;
+    DbiConnection connection(U2DbiRef(SQLITE_DBI_ID, data.filePath("assembly.ugenedb")), true, modelStatus);
+    CHECK_NO_ERROR(modelStatus);
+    auto* assemblyDbi = connection.dbi->getAssemblyDbi();
 
     APITestData testData;
     {
@@ -325,6 +330,15 @@ void AssemblyDbiUnitTests_getReadsByRowInvalid::Test() {
     QScopedPointer<U2DbiIterator<U2AssemblyRead>> iter;
     iter.reset(assemblyDbi->getReadsByRow(id, region, begin, end, os));
     CHECK_TRUE(iter.isNull(), "expected reads by row should be NULL");
+    CHECK_TRUE(os.hasError(), "Expected a database error for the missing assembly");
+
+    AssemblyModel model(connection);
+    U2Assembly assembly;
+    assembly.id = id;
+    model.setAssembly(assemblyDbi, assembly);
+    const auto reads = model.getReadsFromAssembly(region, begin, end, modelStatus);
+    CHECK_TRUE(reads.isEmpty(), "Failed query returned assembly reads");
+    CHECK_EQUAL(os.getError(), modelStatus.getError(), "assembly read error");
 }
 
 void AssemblyDbiUnitTests_getReadsByName::Test() {

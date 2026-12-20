@@ -98,7 +98,10 @@ bool AssemblyModel::isEmpty() const {
 
 QList<U2AssemblyRead> AssemblyModel::getReadsFromAssembly(const U2Region& r, qint64 minRow, qint64 maxRow, U2OpStatus& os) {
     QScopedPointer<U2DbiIterator<U2AssemblyRead>> it(assemblyDbi->getReadsByRow(assembly.id, r, minRow, maxRow, os));
-    return U2DbiUtils::toList(it.data());
+    CHECK_OP(os, {});
+    const auto reads = U2DbiUtils::toList(it.data());
+    CHECK_OP(os, {});
+    return reads;
 }
 
 U2DbiIterator<U2AssemblyRead>* AssemblyModel::getReads(const U2Region& r, U2OpStatus& os) {
