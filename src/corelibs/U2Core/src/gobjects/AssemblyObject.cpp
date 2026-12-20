@@ -163,7 +163,9 @@ U2EntityRef AssemblyObject::dbi2dbiExtractRegion(const AssemblyObject* const src
     U2Assembly assembly;
     assembly.visualName = srcObj->getGObjectName();
     CloneInfo info(readsCount, os);
-    info.leftShift = U2AssemblyDbiUtils::calculateLeftShiftAndLength(srcAssemblyDbi, srcObjId, desiredRegion, os).first;
+    const bool copyPackedRows = desiredRegion != U2_REGION_MAX && srcCon.dbi->getFeatures().contains(U2DbiFeature_AssemblyReadsPacking);
+    info.leftShift = U2AssemblyDbiUtils::calculateLeftShiftAndLength(srcAssemblyDbi, srcObjId, desiredRegion, os,
+                                                                    copyPackedRows ? &info.packedRowMapping : nullptr).first;
     CHECK_OP(os, {});
 
     AssemblyImporter importer(os);

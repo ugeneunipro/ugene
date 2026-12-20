@@ -69,6 +69,9 @@ public:
     /** Specifies if assembly was packed at import time*/
     bool packed = false;
 
+    /** Optional source-to-destination row mapping for copying an already packed assembly region. */
+    QMap<qint64, int> packedRowMapping;
+
     /* Place where to save pack statistics */
     U2AssemblyPackStat packStat;
 
