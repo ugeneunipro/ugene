@@ -137,34 +137,46 @@ QList<QVector<U2Region>> U1AnnotationUtils::fixLocationsForReplacedRegion(const 
     return res;
 }
 
-int U1AnnotationUtils::getRegionFrame(int sequenceLen, const U2Strand& strand, bool order, int region, const QVector<U2Region>& location) {
-    int frame = 0;
-    const U2Region& r = location.at(region);
-    if (strand.isComplementary()) {
-        frame = (sequenceLen - r.endPos()) % 3;
-    } else {
-        frame = r.startPos % 3;
+// Number of bases preceding this fragment in translation order, modulo one codon.
+static int getRegionPhase(const U2Strand& strand, bool order, int region, const QVector<U2Region>& regions) {
+    CHECK(!order, 0);
+    const int from = strand.isComplementary() ? region + 1 : 0;
+    const int to = strand.isComplementary() ? regions.size() : region;
+    qint64 length = 0;
+    for (int i = from; i < to; ++i) {
+        length += regions[i].length;
     }
-    if (!order) {  // join -> need to join region with prev regions to derive frame
-        if (strand.isComplementary()) {
-            int offset = 0;
-            for (int i = location.size(); --i > region;) {
-                const U2Region& rb = location.at(i);
-                offset += rb.length;
-            }
-            int dFrame = offset % 3;
-            frame = (frame + (3 - dFrame)) % 3;
-        } else {
-            int offset = 0;
-            for (int i = 0; i < region; i++) {
-                const U2Region& rb = location.at(i);
-                offset += rb.length;
-            }
-            int dFrame = offset % 3;
-            frame = (frame + (3 - dFrame)) % 3;
+    return length % 3;
+}
+
+int U1AnnotationUtils::getRegionFrame(int sequenceLen, const U2Strand& strand, bool order, int region, const QVector<U2Region>& location) {
+    const U2Region& r = location.at(region);
+    qint64 start = strand.isComplementary() ? sequenceLen - r.endPos() : r.startPos;
+    return (start % 3 + 3 - getRegionPhase(strand, order, region, location)) % 3;
+}
+
+bool U1AnnotationUtils::containsInFrameCodon(const U2Location& location, qint64 codonStart) {
+    const U2Region codon(codonStart, 3);
+    const auto& regions = location->regions;
+    const auto strand = location->strand;
+    for (int i = 0; i < regions.size(); ++i) {
+        if (!regions[i].contains(codonStart)) {
+            continue;
+        }
+        // Adjacent joined fragments can cover a genomic codon together.
+        qint64 end = regions[i].endPos();
+        for (int j = i + 1; location->isJoin() && end < codon.endPos() && j < regions.size() && regions[j].startPos == end; ++j) {
+            end = regions[j].endPos();
+        }
+        if (end < codon.endPos()) {
+            continue;
+        }
+        const qint64 offset = strand.isComplementary() ? regions[i].endPos() - codon.endPos() : codonStart - regions[i].startPos;
+        if ((getRegionPhase(strand, location->isOrder(), i, regions) + offset) % 3 == 0) {
+            return true;
         }
     }
-    return frame;
+    return false;
 }
 
 bool U1AnnotationUtils::isSplitted(const U2Location& location, const U2Region& seqRange) {

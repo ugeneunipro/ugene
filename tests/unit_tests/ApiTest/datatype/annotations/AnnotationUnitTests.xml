@@ -11,5 +11,6 @@
     + find_Qualifiers
     + get_Group
     + getSet_Case
+    + joinedCodons
 
 </unittest>

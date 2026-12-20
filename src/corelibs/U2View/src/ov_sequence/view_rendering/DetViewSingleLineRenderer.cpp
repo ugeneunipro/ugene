@@ -551,7 +551,7 @@ void DetViewSingleLineRenderer::drawComplementTranslations(QPainter& p,
                 int x = xpos * commonMetrics.charWidth + commonMetrics.xCharOffset;
 
                 QColor charColor;
-                bool inAnnotation = deriveTranslationCharColor(trMetrics.maxUsedPos - (seq - revComplDna.constData()),
+                bool inAnnotation = deriveTranslationCharColor(revComplStartPos - (qint64(j) + 1) * 3,
                                                                U2Strand::Complementary,
                                                                annotationsInRange,
                                                                charColor);
@@ -733,7 +733,7 @@ void DetViewSingleLineRenderer::updateLines() {
     SAFE_POINT(numLines > 0, "Nothing to render. Lines count is less then 1", );
 }
 
-bool DetViewSingleLineRenderer::deriveTranslationCharColor(qint64 pos,
+bool DetViewSingleLineRenderer::deriveTranslationCharColor(qint64 codonStart,
                                                            const U2Strand& strand,
                                                            const QList<SharedAnnotationData>& annotationsInRange,
                                                            QColor& result) {
@@ -761,37 +761,16 @@ bool DetViewSingleLineRenderer::deriveTranslationCharColor(qint64 pos,
     */
 
     int nAnnotations = 0;
-    const U2Region tripletRange = strand.isComplementary() ? U2Region(pos - 2, 2) : U2Region(pos, 2);
     AnnotationSettings* as = nullptr;
     AnnotationSettingsRegistry* registry = AppContext::getAnnotationsSettingsRegistry();
-    const int sequenceLen = detView->getSequenceLength();
-    foreach (const SharedAnnotationData& aData, annotationsInRange) {
-        if (aData->getStrand() != strand) {
+    for (const SharedAnnotationData& aData : annotationsInRange) {
+        if (aData->getStrand() != strand || !U1AnnotationUtils::containsInFrameCodon(aData->location, codonStart)) {
             continue;
         }
-        bool annotationOk = false;
-        AnnotationSettings* tas = nullptr;
-        const bool order = aData->isOrder();
-        const QVector<U2Region>& location = aData->getRegions();
-        for (int i = 0, n = location.size(); i < n; i++) {
-            const U2Region& r = location.at(i);
-            if (!r.contains(tripletRange)) {
-                continue;
-            }
-            const int regionFrame = U1AnnotationUtils::getRegionFrame(sequenceLen, strand, order, i, location);
-            const int posFrame = strand.isComplementary() ? (sequenceLen - pos) % 3 : pos % 3;
-            if (regionFrame == posFrame) {
-                tas = registry->getAnnotationSettings(aData);
-                if (tas->visible) {
-                    annotationOk = true;
-                    break;
-                }
-            }
-        }
-        if (annotationOk) {
-            nAnnotations++;
-            as = tas;
-            if (nAnnotations > 1) {
+        auto settings = registry->getAnnotationSettings(aData);
+        if (settings->visible) {
+            as = settings;
+            if (++nAnnotations > 1) {
                 break;
             }
         }
