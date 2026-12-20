@@ -134,11 +134,11 @@ tar cfz "${SYMBOLS_DIR_NAME}-r${TEAMCITY_RELEASE_BUILD_COUNTER}-mac-${ARCHITECTU
 echo "##teamcity[blockClosed name='Dump symbols']"
 
 echo "##teamcity[blockOpened name='Sign bundle']"
-codesign --deep --verbose=4 --sign "${SIGN_IDENTITY}" --timestamp --options runtime --strict \
+/usr/bin/codesign --deep --verbose=4 --sign "${SIGN_IDENTITY}" --timestamp --options runtime --strict \
   --entitlements "${SCRIPTS_DIR}/dmg/Entitlements.plist" \
   "${APP_EXE_DIR}/ugeneui" || exit 1
 
-#codesign --deep --verbose=4 --sign "${SIGN_IDENTITY}" --timestamp --options runtime \
+#/usr/bin/codesign --deep --verbose=4 --sign "${SIGN_IDENTITY}" --timestamp --options runtime \
 #   --entitlements "${SCRIPTS_DIR}/dmg/Entitlements.plist" \
 #   "${APP_DIR}" || exit 1
 
@@ -146,7 +146,7 @@ echo "##teamcity[blockClosed name='Sign bundle']"
 
 echo "##teamcity[blockOpened name='Check sign']"
 echo "------------------ codesign:"
-codesign -dv --verbose=4 "${APP_DIR}"
+/usr/bin/codesign -dv --verbose=4 "${APP_DIR}"
 echo "------------------- pkgutil:"
 pkgutil --check-signature "${APP_DIR}"
 if pkgutil --check-signature "${APP_DIR}" | grep -q 'package is invalid'; then
@@ -162,7 +162,7 @@ rm -rf "${WORKSPACE_APP_BUNDLE_DIR}/Applications"
 ln -s /Applications "${WORKSPACE_APP_BUNDLE_DIR}/Applications"
 hdiutil create ugene-rw.dmg -ov -volname "Unipro UGENE ${VERSION}" -fs HFS+ -srcfolder "${WORKSPACE_APP_BUNDLE_DIR}"
 hdiutil convert ugene-rw.dmg -format UDZO -o "${RELEASE_FILE_NAME}"
-codesign --verbose=4 --sign "${SIGN_IDENTITY}" --timestamp --options runtime --strict \
+/usr/bin/codesign --verbose=4 --sign "${SIGN_IDENTITY}" --timestamp --options runtime --strict \
   --entitlements "${SCRIPTS_DIR}/dmg/Entitlements.plist" \
   "${RELEASE_FILE_NAME}" || exit 1
 

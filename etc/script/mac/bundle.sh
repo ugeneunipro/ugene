@@ -200,8 +200,8 @@ if ! (
   set -o pipefail
   find "${TARGET_APP_DIR}/Contents/PlugIns" -type f -name "*.dylib" -print0 |
     while IFS= read -r -d '' QT_PLUGIN; do
-      codesign --force --sign - "${QT_PLUGIN}" || exit 1
-      codesign --verify --strict --verbose=2 "${QT_PLUGIN}" || exit 1
+      /usr/bin/codesign --force --sign - "${QT_PLUGIN}" || exit 1
+      /usr/bin/codesign --verify --strict --verbose=2 "${QT_PLUGIN}" || exit 1
     done
 ); then
   echo "Error: Qt plugin signing or verification failed"
