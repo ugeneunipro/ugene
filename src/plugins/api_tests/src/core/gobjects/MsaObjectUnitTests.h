@@ -50,6 +50,7 @@ private:
 };
 
 DECLARE_TEST(MsaObjectUnitTests, getMAlignment);
+DECLARE_TEST(MsaObjectUnitTests, failedReloadPreservesAlignment);
 DECLARE_TEST(MsaObjectUnitTests, setMAlignment);
 DECLARE_TEST(MsaObjectUnitTests, deleteGap_trailingGaps);
 DECLARE_TEST(MsaObjectUnitTests, deleteGap_regionWithNonGapSymbols);
@@ -58,6 +59,7 @@ DECLARE_TEST(MsaObjectUnitTests, deleteGap_gapRegion);
 }  // namespace U2
 
 DECLARE_METATYPE(MsaObjectUnitTests, getMAlignment);
+DECLARE_METATYPE(MsaObjectUnitTests, failedReloadPreservesAlignment);
 DECLARE_METATYPE(MsaObjectUnitTests, setMAlignment);
 DECLARE_METATYPE(MsaObjectUnitTests, deleteGap_trailingGaps);
 DECLARE_METATYPE(MsaObjectUnitTests, deleteGap_regionWithNonGapSymbols);

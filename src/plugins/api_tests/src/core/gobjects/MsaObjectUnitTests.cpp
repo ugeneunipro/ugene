@@ -21,13 +21,19 @@
 
 #include "MsaObjectUnitTests.h"
 
+#include <QTemporaryDir>
+
 #include <U2Core/AppContext.h>
 #include <U2Core/DNAAlphabet.h>
 #include <U2Core/MsaExportUtils.h>
+#include <U2Core/MsaImportUtils.h>
 #include <U2Core/MsaObject.h>
+#include <U2Core/U2AlphabetUtils.h>
+#include <U2Core/U2DbiRegistry.h>
 #include <U2Core/U2MsaDbi.h>
 #include <U2Core/U2ObjectDbi.h>
 #include <U2Core/U2OpStatusUtils.h>
+#include <U2Core/U2SequenceDbi.h>
 
 namespace U2 {
 
@@ -104,6 +110,37 @@ IMPLEMENT_TEST(MsaObjectUnitTests, getMAlignment) {
     const bool alsEqual = (*alActual == *MsaObjectTestData::getTestAlignment(dbiRef, alName, os));
     CHECK_TRUE(alsEqual, "Actual alignment doesn't equal to the original!");
     CHECK_EQUAL(alName, alActual->getName(), "alignment name");
+}
+
+IMPLEMENT_TEST(MsaObjectUnitTests, failedReloadPreservesAlignment) {
+    QTemporaryDir dir;
+    CHECK_TRUE(dir.isValid(), "Could not create a temporary directory");
+    const U2DbiRef dbiRef(SQLITE_DBI_ID, dir.filePath("alignment.ugenedb"));
+    Msa snapshot("alignment", U2AlphabetUtils::getById(BaseDNAAlphabetIds::NUCL_DNA_DEFAULT()));
+    snapshot->addRow("first", "ACGTA");
+    snapshot->addRow("second", "AC-GT");
+    U2OpStatusImpl os;
+    QScopedPointer<MsaObject> object(MsaImportUtils::createMsaObject(dbiRef, snapshot, os));
+    CHECK_NO_ERROR(os);
+    bool changed = false;
+    QObject::connect(object.data(), &MsaObject::si_alignmentChanged, [&changed]() { changed = true; });
+
+    // Shorten the stored sequence so the second row's gap is beyond its end.
+    DbiConnection connection(dbiRef, os);
+    CHECK_NO_ERROR(os);
+    auto sequenceDbi = connection.dbi->getSequenceDbi();
+    const U2DataId sequenceId = snapshot->getRow(1)->getSequenceId();
+    sequenceDbi->updateSequenceData(sequenceId, {1, 3}, {}, {}, os);
+    CHECK_NO_ERROR(os);
+    object->updateCachedMultipleAlignment();
+    CHECK_TRUE(*object->getAlignment() == *snapshot, "A failed reload discarded the cached alignment");
+    CHECK_FALSE(changed, "A failed reload emitted an alignment change");
+
+    sequenceDbi->updateSequenceData(sequenceId, {0, 1}, "TTGT", {}, os);
+    CHECK_NO_ERROR(os);
+    object->updateCachedMultipleAlignment();
+    CHECK_TRUE(changed, "A successful reload did not emit an alignment change");
+    CHECK_EQUAL(QByteArray("TT-GT"), object->getRow(1)->getData(), "reloaded row");
 }
 
 IMPLEMENT_TEST(MsaObjectUnitTests, setMAlignment) {
