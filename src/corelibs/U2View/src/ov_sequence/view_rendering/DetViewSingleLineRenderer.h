@@ -126,7 +126,7 @@ private:
 
     void updateLines();
 
-    bool deriveTranslationCharColor(qint64 pos,
+    bool deriveTranslationCharColor(qint64 codonStart,
                                     const U2Strand& strand,
                                     const QList<SharedAnnotationData>& annotationsInRange,
                                     QColor& result);

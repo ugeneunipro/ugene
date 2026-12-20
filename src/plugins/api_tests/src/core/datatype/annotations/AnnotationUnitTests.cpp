@@ -23,6 +23,7 @@
 
 #include <QBitArray>
 
+#include <U2Core/U1AnnotationUtils.h>
 #include <U2Core/U2FeatureUtils.h>
 #include <U2Core/U2OpStatusUtils.h>
 #include <U2Core/U2SafePoints.h>
@@ -315,6 +316,23 @@ IMPLEMENT_TEST(AnnotationUnitTest, getSet_Case) {
     CHECK_TRUE(annotation->isCaseAnnotation(), "Unexpected annotation case!");
     annotation->setCaseAnnotation(false);
     CHECK_FALSE(annotation->isCaseAnnotation(), "Unexpected annotation case!");
+}
+
+IMPLEMENT_TEST(AnnotationUnitTest, joinedCodons) {
+    U2Location location;
+    location->regions = {{3, 5}, {13, 5}};
+    const auto matches = [&](int start) { return U1AnnotationUtils::containsInFrameCodon(location, start); };
+    CHECK_TRUE(matches(3) && matches(14), "Complete direct codons must be highlighted");
+    CHECK_FALSE(matches(6) || matches(13), "Partial or out-of-frame direct codon");
+
+    location->strand = U2Strand::Complementary;
+    CHECK_TRUE(matches(15) && matches(4), "Complete complementary codons must be highlighted");
+    CHECK_FALSE(matches(12) || matches(5), "Partial or out-of-frame complementary codon");
+
+    location->regions = {{3, 1}, {4, 1}, {5, 1}};
+    CHECK_TRUE(matches(3), "Joined adjacent bases form a codon");
+    location->op = U2LocationOperator_Order;
+    CHECK_FALSE(matches(3), "Ordered fragments translate independently");
 }
 
 }  // namespace U2

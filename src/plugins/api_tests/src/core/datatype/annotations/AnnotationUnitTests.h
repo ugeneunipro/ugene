@@ -36,6 +36,7 @@ DECLARE_TEST(AnnotationUnitTest, getSet_Qualifiers);
 DECLARE_TEST(AnnotationUnitTest, find_Qualifiers);
 DECLARE_TEST(AnnotationUnitTest, get_Group);
 DECLARE_TEST(AnnotationUnitTest, getSet_Case);
+DECLARE_TEST(AnnotationUnitTest, joinedCodons);
 
 }  // namespace U2
 
@@ -49,3 +50,4 @@ DECLARE_METATYPE(AnnotationUnitTest, getSet_Qualifiers)
 DECLARE_METATYPE(AnnotationUnitTest, find_Qualifiers)
 DECLARE_METATYPE(AnnotationUnitTest, get_Group)
 DECLARE_METATYPE(AnnotationUnitTest, getSet_Case)
+DECLARE_METATYPE(AnnotationUnitTest, joinedCodons)

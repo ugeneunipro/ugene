@@ -72,6 +72,9 @@ public:
      * Returns translation frame[0,1,2] the region is placed on
      */
     static int getRegionFrame(int sequenceLen, const U2Strand& strand, bool order, int region, const QVector<U2Region>& location);
+    /** True if the three genomic bases starting at codonStart form one codon in this location's reading frame. */
+    static bool containsInFrameCodon(const U2Location& location, qint64 codonStart);
+
     /**
      * Returns true if annotation location is splitted by sequence "edges".
      * For example, location JOIN(N..SeqSize - 1, 0..M) is splitted.

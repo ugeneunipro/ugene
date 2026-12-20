@@ -2850,6 +2850,12 @@ GUI_TEST_CLASS_DEFINITION(test_7539) {
     tooltip = GTUtilsToolTip::getToolTip();
     CHECK_SET_ERR(tooltip.contains("<b>Sequence</b> = AGA"), "Expected dna sequence info in tooltip for a joined complementary annotation: " + tooltip);
     CHECK_SET_ERR(tooltip.contains("<b>Translation</b> = R"), "Expected amino sequence info in tooltip for a joined complementary annotation: " + tooltip);
+    GTTreeWidget::click(GTUtilsAnnotationsTreeView::findItem("joined"));
+    GTMenu::clickMainMenuItem({"Actions", "Copy/Paste", "Copy annotation amino acids"});
+    CHECK_SET_ERR(GTClipboard::text() == "S", "Incorrect translation copied for the joined annotation");
+    GTTreeWidget::click(GTUtilsAnnotationsTreeView::findItem("joined_c"));
+    GTMenu::clickMainMenuItem({"Actions", "Copy/Paste", "Copy annotation amino acids"});
+    CHECK_SET_ERR(GTClipboard::text() == "R", "Incorrect translation copied for the complementary joined annotation");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_7540) {
