@@ -1960,6 +1960,7 @@ void GUITestBasePlugin::registerTests(UGUITestBase* guiTestBase) {
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1883);
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1887);
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1896);
+    REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1900);
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1905);
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1919);
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1965);

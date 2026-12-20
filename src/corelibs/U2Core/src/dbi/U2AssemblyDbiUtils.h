@@ -28,10 +28,12 @@
 namespace U2 {
 
 class U2CORE_EXPORT U2AssemblyDbiUtils {
-public:    
-    //calculates min distance for reads in given region, from start to leftmost read and leength between leftmost and rightmost longest reads
-    static QPair<qint64, qint64> calculateLeftShiftAndLength(U2AssemblyDbi* srcAssemblyDbi, U2DataId srcObjId, 
-                                                                                const U2Region& desiredRegion, U2OpStatus& os);
+public:
+    // Returns the leftmost coordinate and the span of the reads fully contained in the region.
+    // When requested, maps occupied source rows to consecutive destination rows in display order.
+    static QPair<qint64, qint64> calculateLeftShiftAndLength(U2AssemblyDbi* srcAssemblyDbi, U2DataId srcObjId,
+                                                            const U2Region& desiredRegion, U2OpStatus& os,
+                                                            QMap<qint64, int>* packedRowMapping = nullptr);
 };
 
 }

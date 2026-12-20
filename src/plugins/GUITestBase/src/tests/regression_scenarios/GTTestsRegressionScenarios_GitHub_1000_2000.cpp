@@ -56,6 +56,7 @@
 #include <U2Core/ExternalToolRegistry.h>
 #include <U2Core/Settings.h>
 #include <U2Core/U2ObjectDbi.h>
+#include <U2Core/U2OpStatusUtils.h>
 
 #include <U2Gui/Theme.h>
 #include <U2Gui/U2FileDialog.h>
@@ -64,6 +65,8 @@
 #include <U2View/ADVConstants.h>
 #include <U2View/ADVSingleSequenceWidget.h>
 #include <U2View/AnnotationsTreeView.h>
+#include <U2View/AssemblyBrowser.h>
+#include <U2View/AssemblyModel.h>
 #include <U2View/DetView.h>
 #include <U2View/GSequenceGraphView.h>
 #include <U2View/MaEditorNameList.h>
@@ -113,6 +116,7 @@
 #include "runnables/ugene/corelibs/U2Gui/RangeSelectionDialogFiller.h"
 #include "runnables/ugene/corelibs/U2Gui/ReplaceSubsequenceDialogFiller.h"
 #include "runnables/ugene/corelibs/U2View/ov_assembly/ExportConsensusDialogFiller.h"
+#include "runnables/ugene/corelibs/U2View/ov_assembly/ExtractAssemblyRegionDialogFiller.h"
 #include "runnables/ugene/corelibs/U2View//ov_msa/BuildTreeDialogFiller.h"
 #include "runnables/ugene/corelibs/U2View/ov_msa/ExtractSelectedAsMSADialogFiller.h"
 #include "runnables/ugene/corelibs/U2View/ov_msa/LicenseAgreementDialogFiller.h"
@@ -546,6 +550,43 @@ GUI_TEST_CLASS_DEFINITION(test_1896) {
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsNotifications::checkNotificationDialogText("The multiple alignment is no more available.");
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1900) {
+    const QString bamPath = sandBoxDir + "chrM.sorted.bam";
+    GTFile::copy(dataDir + "samples/Assembly/chrM.sorted.bam", bamPath);
+    GTUtilsDialog::waitForDialog(new ImportBAMFileFiller(sandBoxDir + "source_1900.ugenedb"));
+    GTFileDialog::openFile(bamPath);
+    GTUtilsTaskTreeView::waitTaskFinished();
+
+    const U2Region region(0, 110);
+    using ReadLayout = QMap<qint64, QMap<qint64, QByteArray>>;
+    auto readLayout = [&region]() {
+        U2OpStatusImpl os;
+        auto model = GTUtilsAssemblyBrowser::getView()->getModel();
+        QScopedPointer<U2DbiIterator<U2AssemblyRead>> reads(model->getReads(region, os));
+        CHECK_SET_ERR_RESULT(!os.hasError(), os.getError(), ReadLayout());
+        ReadLayout rows;
+        while (reads->hasNext()) {
+            const U2AssemblyRead read = reads->next();
+            if (region.contains(U2Region(read->leftmostPos, read->effectiveLen))) {
+                rows[read->packedViewRow].insert(read->leftmostPos, read->name);
+            }
+        }
+        CHECK_SET_ERR_RESULT(!os.hasError(), os.getError(), ReadLayout());
+        return rows;
+    };
+    const auto original = readLayout();
+    CHECK_SET_ERR(original.size() > 1, "Expected reads on multiple rows");
+
+    // The dialog accepts one-based, inclusive coordinates.
+    GTUtilsDialog::waitForDialog(new ExtractAssemblyRegionDialogFiller(sandBoxDir + "region_1900.ugenedb", U2Region(1, 109), "UGENE Database"));
+    GTWidget::click(GTAction::button("ExtractAssemblyRegion"));
+    GTUtilsTaskTreeView::waitTaskFinished();
+    CHECK_SET_ERR(GTUtilsMdi::activeWindowTitle().contains("region_1900"), "Exported assembly was not opened");
+    const auto exported = readLayout();
+    CHECK_SET_ERR(exported.values() == original.values(), "Export changed the layout of the retained reads");
+    CHECK_SET_ERR(exported.firstKey() == 0 && exported.lastKey() == exported.size() - 1, "Export left empty display rows");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1905) {

@@ -25,8 +25,12 @@
 
 namespace U2 {
 
-QPair<qint64, qint64> U2AssemblyDbiUtils::calculateLeftShiftAndLength(U2AssemblyDbi* srcAssemblyDbi, U2DataId srcObjId, 
-                                                                      const U2Region& desiredRegion, U2OpStatus& os) {
+QPair<qint64, qint64> U2AssemblyDbiUtils::calculateLeftShiftAndLength(U2AssemblyDbi* srcAssemblyDbi, U2DataId srcObjId,
+                                                                      const U2Region& desiredRegion, U2OpStatus& os,
+                                                                      QMap<qint64, int>* packedRowMapping) {
+    if (packedRowMapping != nullptr) {
+        packedRowMapping->clear();
+    }
     QScopedPointer<U2DbiIterator<U2AssemblyRead>> iter(srcAssemblyDbi->getReads(srcObjId, desiredRegion, os, true, true));
     const QPair<qint64, qint64> emptyResult(0, 0);
     CHECK_OP(os, emptyResult);
@@ -37,8 +41,17 @@ QPair<qint64, qint64> U2AssemblyDbiUtils::calculateLeftShiftAndLength(U2Assembly
     while (iter->hasNext()) {
         const U2AssemblyRead read = iter->next();
         CHECK_OP(os, emptyResult);
+        if (packedRowMapping != nullptr) {
+            packedRowMapping->insert(read->packedViewRow, 0);
+        }
         shiftValue = qMin(read->leftmostPos, shiftValue);
         maxLength = qMax(maxLength, read->leftmostPos + read->effectiveLen);
+    }
+    if (packedRowMapping != nullptr) {
+        int nextRow = 0;
+        for (int& row : *packedRowMapping) {
+            row = nextRow++;
+        }
     }
     return QPair<qint64, qint64>(shiftValue, maxLength - shiftValue);
 }

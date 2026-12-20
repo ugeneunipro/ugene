@@ -173,6 +173,12 @@ void SingleTableAssemblyAdapter::addReads(U2DbiIterator<U2AssemblyRead>* it, U2A
     SQLiteWriteQuery insertQ(q.arg(readsTable), db, os);
     while (it->hasNext() && !os.isCoR()) {
         U2AssemblyRead read = it->next();
+        if (!ii.packedRowMapping.isEmpty()) {
+            const auto row = ii.packedRowMapping.constFind(read->packedViewRow);
+            CHECK_EXT(row != ii.packedRowMapping.constEnd(), os.setError("Assembly layout changed during export"), );
+            read->packedViewRow = row.value();
+            read->leftmostPos -= ii.leftShift;
+        }
         qint64 flags = read->flags;
         if (rangeMode) {  // effective read length must be precomputed in this mode
             assert(read->effectiveLen >= minReadLength && read->effectiveLen < maxReadLength);

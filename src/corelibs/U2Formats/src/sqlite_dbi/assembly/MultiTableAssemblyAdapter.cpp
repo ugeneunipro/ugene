@@ -435,8 +435,15 @@ void MultiTableAssemblyAdapter::addReads(U2DbiIterator<U2AssemblyRead>* it, U2As
             int elenPos = getElenRangePosByLength(read->effectiveLen);
             read->leftmostPos -= ii.leftShift;
 
-            packIsOn = packIsOn && read->leftmostPos >= prevLeftmostPos;
-            read->packedViewRow = packIsOn ? AssemblyPackAlgorithm::packRead(U2Region(read->leftmostPos, read->effectiveLen), packContext, os) : 0;
+            if (ii.packedRowMapping.isEmpty()) {
+                packIsOn = packIsOn && read->leftmostPos >= prevLeftmostPos;
+                read->packedViewRow = packIsOn ? AssemblyPackAlgorithm::packRead(U2Region(read->leftmostPos, read->effectiveLen), packContext, os) : 0;
+            } else {
+                const auto row = ii.packedRowMapping.constFind(read->packedViewRow);
+                CHECK_EXT(row != ii.packedRowMapping.constEnd(), os.setError("Assembly layout changed during export"), );
+                read->packedViewRow = row.value();
+                packContext.maxProw = qMax(packContext.maxProw, row.value());
+            }
             int rowPos = getRowRangePosByRow(read->packedViewRow);
             ensureGridSize(readsGrid, rowPos, nElens);
             readsGrid[rowPos][elenPos] << read;
