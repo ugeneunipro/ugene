@@ -64,6 +64,7 @@
 #include <U2View/AnnotatedDNAView.h>
 
 #include "ProjectViewImpl.h"
+#include "main_window/MainWindowImpl.h"
 #include "project_support/DocumentFormatSelectorController.h"
 #include "project_support/DocumentReadingModeSelectorController.h"
 #include "project_support/ProjectLoaderImpl.h"
@@ -87,13 +88,52 @@ DocumentUpdater::DocumentUpdater(QObject* p)
     updateTask = nullptr;
 }
 
+// Modal dialogs run an event loop. The project view and any of its documents can
+// disappear before a file-change notification returns.
+struct DocumentUpdater::UpdateContext {
+    QPointer<DocumentUpdater> updater;
+    QPointer<Project> project;
+
+    QWidget* dialogParent() const {
+        return qobject_cast<QWidget*>(updater->parent());
+    }
+
+    QMessageBox::StandardButton question(const QString& text, QMessageBox::StandardButtons buttons) const {
+        QObjectScopedPointer<QMessageBox> box = new QMessageBox(QMessageBox::Question, tr(NOTIFICATION_TITLE), text, buttons, dialogParent());
+        box->exec();
+        return box.isNull() ? QMessageBox::NoButton : box->standardButton(box->clickedButton());
+    }
+
+    bool isActive() const {
+        const auto* window = qobject_cast<MainWindowImpl*>(AppContext::getMainWindow());
+        return updater && project && project == AppContext::getProject() && window && !window->isShutDownInProcess();
+    }
+
+    bool contains(const QPointer<Document>& doc) const {
+        return isActive() && doc && doc->getParentStateLockItem() == project;
+    }
+
+    QList<Document*> currentDocuments(const Documents& docs) const {
+        QList<Document*> result;
+        for (const auto& doc : docs) {
+            if (contains(doc)) {
+                result.append(doc);
+            }
+        }
+        return result;
+    }
+};
+
 void DocumentUpdater::sl_update() {
-    if (recursion || updateTask != nullptr) {
+    const UpdateContext context{this, AppContext::getProject()};
+    if (recursion || updateTask != nullptr || !context.isActive()) {
         return;
     }
     recursion = true;
-    update();
-    recursion = false;
+    update(context);
+    if (context.updater) {
+        recursion = false;
+    }
 }
 
 static bool hasActiveDialogs(QObject* o) {
@@ -112,20 +152,18 @@ static bool hasActiveDialogs(QObject* o) {
     return false;
 }
 
-void DocumentUpdater::update() {
+void DocumentUpdater::update(const UpdateContext& context) {
     // This check is necessary, because if a document is removed from the project
     // while a modal dialog is active, it can lead to invalid pointers to GObjects.
     CHECK(QApplication::activeModalWidget() == nullptr, );
-    Project* prj = AppContext::getProject();
-    assert(prj);
 
     // don't check documents currently used by save/load tasks
-    QList<Document*> docs2check = prj->getDocuments();
+    QList<Document*> docs2check = context.project->getDocuments();
     excludeDocumentsInTasks(AppContext::getTaskScheduler()->getTopLevelTasks(), docs2check);
 
     // build list of documents which files were modified between calls to sl_update()
-    QList<Document*> outdatedDocs;
-    QList<Document*> removedDocs;
+    Documents outdatedDocs;
+    Documents removedDocs;
     foreach (Document* doc, docs2check) {
         SAFE_POINT(doc != nullptr, "Project contains NULL document", );
 
@@ -170,10 +208,12 @@ void DocumentUpdater::update() {
         }
     }
 
-    if (!outdatedDocs.isEmpty())
-        notifyUserAndReloadDocuments(outdatedDocs);
-    if (!removedDocs.isEmpty())
-        notifyUserAndProcessRemovedDocuments(removedDocs);
+    if (!outdatedDocs.isEmpty()) {
+        notifyUserAndReloadDocuments(context, outdatedDocs);
+    }
+    if (context.isActive() && !removedDocs.isEmpty()) {
+        notifyUserAndProcessRemovedDocuments(context, removedDocs);
+    }
 }
 
 bool DocumentUpdater::isAnyDialogOpened() const {
@@ -198,71 +238,53 @@ void removeDocFromProject(Project* proj, Document* doc) {
 
 }  // namespace
 
-bool DocumentUpdater::makeDecision(Document* doc, QListIterator<Document*>& iter) {
-    QMessageBox::StandardButton btn = QMessageBox::question(AppContext::getMainWindow()->getQMainWindow(),
-                                                            tr(NOTIFICATION_TITLE),
-                                                            tr("The document '%1' was removed from its original folder. Do you wish to save it? "
-                                                               "Otherwise, it will be removed from the current project.")
-                                                                .arg(doc->getName()),
-                                                            QMessageBox::Yes | QMessageBox::No | QMessageBox::NoToAll);
-
-    Project* activeProject = AppContext::getProject();
-    SAFE_POINT_NN(activeProject, false);
-
-    switch (btn) {
-        case QMessageBox::Yes: {
-            QString saveFileFilter = doc->getDocumentFormat()->getSupportedDocumentFileExtensions().join(" *.").prepend("*.");
-            QString newFileUrl = U2FileDialog::getSaveFileName(dynamic_cast<QWidget*>(AppContext::getMainWindow()), tr("Save as"), doc->getURLString(), saveFileFilter);
-            CHECK(!newFileUrl.isEmpty(), false);
-
-            activeProject->updateDocInRelations(doc->getURLString(), newFileUrl);
-
-            Task* saveDoc = new SaveDocumentTask(doc, doc->getIOAdapterFactory(), newFileUrl);
-            AppContext::getTaskScheduler()->registerTopLevelTask(saveDoc);
-
-            doc->setURL(GUrl(newFileUrl));
-            break;
-        }
-        case QMessageBox::No:
-            removeDocFromProject(activeProject, doc);
-            break;
-        case QMessageBox::NoToAll:
-            removeDocFromProject(activeProject, doc);
-            while (iter.hasNext()) {
-                doc = iter.next();
-                removeDocFromProject(activeProject, doc);
-            }
-            break;
-        default:
-            FAIL("Unexpected user response", false);
-    }
-    return true;
-}
-
-void DocumentUpdater::notifyUserAndProcessRemovedDocuments(const QList<Document*>& removedDocs) {
+void DocumentUpdater::notifyUserAndProcessRemovedDocuments(const UpdateContext& context, const Documents& removedDocs) {
     coreLog.trace(QString("Found %1 changed doc(s)!").arg(removedDocs.size()));
-    if (isAnyDialogOpened())
+    if (isAnyDialogOpened()) {
         return;
-
-    QList<Document*> dbiDocs;
-
-    // query user what documents he wants to reload
-    // reloaded document modification time will be updated in load task
-    QListIterator<Document*> iter(removedDocs);
-    while (iter.hasNext()) {
-        Document* doc = iter.next();
-        bool decisionIsMade = false;
-        do {
-            // don't try to save dbi format files, just delete from project
-            if (qobject_cast<DbiDocumentFormat*>(doc->getDocumentFormat())) {
-                dbiDocs.append(doc);
-                decisionIsMade = true;
-            } else {
-                decisionIsMade = makeDecision(doc, iter);
-            }
-        } while (!decisionIsMade);
     }
 
+    Documents removedDbiDocs;
+    bool discardRemaining = false;
+    for (const auto& doc : removedDocs) {
+        if (!context.contains(doc)) {
+            continue;
+        }
+        if (discardRemaining) {
+            removeDocFromProject(context.project, doc);
+        } else if (qobject_cast<DbiDocumentFormat*>(doc->getDocumentFormat())) {
+            removedDbiDocs.append(doc);
+        } else {
+            while (context.contains(doc)) {
+                auto button = context.question(tr("The document '%1' was removed from its original folder. Do you wish to save it? "
+                                                  "Otherwise, it will be removed from the current project.")
+                                                   .arg(doc->getName()),
+                                               QMessageBox::Yes | QMessageBox::No | QMessageBox::NoToAll);
+                if (!context.contains(doc)) {
+                    break;
+                }
+                if (button == QMessageBox::Yes) {
+                    QString filter = doc->getDocumentFormat()->getSupportedDocumentFileExtensions().join(" *.").prepend("*.");
+                    QString url = U2FileDialog::getSaveFileName(context.dialogParent(), tr("Save as"), doc->getURLString(), filter);
+                    if (!context.contains(doc)) {
+                        break;
+                    }
+                    if (url.isEmpty()) {
+                        continue;
+                    }
+                    context.project->updateDocInRelations(doc->getURLString(), url);
+                    AppContext::getTaskScheduler()->registerTopLevelTask(new SaveDocumentTask(doc, doc->getIOAdapterFactory(), url));
+                    doc->setURL(GUrl(url));
+                } else if (button == QMessageBox::No || button == QMessageBox::NoToAll) {
+                    discardRemaining = button == QMessageBox::NoToAll;
+                    removeDocFromProject(context.project, doc);
+                }
+                break;
+            }
+        }
+    }
+
+    const auto dbiDocs = context.currentDocuments(removedDbiDocs);
     if (!dbiDocs.isEmpty()) {
         const bool severalDocRemoved = dbiDocs.size() > 1;
         const QString warningMessageText = severalDocRemoved ? tr("Several documents were removed from their original folders. Therefore, they will be deleted from the current project. "
@@ -270,7 +292,7 @@ void DocumentUpdater::notifyUserAndProcessRemovedDocuments(const QList<Document*
                                                              : tr("The document '%1' was removed from its original folder. Therefore, it will be deleted from the current project.")
                                                                    .arg(dbiDocs.first()->getName());
 
-        QObjectScopedPointer<QMessageBox> warningBox = new QMessageBox(dynamic_cast<QWidget*>(AppContext::getMainWindow()));
+        QObjectScopedPointer<QMessageBox> warningBox = new QMessageBox(context.dialogParent());
         warningBox->setIcon(QMessageBox::Warning);
         warningBox->setWindowTitle(tr(NOTIFICATION_TITLE));
         warningBox->setText(warningMessageText);
@@ -285,70 +307,48 @@ void DocumentUpdater::notifyUserAndProcessRemovedDocuments(const QList<Document*
         warningBox->exec();
         CHECK(!warningBox.isNull(), );
 
-        Project* activeProject = AppContext::getProject();
-        SAFE_POINT_NN(activeProject, );
-        foreach (Document* doc, dbiDocs) {
-            removeDocFromProject(activeProject, doc);
+        for (const auto& doc : removedDbiDocs) {
+            if (context.contains(doc)) {
+                removeDocFromProject(context.project, doc);
+            }
         }
     }
 }
 
-void DocumentUpdater::notifyUserAndReloadDocuments(const QList<Document*>& outdatedDocs) {
+void DocumentUpdater::notifyUserAndReloadDocuments(const UpdateContext& context, const Documents& outdatedDocs) {
     coreLog.trace(QString("Found %1 outdated docs!").arg(outdatedDocs.size()));
-    if (isAnyDialogOpened())
+    if (isAnyDialogOpened()) {
         return;
+    }
 
-    // query user what documents he wants to reload
-    // reloaded document modification time will be updated in load task
-    QList<Document*> docs2Reload;
-    QListIterator<Document*> iter(outdatedDocs);
-    while (iter.hasNext()) {
-        Document* doc = iter.next();
-        QMessageBox::StandardButton btn = QMessageBox::question(
-            dynamic_cast<QWidget*>(AppContext::getMainWindow()),
-            tr(NOTIFICATION_TITLE),
-            tr("Document '%1' was modified. Do you want to reload it?\n"
-               "Note that reloading may cause closing of some views associated with objects from the document.")
-                .arg(doc->getName()),
-            QMessageBox::Yes | QMessageBox::YesToAll | QMessageBox::No | QMessageBox::NoToAll);
+    Documents docs2Reload;
+    auto button = QMessageBox::NoButton;
+    for (const auto& doc : outdatedDocs) {
+        if (!context.contains(doc)) {
+            continue;
+        }
+        if (button != QMessageBox::YesToAll && button != QMessageBox::NoToAll) {
+            button = context.question(tr("Document '%1' was modified. Do you want to reload it?\n"
+                                         "Note that reloading may cause closing of some views associated with objects from the document.")
+                                          .arg(doc->getName()),
+                                      QMessageBox::Yes | QMessageBox::YesToAll | QMessageBox::No | QMessageBox::NoToAll);
+            if (!context.contains(doc)) {
+                button = QMessageBox::NoButton;
+                continue;
+            }
+        }
 
-        switch (btn) {
-            case QMessageBox::Yes:
-                docs2Reload.append(doc);
-                break;
-
-            case QMessageBox::YesToAll:
-                docs2Reload.append(doc);
-                while (iter.hasNext()) {
-                    doc = iter.next();
-                    docs2Reload.append(doc);
-                }
-                break;
-
-            case QMessageBox::No:
-                doc->setLastUpdateTime();
-                break;
-
-            case QMessageBox::NoToAll:
-                doc->setLastUpdateTime();
-                while (iter.hasNext()) {
-                    doc = iter.next();
-                    doc->setLastUpdateTime();
-                }
-                break;
-
-            default:
-                assert(0);
+        if (button == QMessageBox::Yes || button == QMessageBox::YesToAll) {
+            docs2Reload.append(doc);
+        } else if (button == QMessageBox::No || button == QMessageBox::NoToAll) {
+            doc->setLastUpdateTime();
         }
     }
 
-    if (docs2Reload.isEmpty()) {
-        return;
+    const auto currentDocs = context.currentDocuments(docs2Reload);
+    if (!currentDocs.isEmpty()) {
+        reloadDocuments(currentDocs);
     }
-
-    // setup multi task : reload documents + open views
-
-    reloadDocuments(docs2Reload);
 }
 
 void DocumentUpdater::sl_updateTaskStateChanged() {
@@ -374,26 +374,35 @@ void DocumentUpdater::excludeDocumentsInTasks(const QList<Task*>& tasks, QList<D
 }
 
 void DocumentUpdater::reloadDocuments(QList<Document*> docs2Reload) {
+    const UpdateContext context{this, AppContext::getProject()};
+    const Documents documents(docs2Reload.cbegin(), docs2Reload.cend());
+    QObject stateOwner;
     QList<GObjectViewState*> states;
-    QList<GObjectViewWindow*> viewWindows;
-
-    for (Document* doc : qAsConst(docs2Reload)) {
-        QList<GObjectViewWindow*> viewWnds = GObjectViewUtils::findViewsWithAnyOfObjects(doc->getObjects());
-        foreach (GObjectViewWindow* vw, viewWnds) {
-            viewWindows.append(vw);
+    for (const auto& doc : documents) {
+        if (!context.contains(doc)) {
+            continue;
+        }
+        const auto views = GObjectViewUtils::findViewsWithAnyOfObjects(doc->getObjects());
+        const QList<QPointer<GObjectViewWindow>> windows(views.cbegin(), views.cend());
+        for (const auto& vw : windows) {
+            if (!context.contains(doc) || !vw) {
+                continue;
+            }
 
             GObjectViewFactoryId id = vw->getViewFactoryId();
             QVariantMap stateData = vw->getObjectView()->saveState();
             if (stateData.isEmpty()) {
                 continue;
             }
-            states << new GObjectViewState(id, vw->getViewName(), "", stateData);
+            states << new GObjectViewState(id, vw->getViewName(), "", stateData, &stateOwner);
 
             vw->closeView();
         }
     }
 
-    auto reloadTask = new ReloadDocumentsTask(docs2Reload);
+    const auto currentDocs = context.currentDocuments(documents);
+    CHECK(!currentDocs.isEmpty(), );
+    auto reloadTask = new ReloadDocumentsTask(currentDocs);
     auto updateViewTask = new Task(tr("Restore state task"), TaskFlag_NoRun);
 
     foreach (GObjectViewState* state, states) {
@@ -403,7 +412,6 @@ void DocumentUpdater::reloadDocuments(QList<Document*> docs2Reload) {
             AppContext::getMainWindow()->getMDIManager()->activateWindow(view);
             updateViewTask->addSubTask(view->getObjectView()->updateViewTask(state->getStateName(), state->getStateData()));
         }
-        delete state;
     }
 
     QList<Task*> subs;

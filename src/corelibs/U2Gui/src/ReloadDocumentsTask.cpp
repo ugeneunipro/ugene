@@ -24,7 +24,9 @@
 #include <QApplication>
 #include <QMessageBox>
 
+#include <U2Core/AppContext.h>
 #include <U2Core/Counter.h>
+#include <U2Core/ProjectModel.h>
 #include <U2Core/U2SafePoints.h>
 
 #include <U2Gui/ObjectViewModel.h>
@@ -34,24 +36,29 @@ namespace U2 {
 
 ReloadDocumentsTask::ReloadDocumentsTask(const QList<Document*>& _docs2Reload)
     : Task(tr("Reload documents task"), TaskFlag_NoRun | TaskFlag_MinimizeSubtaskErrorText),
-      docs2Reload(_docs2Reload) {
+      project(AppContext::getProject()),
+      docs2Reload(_docs2Reload.cbegin(), _docs2Reload.cend()) {
     GCOUNTER(cvar, "ReloadDocumentsTask");
+}
 
-    foreach (Document* doc, docs2Reload) {
+void ReloadDocumentsTask::prepare() {
+    for (const auto& doc : qAsConst(docs2Reload)) {
+        CHECK(!isCanceled() && project && project == AppContext::getProject(), );
+        if (!doc || doc->getParentStateLockItem() != project) {
+            continue;
+        }
         QString unloadErr = UnloadDocumentTask::checkSafeUnload(doc);
         if (!unloadErr.isEmpty()) {
             QMessageBox::warning(QApplication::activeWindow(),
                                  U2_APP_TITLE,
                                  tr("Document '%1' can't be unloaded. '%2'")
                                      .arg(doc->getName(), unloadErr));
+            CHECK(!isCanceled() && project && project == AppContext::getProject(), );
+            if (!doc || doc->getParentStateLockItem() != project) {
+                continue;
+            }
             doc->setLastUpdateTime();
-            continue;
         }
-    }
-}
-
-void ReloadDocumentsTask::prepare() {
-    foreach (Document* doc, docs2Reload) {
         addSubTask(new ReloadDocumentTask(doc));
     }
 }

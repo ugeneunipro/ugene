@@ -53,12 +53,14 @@ private slots:
     void sl_updateTaskStateChanged();
 
 private:
+    struct UpdateContext;
+    using Documents = QList<QPointer<Document>>;
+
     void excludeDocumentsInTasks(const QList<Task*>& tasks, QList<Document*>& documents);
-    void update();
-    void notifyUserAndReloadDocuments(const QList<Document*>& outdatedDocs);
-    void notifyUserAndProcessRemovedDocuments(const QList<Document*>& removedDocs);
+    void update(const UpdateContext& context);
+    void notifyUserAndReloadDocuments(const UpdateContext& context, const Documents& outdatedDocs);
+    void notifyUserAndProcessRemovedDocuments(const UpdateContext& context, const Documents& removedDocs);
     bool isAnyDialogOpened() const;
-    bool makeDecision(Document* doc, QListIterator<Document*>& iter);
 
     Task* updateTask = nullptr;
     bool recursion = false;

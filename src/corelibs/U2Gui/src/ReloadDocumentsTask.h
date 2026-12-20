@@ -28,6 +28,8 @@
 
 namespace U2 {
 
+class Project;
+
 class U2GUI_EXPORT ReloadDocumentsTask : public Task {
     Q_OBJECT
 public:
@@ -39,7 +41,8 @@ private:
     QString generateReport() const override;
     QList<Task*> onSubTaskFinished(Task* subTask) override;
 
-    QList<Document*> docs2Reload;
+    QPointer<Project> project;
+    QList<QPointer<Document>> docs2Reload;
     QStringList subTaskStateInfoErrors;
 };
 

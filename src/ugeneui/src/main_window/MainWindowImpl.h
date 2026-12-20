@@ -105,6 +105,9 @@ public:
 
     void runClosingTask();
     void setShutDownInProcess(bool flag);
+    bool isShutDownInProcess() const {
+        return shutDownInProcess;
+    }
     void registerStartupChecks(const QList<Task*>& tasks);
     void addNotification(const QString& message, NotificationType type);
 

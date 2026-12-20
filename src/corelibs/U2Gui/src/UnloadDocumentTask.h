@@ -54,6 +54,8 @@ private:
     static const QString ACTIVE_VIEW_ERROR;
 };
 
+class Project;
+
 class U2GUI_EXPORT ReloadDocumentTask : public Task {
     Q_OBJECT
 public:
@@ -67,7 +69,8 @@ private:
     static void restoreObjectRelationsForObject(GObject* obj,
                                                 const QList<GObjectRelation>& relations);
 
-    Document* doc;
+    QPointer<Project> project;
+    QPointer<Document> doc;
     GUrl url;
     Task* removeDocTask;
     Task* openDocTask;

@@ -183,15 +183,16 @@ QString UnloadDocumentTask::checkSafeUnload(Document* doc) {
 }
 
 ReloadDocumentTask::ReloadDocumentTask(Document* d)
-    : Task("Reloading given document", TaskFlags_NR_FOSE_COSC), doc(d), url(d->getURL()),
+    : Task("Reloading given document", TaskFlags_NR_FOSE_COSC), project(AppContext::getProject()), doc(d), url(d->getURL()),
       removeDocTask(nullptr), openDocTask(nullptr) {
     GCOUNTER(cvar, "ReloadDocumentTask");
 }
 
 void ReloadDocumentTask::prepare() {
+    CHECK(project && project == AppContext::getProject() && doc && doc->getParentStateLockItem() == project, );
     saveObjectRelationsFromDoc();
 
-    removeDocTask = new RemoveMultipleDocumentsTask(AppContext::getProject(),
+    removeDocTask = new RemoveMultipleDocumentsTask(project,
                                                     QList<Document*>() << doc,
                                                     false,
                                                     false);
@@ -201,6 +202,7 @@ void ReloadDocumentTask::prepare() {
 QList<Task*> ReloadDocumentTask::onSubTaskFinished(Task* subTask) {
     QList<Task*> res;
 
+    CHECK(project && project == AppContext::getProject() && !isCanceled(), res);
     if (subTask == removeDocTask) {
         openDocTask = AppContext::getProjectLoader()->openWithProjectTask(url);
         if (openDocTask != nullptr) {
@@ -210,9 +212,7 @@ QList<Task*> ReloadDocumentTask::onSubTaskFinished(Task* subTask) {
         if (openDocTask->hasError()) {
             return res;
         }
-        Project* currentProj = AppContext::getProject();
-        SAFE_POINT(currentProj != nullptr, "Invalid project state!", res);
-        doc = currentProj->findDocumentByURL(url);
+        doc = project->findDocumentByURL(url);
         SAFE_POINT(doc != nullptr, "Reloaded document not found!", res);
         SAFE_POINT(doc->isLoaded(), "The reloaded document unexpectedly has unloaded state", res);
         restoreObjectRelationsForDoc();
