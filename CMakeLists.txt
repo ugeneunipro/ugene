@@ -70,6 +70,12 @@ if (WIN32)
     string(REPLACE "/RTC1" "" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
     string(REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
 
+    if (MSVC)
+        # Include source line records in the release PDBs used for crash reports.
+        string(APPEND CMAKE_C_FLAGS_RELEASE " /Z7")
+        string(APPEND CMAKE_CXX_FLAGS_RELEASE " /Z7")
+    endif ()
+
     # Add map files for release binaries
     set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /INCREMENTAL:NO /MAP /MAPINFO:EXPORTS /DEBUG")
     set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE} /INCREMENTAL:NO /MAP /MAPINFO:EXPORTS /DEBUG")
