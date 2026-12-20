@@ -54,6 +54,7 @@
 
 #include <U2Core/AppContext.h>
 #include <U2Core/ExternalToolRegistry.h>
+#include <U2Core/ProjectService.h>
 #include <U2Core/Settings.h>
 #include <U2Core/U2ObjectDbi.h>
 #include <U2Core/U2OpStatusUtils.h>
@@ -531,6 +532,46 @@ GUI_TEST_CLASS_DEFINITION(test_1887) {
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(new FillGroupName()));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
     lt.assertNoErrors();
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1895) {
+    class CloseProjectAtNotification : public CustomScenario {
+        void run() override {
+            auto dialog = GTWidget::getActiveModalWidget();
+            CHECK_SET_ERR(dialog->windowTitle() == "File Modification Detected", "Expected a file change notification");
+            GTThread::runInMainThread([] {
+                AppContext::getTaskScheduler()->registerTopLevelTask(AppContext::getProjectService()->closeProjectTask());
+            });
+        }
+    };
+
+    for (bool removed : {false, true}) {
+        const QString name = removed ? "removed" : "modified";
+        const QString path = sandBoxDir + name + ".aln";
+        GTFile::copy(dataDir + "samples/CLUSTALW/COI.aln", path);
+        GTFileDialog::openFile(path);
+        GTUtilsTaskTreeView::waitTaskFinished();
+        GTUtilsProject::saveProjectAs(sandBoxDir + name + ".uprj");
+        GTUtilsTaskTreeView::waitTaskFinished();
+
+        GTUtilsDialog::waitForDialog(new AnyDialogFiller("", new CloseProjectAtNotification()));
+        if (removed) {
+            const bool ok = QFile::remove(path);
+            CHECK_SET_ERR(ok, "Could not remove the alignment file");
+        } else {
+            QFile file(path);
+            const bool opened = file.open(QIODevice::ReadWrite);
+            CHECK_SET_ERR(opened, "Could not open the alignment file");
+            const bool changed = file.setFileTime(file.fileTime(QFileDevice::FileModificationTime).addSecs(5), QFileDevice::FileModificationTime);
+            CHECK_SET_ERR(changed, "Could not change the file modification time");
+        }
+        GTUtilsDialog::checkNoActiveWaiters();
+        GTUtilsTaskTreeView::waitTaskFinished();
+        GTUtilsProject::checkProject(GTUtilsProject::NotExists);
+        GTThread::runInMainThread([] {
+            CHECK_SET_ERR(QApplication::activeModalWidget() == nullptr, "File notification survived project closure");
+        });
+    }
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1896) {
