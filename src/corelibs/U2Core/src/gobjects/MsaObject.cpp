@@ -382,7 +382,9 @@ void MsaObject::changeLength(U2OpStatus& os, qint64 newLength) {
 }
 
 void MsaObject::updateCachedMultipleAlignment(const MaModificationInfo& mi, const QList<qint64>& removedRowIds) {
-    ensureDataLoaded();
+    U2OpStatus2Log os;
+    ensureDataLoaded(os);
+    CHECK_OP(os, );
     emit si_startMaUpdating();
 
     Msa oldCachedMa = cachedMa->getCopy();
@@ -390,10 +392,9 @@ void MsaObject::updateCachedMultipleAlignment(const MaModificationInfo& mi, cons
     // Undo-Redo Framework does not provide detailed change info.
     // In this case or if we do not know which rows are changed we reload the whole object.
     bool isUnknownChange = mi.type == MaModificationType_Undo || mi.type == MaModificationType_Redo || (mi.modifiedRowIds.isEmpty() && removedRowIds.isEmpty());
-    U2OpStatus2Log os;
     if (isUnknownChange) {
-        loadAlignment(os);  // Reload 'cachedMa'.
-        SAFE_POINT_OP(os, );
+        loadAlignment(os);
+        CHECK_OP(os, );
     } else {
         if (mi.alignmentLengthChanged) {
             qint64 msaLength = MaDbiUtils::getMaLength(entityRef, os);
@@ -940,7 +941,9 @@ void MsaObject::updateAlternativeMutations(bool showAlternativeMutations, int th
 }
 
 void MsaObject::loadAlignment(U2OpStatus& os) {
-    cachedMa = MsaExportUtils::loadAlignment(entityRef.dbiRef, entityRef.entityId, os);
+    const Msa alignment = MsaExportUtils::loadAlignment(entityRef.dbiRef, entityRef.entityId, os);
+    CHECK_OP(os, );
+    cachedMa = alignment;
 }
 
 void MsaObject::updateCachedRows(U2OpStatus& os, const QList<qint64>& rowIds) {
