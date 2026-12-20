@@ -47,14 +47,19 @@
 #include <QMainWindow>
 #include <QMenu>
 #include <QPushButton>
+#include <QScopeGuard>
+#include <QScopedValueRollback>
 #include <QStringList>
 #include <QTableWidget>
 
 #include <U2Core/AppContext.h>
 #include <U2Core/ExternalToolRegistry.h>
+#include <U2Core/Settings.h>
 #include <U2Core/U2ObjectDbi.h>
 
 #include <U2Gui/Theme.h>
+#include <U2Gui/U2FileDialog.h>
+#include <U2Gui/U2FileDialogPolicy.h>
 
 #include <U2View/ADVConstants.h>
 #include <U2View/ADVSingleSequenceWidget.h>
@@ -590,6 +595,32 @@ GUI_TEST_CLASS_DEFINITION(test_1919) {
     GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("CDS"));
     GTMouseDriver::click(Qt::RightButton);
 }
+
+GUI_TEST_CLASS_DEFINITION(test_1965) {
+    Settings* settings = AppContext::getSettings();
+    const QString key = U2FileDialog::CRASH_DETECTING_SETTINGS_ROOT + "/test_1965";
+    auto restoreMarker = qScopeGuard([&] {
+        settings->remove(key);
+        settings->sync();
+    });
+    settings->setValue(key, true);
+    settings->sync();
+
+    // The FastQC input picker uses a Qt dialog in GUI tests and must leave the marker intact.
+    GTUtilsWorkflowDesigner::openWorkflowDesigner();
+    GTUtilsWorkflowDesigner::addSample("Quality control by FastQC");
+    GTKeyboardDriver::keyClick(Qt::Key_Escape);
+    GTUtilsWorkflowDesigner::click("FASTQ File List");
+    GTUtilsWorkflowDesigner::setDatasetInputFile(testDir + "_common_data/fastq/short_sample.fastq");
+    CHECK_SET_ERR(settings->getValue(key).toBool(), "The Qt file dialog cleared the native dialog crash marker");
+
+    GTThread::runInMainThread([] {
+        QScopedValueRollback<bool> restorePolicy(U2FileDialog::FORCE_USE_NON_NATIVE_DIALOG, false);
+        U2FileDialogPolicy::checkIfShouldUseNonNativeDialog();
+        CHECK_SET_ERR(U2FileDialog::FORCE_USE_NON_NATIVE_DIALOG == isOsWindows(), "Unexpected file dialog policy after a native dialog crash");
+    });
+}
+
 }  // namespace GUITest_regression_scenarios_github_issues
 
 }  // namespace U2
