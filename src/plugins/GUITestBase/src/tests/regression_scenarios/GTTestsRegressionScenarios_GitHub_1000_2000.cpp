@@ -52,6 +52,7 @@
 #include <QStringList>
 #include <QTableWidget>
 
+#include <U2Core/AnnotationSettings.h>
 #include <U2Core/AppContext.h>
 #include <U2Core/ExternalToolRegistry.h>
 #include <U2Core/ProjectService.h>
@@ -72,6 +73,7 @@
 #include <U2View/GSequenceGraphView.h>
 #include <U2View/MaEditorNameList.h>
 #include <U2View/MsaEditor.h>
+#include <U2View/PanView.h>
 
 #include "../../workflow_designer/src/WorkflowViewItems.h"
 #include "GTDatabaseConfig.h"
@@ -100,6 +102,7 @@
 #include "primitives/GTLabel.h"
 #include "primitives/GTMenu.h"
 #include "primitives/PopupChooser.h"
+#include "runnables/ugene/corelibs/U2Gui/EditAnnotationDialogFiller.h"
 #include "runnables/ugene/corelibs/U2Gui/AlignShortReadsDialogFiller.h"
 #include "runnables/ugene/corelibs/U2Gui/AppSettingsDialogFiller.h"
 #include "runnables/ugene/corelibs/U2Gui/CreateAnnotationWidgetFiller.h"
@@ -676,6 +679,28 @@ GUI_TEST_CLASS_DEFINITION(test_1919) {
     GTUtilsDialog::waitForDialog(new PopupChooser({"find_qualifier_action"}));
     GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("CDS"));
     GTMouseDriver::click(Qt::RightButton);
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1940) {
+    // Two overlapping annotations occupy separate rows in the zoom view.
+    GTFileDialog::openFile(testDir + "_common_data/regression/7540/7540.gb");
+    GTUtilsTaskTreeView::waitTaskFinished();
+    auto panView = GTUtilsSequenceView::getPanViewByNumber();
+    const int initialLines = panView->getLinesSettings()->numLines;
+    const QString hiddenName = "hidden_1940";
+    GTThread::runInMainThread([hiddenName] {
+        AppContext::getAnnotationsSettingsRegistry()->changeSettings({new AnnotationSettings(hiddenName, false, Qt::gray, false)}, false);
+    });
+
+    GTTreeWidget::click(GTUtilsAnnotationsTreeView::findItem("misc_feature"));
+    GTUtilsDialog::waitForDialog(new EditAnnotationFiller(hiddenName, "2..7"));
+    GTKeyboardDriver::keyClick(Qt::Key_F2);
+    auto hiddenAnnotation = GTUtilsAnnotationsTreeView::findItem(hiddenName);
+    CHECK_SET_ERR(panView->getLinesSettings()->numLines == initialLines - 1, "The hidden annotation still occupies a row");
+
+    GTUtilsAnnotationsTreeView::deleteItem(hiddenAnnotation);
+    CHECK_SET_ERR(panView->getLinesSettings()->numLines == initialLines - 1, "Deleting the hidden annotation changed the visible rows");
+    GTUtilsSequenceView::clickAnnotationPan("misc_feature", 2);
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1965) {
