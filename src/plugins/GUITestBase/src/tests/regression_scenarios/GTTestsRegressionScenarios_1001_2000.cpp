@@ -6246,9 +6246,15 @@ GUI_TEST_CLASS_DEFINITION(test_1673_3) {
     // Expected result: "Search in Sequence" tab has been opened, the pattern field is in focus
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
 
-    QWidget* wgt = QApplication::focusWidget();
-    auto edit = qobject_cast<QPlainTextEdit*>(wgt);
-    CHECK_SET_ERR(edit != nullptr, "Text edit is not in focus");
+    auto edit = GTWidget::findPlainTextEdit("textPattern");
+    bool focused = false;
+    for (int time = 0; time < GT_OP_WAIT_MILLIS && !focused; time += GT_OP_CHECK_MILLIS) {
+        GTThread::runInMainThread([&] { focused = edit->hasFocus(); });
+        if (!focused) {
+            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+        }
+    }
+    CHECK_SET_ERR(focused, "Search pattern editor is not in focus");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1673_4) {

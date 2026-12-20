@@ -66,12 +66,14 @@ bool GTMouseDriver::dragAndDrop(const QPoint& start, const QPoint& end) {
     DRIVER_CHECK(moveTo(middlePoint), QString("Mouse could not be moved to point (%1, %2)").arg(middlePoint.x()).arg(middlePoint.y()));
 
     DRIVER_CHECK(moveTo(end), QString("Mouse was not moved to the end point (%1, %2)").arg(end.x()).arg(end.y()));
-    GTThread::waitForMainThread();
 
 #ifndef Q_OS_WIN
+    GTThread::waitForMainThread();
     GTGlobals::sleep(500);  // Do extra wait before the release. Otherwise, the method is not stable on Linux.
 #endif
 
+    // Windows runs an OLE drag loop while the button is held. Release it before
+    // waiting for a queued Qt callback, which that native loop may not dispatch.
     DRIVER_CHECK(release(), "Mouse button was not released");
     GTThread::waitForMainThread();
     return true;

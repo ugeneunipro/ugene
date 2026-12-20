@@ -956,9 +956,7 @@ void GTUtilsWorkflowDesigner::setCellValue(QWidget* parent, QVariant value, valu
             QStringList values = value.value<QStringList>();
             QComboBox* comboBox = GTWidget::findWidgetByType<QComboBox*>(parent, "Cell has no QComboBox/ComboChecks widget");
             GTComboBox::checkValues(comboBox, values);
-            if (!isOsWindows()) {
-                GTKeyboardDriver::keyClick(Qt::Key_Escape);
-            }
+            GTKeyboardDriver::keyClick(Qt::Key_Escape);
             break;
         }
         case customDialogSelector: {
