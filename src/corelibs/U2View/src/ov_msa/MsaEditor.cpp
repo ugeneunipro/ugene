@@ -505,12 +505,12 @@ QWidget* MsaEditor::createViewWidget(QWidget* parent) {
     initChildrenActionsAndSignals();
     updateActions();
 
+    ui->getLineWidget(0)->getSequenceArea()->setFocus();
     return ui;
 }
 
 void MsaEditor::onAfterViewWindowInit() {
     sl_hideTreeOP();
-    ui->getLineWidget(0)->getSequenceArea()->setFocus();
 }
 
 void MsaEditor::initChildrenActionsAndSignals() {

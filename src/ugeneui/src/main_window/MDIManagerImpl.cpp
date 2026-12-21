@@ -23,6 +23,7 @@
 
 #include <QAction>
 #include <QMenu>
+#include <QPointer>
 #include <QSet>
 #include <QShortcut>
 #include <QToolBar>
@@ -235,9 +236,12 @@ MDIItem* MWMDIManagerImpl::getCurrentMDIItem() const {
 
 void MWMDIManagerImpl::addMDIWindow(MWMDIWindow* w) {
     SAFE_POINT(getWindowById(w->getId()) == nullptr, "MDI window is already registered", );
-    w->setParent(mdiArea);
-    w->setVisible(true);
-    QMdiSubWindow* qw = mdiArea->addSubWindow(w);
+    QPointer<QWidget> initialFocus = w->focusWidget();
+    // Adding content with pending focus can activate the subwindow before it is registered.
+    auto qw = new QMdiSubWindow;
+    qw->setAttribute(Qt::WA_DeleteOnClose);
+    mdiArea->addSubWindow(qw);
+    qw->setWidget(w);
     qw->setWindowTitle(w->windowTitle());
     QIcon icon = w->windowIcon();
     if (icon.isNull()) {
@@ -251,7 +255,11 @@ void MWMDIManagerImpl::addMDIWindow(MWMDIWindow* w) {
 
     updateState();
 
+    w->show();
     emit si_windowAdded(w);
+    if (initialFocus != nullptr) {
+        initialFocus->setFocus();
+    }
 
     if (items.count() == 1 && defaultIsMaximized) {
         qw->showMaximized();
