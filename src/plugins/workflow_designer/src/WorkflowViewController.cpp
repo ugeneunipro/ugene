@@ -23,6 +23,7 @@
 #include <QRegularExpressionValidator>
 
 #include <functional>
+#include <limits>
 
 #include <QBoxLayout>
 #include <QClipboard>
@@ -878,6 +879,24 @@ void WorkflowView::createActions() {
     }
 
     scaleComboBox = scaleCombo(this);
+    auto stepScale = [this](bool zoomIn) {
+        int targetIndex = -1;
+        int nearestStep = std::numeric_limits<int>::max();
+        for (int i = 0; i < scaleComboBox->count(); i++) {
+            int percent = scaleComboBox->itemText(i).chopped(1).toInt();
+            int step = zoomIn ? percent - meta.scalePercent : meta.scalePercent - percent;
+            if (step > 0 && step < nearestStep) {
+                nearestStep = step;
+                targetIndex = i;
+            }
+        }
+        if (targetIndex >= 0) {
+            scaleComboBox->setCurrentIndex(targetIndex);
+            scaleComboBox->setEditText(scaleComboBox->itemText(targetIndex));
+        }
+    };
+    new QShortcut(QKeySequence::ZoomIn, sceneView, [stepScale] { stepScale(true); }, Qt::WidgetWithChildrenShortcut);
+    new QShortcut(QKeySequence::ZoomOut, sceneView, [stepScale] { stepScale(false); }, Qt::WidgetWithChildrenShortcut);
 }
 
 void WorkflowView::sl_findPrototype() {

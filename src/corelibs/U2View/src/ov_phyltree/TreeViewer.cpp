@@ -52,6 +52,7 @@
 #include <U2Gui/OPWidgetFactoryRegistry.h>
 #include <U2Gui/OptionsPanel.h>
 #include <U2Gui/OrderedToolbar.h>
+#include <U2Gui/ZoomShortcuts.h>
 
 #include "./item/TvBranchItem.h"
 #include "./item/TvNodeItem.h"
@@ -466,6 +467,7 @@ TreeViewerUI::TreeViewerUI(TreeViewer* _treeViewer, QWidget* parent)
     setFrameShape(QFrame::NoFrame);
     setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     setScene(new QGraphicsScene());
+    setZoomShortcuts(this, treeViewer->zoomInAction, treeViewer->zoomOutAction);
 
     initializeSettings();
     switchTreeLayout(RECTANGULAR_LAYOUT);

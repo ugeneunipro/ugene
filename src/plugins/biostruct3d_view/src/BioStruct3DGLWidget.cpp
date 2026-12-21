@@ -118,6 +118,7 @@ BioStruct3DGLWidget::BioStruct3DGLWidget(BioStruct3DObject* obj, const Annotated
       molSurfaceTypeActions(0), selectColorSchemeMenu(0), selectRendererMenu(0), displayMenu(0), lblGlError(nullptr) {
     lightPosition[0] = lightPosition[1] = lightPosition[2] = lightPosition[3] = 0;
     GCOUNTER(cvar, "BioStruct3DGLWidget");
+    setFocusPolicy(Qt::ClickFocus);
 
     QString currentModelID = obj->getBioStruct3D().pdbId;
     setObjectName(QString("%1-%2").arg(++widgetCount).arg(currentModelID));
