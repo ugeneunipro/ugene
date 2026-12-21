@@ -32,8 +32,8 @@
 
 #include <U2Core/AppContext.h>
 #include <U2Core/DNAAlphabet.h>
-#include <U2Core/DNATranslation.h>
 #include <U2Core/DocumentUtils.h>
+#include <U2Core/GObjectUtils.h>
 #include <U2Core/ProjectModel.h>
 #include <U2Core/TaskWatchdog.h>
 #include <U2Core/TextUtils.h>
@@ -202,6 +202,9 @@ void FindPatternMsaWidget::initLayout() {
     lblErrorMessage->setStyleSheet("font: bold;");
     lblErrorMessage->setText("");
     initAlgorithmLayout();
+    boxStrand->addItem(tr("Direct"), FindAlgorithmStrand_Direct);
+    boxStrand->addItem(tr("Reverse complement"), FindAlgorithmStrand_Complement);
+    boxStrand->addItem(tr("Both"), FindAlgorithmStrand_Both);
     initRegionSelection();
     initResultsLimit();
 
@@ -340,6 +343,7 @@ void FindPatternMsaWidget::initMaxResultLenContainer() {
 
 void FindPatternMsaWidget::connectSlots() {
     connect(boxAlgorithm, SIGNAL(currentIndexChanged(int)), SLOT(sl_onAlgorithmChanged(int)));
+    connect(boxStrand, SIGNAL(currentIndexChanged(int)), SLOT(sl_validateStateAndStartNewSearch()));
     connect(boxRegion, SIGNAL(currentIndexChanged(int)), SLOT(sl_onRegionOptionChanged(int)));
     connect(textPattern, SIGNAL(textChanged()), SLOT(sl_onSearchPatternChanged()));
     connect(editStart, SIGNAL(textChanged(QString)), SLOT(sl_onRegionValueEdited()));
@@ -348,6 +352,7 @@ void FindPatternMsaWidget::connectSlots() {
     connect(removeOverlapsBox, SIGNAL(stateChanged(int)), SLOT(sl_validateStateAndStartNewSearch()));
     MsaObject* msaObject = msaEditor->getMaObject();
     connect(msaObject, SIGNAL(si_alignmentChanged(const Msa&, const MaModificationInfo&)), this, SLOT(sl_onMsaModified()));
+    connect(msaObject, &MsaObject::si_alphabetChanged, this, &FindPatternMsaWidget::updateLayout);
     connect(msaObject, SIGNAL(si_alphabetChanged(const MaModificationInfo&, const DNAAlphabet*)), this, SLOT(sl_onMsaModified()));
     connect(msaObject, SIGNAL(si_lockedStateChanged()), SLOT(sl_msaStateChanged()));
     connect(prevPushButton, SIGNAL(clicked()), SLOT(sl_prevButtonClicked()));
@@ -412,6 +417,9 @@ void FindPatternMsaWidget::updateLayout() {
     if (isSearchInNamesMode) {  // search in names
         return;
     }
+    bool hasComplement = GObjectUtils::findComplementTT(msaEditor->getMaObject()->getAlphabet()) != nullptr;
+    lblStrand->setVisible(hasComplement);
+    boxStrand->setVisible(hasComplement);
     // Algorithm group
     if (selectedAlgorithm == FindAlgorithmPatternSettings_Exact) {
         useMaxResultLenContainer->hide();
@@ -730,6 +738,10 @@ void FindPatternMsaWidget::startFindPatternInMsaTask(const QStringList& patterns
     }
 
     settings.msaObj = msaEditor->getMaObject();
+    settings.findSettings.complementTT = GObjectUtils::findComplementTT(settings.msaObj->getAlphabet());
+    if (settings.findSettings.complementTT != nullptr) {
+        settings.findSettings.strand = static_cast<FindAlgorithmStrand>(boxStrand->currentData().toInt());
+    }
     U2OpStatusImpl os;
     CHECK_OP_EXT(os, showTooLongSequenceError(), );  // suppose that if the sequence cannot be fetched from the DB, UGENE ran out of memory
 

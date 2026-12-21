@@ -792,6 +792,10 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>FindPatternMsaForm</name>
     <message>
+        <source>Strand</source>
+        <translation>Şerit</translation>
+    </message>
+    <message>
         <location filename="../src/ov_msa/find_pattern/FindPatternMsaForm.ui"/>
         <source>Search context</source>
         <translation>Arama bağlamı</translation>
@@ -4877,6 +4881,18 @@ Lütfen ayarlarda harici araçları kontrol edin.</translation>
 </context>
 <context>
     <name>U2::FindPatternMsaWidget</name>
+    <message>
+        <source>Direct</source>
+        <translation>Doğrudan</translation>
+    </message>
+    <message>
+        <source>Reverse complement</source>
+        <translation>Ters tamamlayıcı</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation>İkisi de</translation>
+    </message>
     <message>
         <location filename="../src/ov_msa/find_pattern/FindPatternMsaWidget.cpp" line="1042"/>
         <source>Results: %1/%2</source>

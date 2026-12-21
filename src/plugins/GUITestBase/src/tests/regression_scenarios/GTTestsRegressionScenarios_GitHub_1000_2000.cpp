@@ -792,6 +792,70 @@ GUI_TEST_CLASS_DEFINITION(test_1965) {
     });
 }
 
+GUI_TEST_CLASS_DEFINITION(test_1966) {
+    const QString path = sandBoxDir + "strand_search.aln";
+    GTFile::writeFile(path, "CLUSTAL W multiple sequence alignment\n\nAACC_row    A-ACCCCA\nsecond      CG-GTTAA\n");
+    GTFileDialog::openFile(path);
+    GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
+    GTUtilsOptionPanelMsa::openTab(GTUtilsOptionPanelMsa::Search);
+    GTUtilsOptionPanelMsa::enterPattern("AACC");
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/1");
+    GTUtilsMsaEditor::checkSelection({QRect(0, 0, 5, 1)});
+
+    GTUtilsOptionPanelMsa::openSearchInShowHideWidget();
+    auto strand = GTWidget::findComboBox("boxStrand");
+    GTComboBox::selectItemByText(strand, "Reverse complement");
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/1");
+    GTUtilsMsaEditor::checkSelection({QRect(1, 1, 5, 1)});
+
+    GTComboBox::selectItemByText(strand, "Both");
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/2");
+    GTUtilsMsaEditor::checkSelection({QRect(0, 0, 5, 1)});
+    GTUtilsOptionPanelMsa::clickNext();
+    GTUtilsMsaEditor::checkSelection({QRect(1, 1, 5, 1)});
+
+    GTUtilsOptionPanelMsa::setRegionType("Custom columns region");
+    GTUtilsOptionPanelMsa::setRegion(2, 8);
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/1");
+    GTUtilsMsaEditor::checkSelection({QRect(1, 1, 5, 1)});
+
+    GTUtilsOptionPanelMsa::setSearchContext("Sequence Names");
+    CHECK_SET_ERR(!strand->isVisible(), "Strand selector is visible in sequence name search");
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/1");
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1966_1) {
+    const QString path = sandBoxDir + "protein_search.aln";
+    GTFile::writeFile(path, "CLUSTAL W multiple sequence alignment\n\nfirst    ME-DFL\nsecond   WK-LYP\n");
+    GTFileDialog::openFile(path);
+    GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
+    GTUtilsOptionPanelMsa::openTab(GTUtilsOptionPanelMsa::Search);
+    GTUtilsOptionPanelMsa::openSearchInShowHideWidget();
+    CHECK_SET_ERR(!GTWidget::findComboBox("boxStrand")->isVisible(), "Strand selector is visible for a protein alignment");
+    GTUtilsOptionPanelMsa::enterPattern("ED");
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/1");
+    GTUtilsMsaEditor::checkSelection({QRect(1, 0, 3, 1)});
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1966_2) {
+    const QString path = sandBoxDir + "rna_search.aln";
+    GTFile::writeFile(path, "CLUSTAL W multiple sequence alignment\n\nfirst    AG-GUU\nsecond   CUC-CU\n");
+    GTFileDialog::openFile(path);
+    GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
+    GTUtilsOptionPanelMsa::openTab(GTUtilsOptionPanelMsa::Search);
+    GTUtilsOptionPanelMsa::enterPattern("AACC");
+    GTUtilsOptionPanelMsa::checkResultsText("No results");
+    GTUtilsOptionPanelMsa::openSearchInShowHideWidget();
+    GTComboBox::selectItemByText(GTWidget::findComboBox("boxStrand"), "Reverse complement");
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/1");
+    GTUtilsMsaEditor::checkSelection({QRect(1, 0, 5, 1)});
+
+    GTUtilsOptionPanelMsa::setAlgorithm("Regular expression");
+    GTUtilsOptionPanelMsa::enterPattern("AA[CU]C");
+    GTUtilsOptionPanelMsa::checkResultsText("Results: 1/1");
+    GTUtilsMsaEditor::checkSelection({QRect(1, 0, 5, 1)});
+}
+
 }  // namespace GUITest_regression_scenarios_github_issues
 
 }  // namespace U2
