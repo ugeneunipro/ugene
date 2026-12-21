@@ -2765,6 +2765,7 @@ GUI_TEST_CLASS_DEFINITION(test_6544) {
 
     // 2. Open the "Search in Sequence" tab on the options panel.
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
+    GTThread::waitForMainThread();
 
     // 3. Input a pattern that contains a character of the extended DNA alphabet, e.g. "ACWT".
 

@@ -96,11 +96,12 @@ GUI_TEST_CLASS_DEFINITION(test_0002) {
     GTUtilsMdi::activateWindow("3000_sequences [3000_sequences.aln]");
 
     GTUtilsMsaEditor::activateAlignSequencesToAlignmentMenu("MAFFT");
+    GTUtilsLog::checkMessageWithWait(lt, "Align sequences to alignment with MAFFT started");
 
     GTUtilsProjectTreeView::click("3000_sequences.aln");
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
 
-    CHECK_SET_ERR(lt.hasMessage("Cannot remove document 3000_sequences.aln"), "The expected message is not found in the log");
+    GTUtilsLog::checkMessageWithWait(lt, "Cannot remove document 3000_sequences.aln");
     GTUtilsTaskTreeView::waitTaskFinished();
     CHECK_SET_ERR(GTUtilsMsaEditor::getSequencesCount() == 3086, "Incorrect sequences count");
 }

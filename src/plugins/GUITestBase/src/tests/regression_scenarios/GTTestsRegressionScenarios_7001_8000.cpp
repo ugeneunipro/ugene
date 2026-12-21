@@ -893,16 +893,14 @@ GUI_TEST_CLASS_DEFINITION(test_7242) {
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Tabs::Search);
-    GTClipboard::setText("TTGTCAG");
-    GTKeyboardUtils::paste();
+    GTUtilsOptionPanelSequenceView::enterPattern("TTGTCAG", true);
 
     GTFileDialog::openFile(testDir + "_common_data/fasta/100bp.fa");
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Tabs::Search);
-    GTClipboard::setText("AA");
-    GTKeyboardUtils::paste();
+    GTUtilsOptionPanelSequenceView::enterPattern("AA", true);
 
     GTUtilsProjectTreeView::doubleClickItem("human_T1.fa");
     GTUtilsOptionPanelSequenceView::clickGetAnnotation(GTWidget::findWidget("human_T1 (UCSC April 2002 chr7:115977709-117855134) [human_T1.fa]"));

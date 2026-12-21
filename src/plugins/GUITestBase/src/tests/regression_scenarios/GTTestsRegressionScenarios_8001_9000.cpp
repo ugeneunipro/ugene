@@ -1510,14 +1510,18 @@ GUI_TEST_CLASS_DEFINITION(test_8151) {
     };
 
     GTFileDialog::openFile(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
     GTUtilsDialog::waitForDialog(new SmithWatermanDialogFiller(new ActivateTranslationSWScenario(true)));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Find pattern [Smith-Waterman]");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTFileDialog::openFile(testDir + "_common_data/fasta/AMINO.fa");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
     GTUtilsDialog::waitForDialog(new SmithWatermanDialogFiller(new ActivateTranslationSWScenario(false)));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Find pattern [Smith-Waterman]");
+    GTUtilsDialog::checkNoActiveWaiters();
 }
 
 GUI_TEST_CLASS_DEFINITION(test_8159) {

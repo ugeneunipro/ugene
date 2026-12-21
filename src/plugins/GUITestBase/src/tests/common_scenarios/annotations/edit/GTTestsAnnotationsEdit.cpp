@@ -495,8 +495,7 @@ GUI_TEST_CLASS_DEFINITION(test_0005_1) {
     QTreeWidgetItem* item = GTUtilsAnnotationsTreeView::findItem("misc_feature", groupItem);
 
     // 5. Select misc_feature annotation and press <DEL>
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
-    GTMouseDriver::click();
+    GTUtilsAnnotationsTreeView::selectItems({item});
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
     // 6. CHECK if misc_feature annotation is removed
     // TODO: 6.1 CHECK if "group" subgroups/annotations counter displays (0,0)
@@ -511,8 +510,7 @@ GUI_TEST_CLASS_DEFINITION(test_0005_1) {
     GTUtilsAnnotationsTreeView::findItem("group  (0, 0)");
     QTreeWidgetItem* item1 = GTUtilsAnnotationsTreeView::findItem("misc_feature_1");
 
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item1));
-    GTMouseDriver::click();
+    GTUtilsAnnotationsTreeView::selectItems({item1});
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
 
     annotationItem = GTUtilsAnnotationsTreeView::findItem("misc_feature_1", nullptr, {false});

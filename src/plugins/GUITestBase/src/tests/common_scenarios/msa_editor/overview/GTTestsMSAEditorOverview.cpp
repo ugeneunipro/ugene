@@ -415,6 +415,7 @@ GUI_TEST_CLASS_DEFINITION(test_0017) {
 
     // Expected state: graph overview displays percent of gaps in each column.
     // Save graphView.
+    GTUtilsTaskTreeView::waitTaskFinished();
     QImage img = GTWidget::getImage(overviewGraph);
 
     //    4. Go to Highlighting tab on Options panel.
@@ -431,6 +432,7 @@ GUI_TEST_CLASS_DEFINITION(test_0017) {
     GTWidget::click(GTWidget::findWidget("OP_MSA_HIGHLIGHTING"));
 
     //    Expected state: graph didn't change.
+    GTUtilsTaskTreeView::waitTaskFinished();
     QImage img1 = GTWidget::getImage(overviewGraph);
     CHECK_SET_ERR(img == img1, "overview changed");
 }

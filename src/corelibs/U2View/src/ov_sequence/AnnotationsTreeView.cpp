@@ -30,6 +30,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
+#include <QPointer>
 #include <QStack>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -1443,7 +1444,12 @@ bool AnnotationsTreeView::initiateDragAndDrop(QMouseEvent*) {
     mimeData->setData(annotationMimeType, serializedReferences);
     auto drag = new QDrag(this);
     drag->setMimeData(mimeData);
+    // The native drag loop processes events, including closing this view.
+    QPointer<AnnotationsTreeView> guard(this);
     Qt::DropAction dndAction = drag->exec(Qt::MoveAction | Qt::CopyAction, Qt::CopyAction);
+    if (guard.isNull()) {
+        return true;
+    }
     if (dndAction == Qt::MoveAction || dndAction == Qt::CopyAction) {
         finishDragAndDrop(dndAction);
     } else {

@@ -3490,6 +3490,8 @@ GUI_TEST_CLASS_DEFINITION(test_5752) {
             GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(testDir + "_common_data/sanger/", reads));
             GTWidget::click(GTWidget::findPushButton("addReadButton"));
 
+            GTUtilsDialog::checkNoActiveWaiters();
+
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
         }
