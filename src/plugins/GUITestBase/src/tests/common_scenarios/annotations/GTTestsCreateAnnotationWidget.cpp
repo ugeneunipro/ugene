@@ -514,6 +514,7 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
 
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(new CreateAnnotationDialogScenario()));
     openFileAndCallCreateAnnotationDialog(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     //    4. Call "Smith-Waterman Search" dialog. Open "Input and output" tab.
 
@@ -542,6 +543,7 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
 
     GTUtilsDialog::waitForDialog(new SmithWatermanDialogFiller(new SmithWatermanDialogScenario));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Find pattern [Smith-Waterman]");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     //    6. Open "Search in Sequence" options panel tab. Open "Annotation parameters" group.
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Search);
