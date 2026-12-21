@@ -553,10 +553,20 @@ void AnnotationsTreeView::sl_onAnnotationObjectAdded(AnnotationTableObject* obj)
     connect(obj, SIGNAL(si_nameChanged(const QString&)), SLOT(sl_onAnnotationObjectRenamed(const QString&)));
 }
 
+static void deselectGroupSubtree(AnnotationGroupSelection* selection, AnnotationGroup* root) {
+    const auto selectedGroups = selection->getSelection();
+    for (AnnotationGroup* group : selectedGroups) {
+        if (group == root || root->isParentOf(group)) {
+            selection->removeFromSelection(group);
+        }
+    }
+}
+
 void AnnotationsTreeView::sl_onAnnotationObjectRemoved(AnnotationTableObject* obj) {
     TreeSorter ts(this);
     Q_UNUSED(ts);
 
+    deselectGroupSubtree(ctx->getAnnotationsGroupSelection(), obj->getRootGroup());
     AVGroupItem* groupItem = findGroupItem(obj->getRootGroup());
     removeGroupAnnotationsFromCache(groupItem);
     delete groupItem;
@@ -719,6 +729,7 @@ void AnnotationsTreeView::sl_onGroupRemoved(AnnotationGroup* parent, AnnotationG
 
     tree->disconnect(this, SLOT(sl_onItemSelectionChanged()));
 
+    deselectGroupSubtree(ctx->getAnnotationsGroupSelection(), g);
     removeGroupAnnotationsFromCache(pg);
 
     for (int i = 0, n = pg->childCount(); i < n; i++) {

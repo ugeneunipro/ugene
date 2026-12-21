@@ -54,6 +54,7 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
+#include <U2Core/AnnotationSelection.h>
 #include <U2Core/AnnotationSettings.h>
 #include <U2Core/AppContext.h>
 #include <U2Core/ExternalToolRegistry.h>
@@ -69,6 +70,7 @@
 
 #include <U2View/ADVConstants.h>
 #include <U2View/ADVSingleSequenceWidget.h>
+#include <U2View/AnnotatedDNAView.h>
 #include <U2View/AnnotationsTreeView.h>
 #include <U2View/AssemblyBrowser.h>
 #include <U2View/AssemblyModel.h>
@@ -85,6 +87,7 @@
 #include "GTUtilsAssemblyBrowser.h"
 #include "GTUtilsBookmarksTreeView.h"
 #include "GTUtilsDashboard.h"
+#include "GTUtilsDocument.h"
 #include "GTUtilsLog.h"
 #include "GTUtilsMdi.h"
 #include "GTUtilsMsaEditor.h"
@@ -768,6 +771,26 @@ GUI_TEST_CLASS_DEFINITION(test_1940) {
     GTUtilsAnnotationsTreeView::deleteItem(hiddenAnnotation);
     CHECK_SET_ERR(panView->getLinesSettings()->numLines == initialLines - 1, "Deleting the hidden annotation changed the visible rows");
     GTUtilsSequenceView::clickAnnotationPan("misc_feature", 2);
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1941) {
+    GTFileDialog::openFile(testDir + "_common_data/regression/7540/7540.gb");
+    GTUtilsTaskTreeView::waitTaskFinished();
+    GTUtilsAnnotationsTreeView::createAnnotation("selected_group", "feature", "1..4", true, sandBoxDir + "groups_1941.gb");
+    GTUtilsTaskTreeView::waitTaskFinished();
+
+    auto annotationItem = GTUtilsAnnotationsTreeView::findItem("feature");
+    GTUtilsAnnotationsTreeView::selectItems({annotationItem->parent(), annotationItem});
+    auto selection = GTUtilsSequenceView::getSeqWidgetByNumber()->getAnnotatedDNAView()->getAnnotationsGroupSelection();
+    CHECK_SET_ERR(selection->getSelection().size() == 1, "Expected one selected annotation group");
+
+    GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Yes));
+    GTUtilsDocument::removeDocument("groups_1941.gb");
+    CHECK_SET_ERR(selection->isEmpty(), "Removed annotation group is still selected");
+
+    GTUtilsDialog::waitForDialog(new DefaultDialogFiller("RemoteBLASTDialog", QDialogButtonBox::Cancel));
+    GTMenu::clickMainMenuItem({"Actions", "Analyze", "Query NCBI BLAST database..."});
+    GTUtilsDialog::checkNoActiveWaiters();
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1963) {
