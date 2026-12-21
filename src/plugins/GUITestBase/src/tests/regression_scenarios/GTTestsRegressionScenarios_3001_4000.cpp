@@ -2154,6 +2154,7 @@ GUI_TEST_CLASS_DEFINITION(test_3450) {
 
     auto combo = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(combo, "Agreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     auto exportButton = GTWidget::findWidget("exportHighlightning");
 
@@ -2173,6 +2174,7 @@ GUI_TEST_CLASS_DEFINITION(test_3450) {
 
             GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller("Ok"));
             GTWidget::click(exportButton);
+            GTUtilsDialog::checkNoActiveWaiters();
 
             GTLineEdit::setText(filePath, sandBoxDir + "test_3450_export_hl.txt");
             GTWidget::click(exportButton);
@@ -2181,6 +2183,7 @@ GUI_TEST_CLASS_DEFINITION(test_3450) {
 
     GTUtilsDialog::waitForDialog(new ExportHighlightedDialogFiller());
     GTWidget::click(exportButton);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     CHECK_SET_ERR(GTFile::getSize(sandBoxDir + "test_3450_export_hl.txt") != 0, "Exported file is empty!");
 }
@@ -2205,6 +2208,7 @@ GUI_TEST_CLASS_DEFINITION(test_3451) {
 
     auto combo = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(combo, "Agreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     auto exportButton = GTWidget::findWidget("exportHighlightning");
 

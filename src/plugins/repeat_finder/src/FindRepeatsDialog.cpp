@@ -148,19 +148,33 @@ FindRepeatsDialog::FindRepeatsDialog(ADVSequenceObjectContext* _sc)
 
     updateStatus();
 
+    setWindowIcon(QIcon(":/ugene/images/ugene.png"));
+}
+
+void FindRepeatsDialog::showEvent(QShowEvent* event) {
+    QDialog::showEvent(event);
+    // Child widgets and the native window frame have their final sizes only after showing.
+    layout()->activate();
     const QSize preferredSize = sizeHint();
-    const QSize screenLimit = screen()->availableGeometry().size() * 0.95;
-    if (preferredSize.height() > screenLimit.height() || preferredSize.width() > screenLimit.width()) {
+    const QRect available = screen()->availableGeometry();
+    const QSize screenLimit = available.size() * 0.95;
+    if (tabWidget->parentWidget() == this &&
+        (preferredSize.height() > screenLimit.height() || preferredSize.width() > screenLimit.width())) {
         auto scrollArea = new QScrollArea(this);
         scrollArea->setFrameShape(QFrame::NoFrame);
         scrollArea->setWidgetResizable(true);
         verticalLayout->removeWidget(tabWidget);
         scrollArea->setWidget(tabWidget);
         verticalLayout->insertWidget(0, scrollArea);
+        layout()->activate();
         resize(preferredSize.boundedTo(screenLimit));
     }
 
-    setWindowIcon(QIcon(":/ugene/images/ugene.png"));
+    // A late layout expansion must not leave Start/Cancel below the desktop.
+    const QRect frame = frameGeometry();
+    const int x = qMax(available.left(), qMin(frame.left(), available.right() - frame.width() + 1));
+    const int y = qMax(available.top(), qMin(frame.top(), available.bottom() - frame.height() + 1));
+    move(pos() + QPoint(x, y) - frame.topLeft());
 }
 
 void FindRepeatsDialog::prepareAMenu(QToolButton* tb, QLineEdit* le, const QStringList& names) {

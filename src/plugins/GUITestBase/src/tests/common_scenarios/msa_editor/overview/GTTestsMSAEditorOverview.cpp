@@ -188,12 +188,14 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
     GTKeyboardDriver::keyClick('1', Qt::AltModifier);
 
     for (int i = 0; i < 12; i++) {
+        GTUtilsTaskTreeView::waitTaskFinished();
         // saving overviews' images
         QImage imgSimple1 = GTWidget::getImage(overviewSimple);
         QImage imgGraph1 = GTWidget::getImage(overviewGraph);
 
         GTUtilsMSAEditorSequenceArea::selectArea(QPoint(0, 0), QPoint(40, 17));
         GTKeyboardDriver::keyClick(Qt::Key_Delete);
+        GTUtilsTaskTreeView::waitTaskFinished();
 
         // checking images changed
         QImage imgSimple2 = GTWidget::getImage(overviewSimple);

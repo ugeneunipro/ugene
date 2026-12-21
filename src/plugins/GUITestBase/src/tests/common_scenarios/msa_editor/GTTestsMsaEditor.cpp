@@ -4064,26 +4064,32 @@ GUI_TEST_CLASS_DEFINITION(test_0095) {
     QString targetFile = "amino_from_wikipedia.aln";  // {"CYS1_DICDI", "ALEU_HORVU", "CATH_HUMAN"}
 
     GTFileDialog::openFile(testDir + "_common_data/clustal/" + sourceFile);
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
 
     // Check that 'Move' menu is disabled (no active selection).
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object"}, PopupChecker::IsDisabled));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // Select a couple of sequences and check that 'Move' menu is enabled now and have a disabled "No other objects" item.
     GTUtilsMsaEditor::selectRowsByName({"IXI_234", "IXI_235"});
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object", "no_other_objects_item"}, PopupChecker::IsDisabled));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object", "move_selection_to_new_file"}, PopupChecker::IsEnabled));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // Open another file. Check that sequences can be moved now. Move them.
     GTFileDialog::openFile(testDir + "_common_data/clustal/" + targetFile);
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
 
     GTUtilsMdi::activateWindow(sourceFile);
     GTUtilsDialog::waitForDialog(new PopupChooser({MSAE_MENU_EXPORT, "move_selection_to_another_object", targetFile}));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
 
     Document* sourceDoc = GTUtilsDocument::getDocument(sourceFile);
@@ -4105,21 +4111,26 @@ GUI_TEST_CLASS_DEFINITION(test_0095) {
     GTUtilsMsaEditor::selectRowsByName({"IXI_236"});
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object"}, PopupChecker::IsDisabled));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // Make the target file read-only and the source not. Check that menu is enabled but has no object items.
     GTUtilsDocument::lockDocument(targetFile);
     GTUtilsDocument::unlockDocument(sourceFile);
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object", "no_other_objects_item"}, PopupChecker::IsDisabled));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object", targetFile}, PopupChecker::NotExists));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object", "move_selection_to_new_file"}, PopupChecker::IsEnabled));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // Make the target file not read-only. Check that menu is back again.
     GTUtilsDocument::unlockDocument(targetFile);
     GTUtilsDialog::waitForDialog(new PopupChecker({MSAE_MENU_EXPORT, "move_selection_to_another_object", targetFile}, PopupChecker::IsEnabled));
     GTUtilsMSAEditorSequenceArea::callContextMenu();
+    GTUtilsDialog::checkNoActiveWaiters();
 }
 
 GUI_TEST_CLASS_DEFINITION(test_0096) {
