@@ -889,6 +889,7 @@ GUI_TEST_CLASS_DEFINITION(test_7242) {
     // Expected: Error: Document is already added to the project
 
     GTFileDialog::openFile(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Tabs::Search);
@@ -896,6 +897,7 @@ GUI_TEST_CLASS_DEFINITION(test_7242) {
     GTKeyboardUtils::paste();
 
     GTFileDialog::openFile(testDir + "_common_data/fasta/100bp.fa");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Tabs::Search);
