@@ -99,7 +99,7 @@ rm -rf "${APP_EXE_DIR}/tools/fastqc"
     mv "$path" Resources/plugin-metadata/ || exit 1
     ln -s "../../Resources/plugin-metadata/${path##*/}" "$path" || exit 1
   done
-)
+) || exit 1
 
 echo " ##teamcity[blockClosed name='Copy files']"
 
