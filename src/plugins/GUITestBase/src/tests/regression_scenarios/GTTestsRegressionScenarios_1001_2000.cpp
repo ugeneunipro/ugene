@@ -6544,7 +6544,8 @@ GUI_TEST_CLASS_DEFINITION(test_1681_3) {
             auto wizard = qobject_cast<QWizard*>(dialog);
             CHECK_SET_ERR(wizard, "activeModalWidget is not wizard");
 
-            GTUtilsDialog::waitForDialog(new customFileDialog_1681(testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq"));
+            auto readsDialog = new customFileDialog_1681(testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq");
+            GTUtilsDialog::waitForDialog(readsDialog);
             QList<QWidget*> list = wizard->currentPage()->findChildren<QWidget*>("addFileButton");
             foreach (QWidget* w, list) {
                 if (w->isVisible()) {
@@ -6552,6 +6553,8 @@ GUI_TEST_CLASS_DEFINITION(test_1681_3) {
                     break;
                 }
             }
+
+            GTUtilsDialog::waitForDialogFinished(readsDialog);
 
             QMap<QString, QVariant> map;
             map.insert("Bowtie index folder", QDir().absoluteFilePath(testDir + "_common_data/bowtie/index/"));

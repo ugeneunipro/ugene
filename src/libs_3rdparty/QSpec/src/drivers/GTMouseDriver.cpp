@@ -69,7 +69,11 @@ bool GTMouseDriver::dragAndDrop(const QPoint& start, const QPoint& end) {
 
     DRIVER_CHECK(moveTo(end), QString("Mouse was not moved to the end point (%1, %2)").arg(end.x()).arg(end.y()));
 
+#ifndef Q_OS_WIN
     GTThread::waitForMainThread();
+#endif
+    // Windows' OLE drag loop may not dispatch queued Qt callbacks. Waiting for
+    // one here would prevent the button release that lets the loop return.
     // Let the native drag loop observe the pressed button before releasing it.
     // Windows initializes its OLE drag button state on the first drag callback.
     GTGlobals::sleep(500);
