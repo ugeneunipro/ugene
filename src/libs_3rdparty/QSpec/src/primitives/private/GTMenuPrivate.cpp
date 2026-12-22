@@ -101,7 +101,8 @@ void GTMenuPrivate::showMainMenu(const QString& menuName) {
     bool positionStable = false;
     for (int attempt = 0; attempt < 10; ++attempt) {
         QPoint target = gPos;
-        GT_CHECK(GTMouseDriver::moveTo(target), "Could not move the mouse to the main menu");
+        bool moved = GTMouseDriver::moveTo(target);
+        GT_CHECK(moved, "Could not move the mouse to the main menu");
         // A native maximize/configure event can relocate the menu while the
         // cursor is moving. Re-read its position before sending the press.
         updatePosition();

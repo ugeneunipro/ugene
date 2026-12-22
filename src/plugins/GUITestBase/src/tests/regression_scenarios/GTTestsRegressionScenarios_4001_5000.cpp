@@ -1164,9 +1164,10 @@ GUI_TEST_CLASS_DEFINITION(test_4124) {
     GTUtilsDialog::waitForDialog(new AlignShortReadsFiller(new Scenario_test_4124()));
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Map reads to reference..."});
     GTUtilsTaskTreeView::waitTaskFinished();
-    GTUtilsProjectTreeView::click("out.ugenedb");
-    GTKeyboardDriver::keyClick(Qt::Key_Delete);
-    QFile::remove(sandBoxDir + "out.ugenedb");
+    GTUtilsDocument::removeDocument("out.ugenedb");
+    GTUtilsProjectTreeView::checkNoItem("out.ugenedb");
+    bool removed = QFile::remove(sandBoxDir + "out.ugenedb");
+    CHECK_SET_ERR(removed, "Failed to remove the previous assembly file");
     GTUtilsDialog::waitForDialog(new AlignShortReadsFiller(new Scenario_test_4124()));
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Map reads to reference..."});
     GTUtilsTaskTreeView::waitTaskFinished();
