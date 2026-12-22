@@ -34,4 +34,4 @@ do
   physical=`basename "$physical"`
 done
 
-"`pwd -P`/$appname" "${params[@]}"
+"`pwd -P`/../MacOS/$appname" "${params[@]}"
