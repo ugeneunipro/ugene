@@ -391,7 +391,11 @@ QString GUITestLauncher::runTest(const QString& testName, int timeoutMillis) {
             break;
         }
         coreLog.error(QString("Test failed with error: '%1'. Test output is '%2'.").arg(os.getError()).arg(testOutput));
-        renameTestLog(testName, iteration);
+        if (renameTestLog(testName, iteration) && qEnvironmentVariableIsSet("TEAMCITY_VERSION")) {
+            const QString failedLog = testOutputDir + "/logs/failed_" + getTestOutputFileName(testName, iteration);
+            coreLog.info(QString("##teamcity[publishArtifacts '%1']")
+                             .arg(GUITestTeamcityLogger::escaped(failedLog + " => gui-test-logs")));
+        }
     }
     return testOutput;
 }

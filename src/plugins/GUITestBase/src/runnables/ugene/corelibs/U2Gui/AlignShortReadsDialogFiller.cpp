@@ -71,17 +71,23 @@ void AlignShortReadsFiller::commonScenario() {
 void AlignShortReadsFiller::setCommonParameters(QWidget* dialog) {
     GTComboBox::selectItemByText(GTWidget::findComboBox("methodNamesBox", dialog), parameters->getAlignmentMethod());
 
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(parameters->referenceFile));
+    auto referenceDialog = new GTFileDialogUtils(parameters->referenceFile);
+    GTUtilsDialog::waitForDialog(referenceDialog);
     GTWidget::click(GTWidget::findWidget("addRefButton", dialog));
+    GTUtilsDialog::waitForDialogFinished(referenceDialog);
 
     if (!parameters->useDefaultResultPath) {
-        GTUtilsDialog::waitForDialog(new GTFileDialogUtils(parameters->resultDir, parameters->resultFileName, GTFileDialogUtils::Save));
+        auto resultDialog = new GTFileDialogUtils(parameters->resultDir, parameters->resultFileName, GTFileDialogUtils::Save);
+        GTUtilsDialog::waitForDialog(resultDialog);
         GTWidget::click(GTWidget::findWidget("setResultFileNameButton", dialog));
+        GTUtilsDialog::waitForDialogFinished(resultDialog);
     }
 
     foreach (const QString& readsFile, parameters->readsFiles) {
-        GTUtilsDialog::waitForDialog(new GTFileDialogUtils(readsFile));
+        auto readsDialog = new GTFileDialogUtils(readsFile);
+        GTUtilsDialog::waitForDialog(readsDialog);
         GTWidget::click(GTWidget::findWidget("addShortreadsButton", dialog));
+        GTUtilsDialog::waitForDialogFinished(readsDialog);
     }
 
     auto libraryComboBox = GTWidget::findComboBox("libraryComboBox", dialog);

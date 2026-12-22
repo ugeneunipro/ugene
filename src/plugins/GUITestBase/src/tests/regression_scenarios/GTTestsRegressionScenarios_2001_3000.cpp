@@ -2997,8 +2997,15 @@ GUI_TEST_CLASS_DEFINITION(test_2566) {
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
 
     // 3. Enter the pattern: GCTAGCTTAAGTAACGCCAC
-    QWidget* patternInputLine = QApplication::focusWidget();
-    CHECK_SET_ERR(patternInputLine != nullptr && patternInputLine->objectName() == "textPattern", "Focus is not on FindPattern widget");
+    auto patternInputLine = GTWidget::findPlainTextEdit("textPattern");
+    bool focused = false;
+    for (int time = 0; time < GT_OP_WAIT_MILLIS && !focused; time += GT_OP_CHECK_MILLIS) {
+        GTThread::runInMainThread([&] { focused = patternInputLine->hasFocus(); });
+        if (!focused) {
+            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+        }
+    }
+    CHECK_SET_ERR(focused, "Focus is not on FindPattern widget");
 
     GTKeyboardDriver::keySequence("GCTAGCTTAAGTAACGCCAC");
 

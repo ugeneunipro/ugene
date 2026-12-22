@@ -140,6 +140,9 @@ public:
     /** Waits up to 'timeout' millis that all dialogs (runnables) are finished: the pool of GUIDialogWaiters is empty. */
     static void checkNoActiveWaiters(int timeout = UGENE_DEFAULT_DIALOG_WAIT_TIME_TIMEOUT);\
 
+    /** Waits for the specified queued dialog scenario, leaving other waiters pending. */
+    static void waitForDialogFinished(Runnable* runnable, int timeout = UGENE_DEFAULT_DIALOG_WAIT_TIME_TIMEOUT);
+
     /** Waits up to 'timeout' millis until there is no modal widget found. */
     static void checkNoModalWidget(int timeout = UGENE_DEFAULT_DIALOG_WAIT_TIME_TIMEOUT);
 

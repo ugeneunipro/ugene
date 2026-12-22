@@ -696,6 +696,7 @@ GUI_TEST_CLASS_DEFINITION(test_0042) {
 
     GTUtilsDialog::waitForDialog(new StartupDialogFiller());
     GTKeyboardUtils::paste();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsWizard::clickButton(GTUtilsWizard::WizardButton::Cancel);
     GTUtilsTaskTreeView::waitTaskFinished();

@@ -525,9 +525,11 @@ GUI_TEST_CLASS_DEFINITION(test_0062) {
 
     GTUtilsDialog::waitForDialog(new SnpEffDatabaseDialogFiller("hg19"));
     GTUtilsWorkflowDesigner::setParameter("Genome", QVariant(), GTUtilsWorkflowDesigner::customDialogSelector);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsDialog::waitForDialog(new SnpEffDatabaseDialogFiller("fake_snpeff_genome123", false));
     GTUtilsWorkflowDesigner::setParameter("Genome", QVariant(), GTUtilsWorkflowDesigner::customDialogSelector);
+    GTUtilsDialog::checkNoActiveWaiters();
 }
 
 }  // namespace GUITest_common_scenarios_workflow_designer

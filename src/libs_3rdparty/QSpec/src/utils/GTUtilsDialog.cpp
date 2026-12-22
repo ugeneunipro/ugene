@@ -187,6 +187,21 @@ void GTUtilsDialog::checkNoActiveWaiters(int timeoutMillis) {
     GT_LOG("checkNoActiveWaiters found no active waiters");
 }
 
+void GTUtilsDialog::waitForDialogFinished(Runnable* runnable, int timeoutMillis) {
+    auto isPending = [runnable]() {
+        for (GUIDialogWaiter* waiter : qAsConst(waiterList)) {
+            if (waiter->getRunnable() == runnable) {
+                return true;
+            }
+        }
+        return false;
+    };
+    for (int time = 0; time < timeoutMillis && isPending(); time += GT_OP_CHECK_MILLIS) {
+        GTGlobals::sleep(GT_OP_CHECK_MILLIS, "waitForDialogFinished");
+    }
+    GT_CHECK(!isPending(), "Dialog scenario did not finish in " + QString::number(timeoutMillis) + "ms");
+}
+
 void GTUtilsDialog::checkNoModalWidget(int timeoutMillis) {
     QWidget* modalWidget = QApplication::activeModalWidget();
     for (int time = 0; time < timeoutMillis && modalWidget != nullptr; time += GT_OP_CHECK_MILLIS) {
