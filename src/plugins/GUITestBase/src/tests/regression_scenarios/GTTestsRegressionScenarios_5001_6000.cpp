@@ -2401,6 +2401,7 @@ GUI_TEST_CLASS_DEFINITION(test_5594_3) {
             GTUtilsDialog::waitForDialog(ob);
 
             GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            GTUtilsDialog::waitForDialogFinished(ob);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);

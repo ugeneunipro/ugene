@@ -4609,8 +4609,10 @@ GUI_TEST_CLASS_DEFINITION(test_2899) {
                 GTUtilsWizard::clickButton(GTUtilsWizard::Back);
             }
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/bowtie2/index/human_T1_cutted.2.bt2"));
+            auto picker = new GTFileDialogUtils(testDir + "_common_data/bowtie2/index/human_T1_cutted.2.bt2");
+            GTUtilsDialog::waitForDialog(picker);
             GTWidget::click(GTWidget::findButtonByText("Select\nbowtie index file", dialog));
+            GTUtilsDialog::waitForDialogFinished(picker);
             //    Expected state: index is set if it is valid (file has valid extension), no crash
             bool basename = GTUtilsWizard::getParameter("Bowtie index basename").toString() == "human_T1_cutted";
             bool dir = GTUtilsWizard::getParameter("Bowtie index folder").toString().contains("_common_data/bowtie2/index");

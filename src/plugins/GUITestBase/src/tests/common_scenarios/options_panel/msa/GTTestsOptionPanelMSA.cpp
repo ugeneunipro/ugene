@@ -1330,8 +1330,10 @@ void setOutputPath(const QString& path, const QString& name, bool clickYes = tru
     if (clickYes) {
         GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Yes));
     }
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(path, name, GTFileDialogUtils::Save));
+    auto picker = new GTFileDialogUtils(path, name, GTFileDialogUtils::Save);
+    GTUtilsDialog::waitForDialog(picker);
     GTWidget::click(outputFileSelectButton);
+    GTUtilsDialog::waitForDialogFinished(picker);
 }
 }  // namespace
 
