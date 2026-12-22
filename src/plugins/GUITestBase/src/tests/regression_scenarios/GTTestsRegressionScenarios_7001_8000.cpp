@@ -3066,8 +3066,10 @@ GUI_TEST_CLASS_DEFINITION(test_7572) {
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
         }
     };
-    GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(new PhyMLMaximumLikelihoodScenario));
+    auto buildDialog = new BuildTreeDialogFiller(new PhyMLMaximumLikelihoodScenario);
+    GTUtilsDialog::waitForDialog(buildDialog);
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::waitForDialogFinished(buildDialog);
 
     QString taskName = "Calculating Phylogenetic Tree";
     GTUtilsTaskTreeView::checkTaskIsPresent(taskName);
@@ -5430,8 +5432,10 @@ GUI_TEST_CLASS_DEFINITION(test_7974) {
         }
     };
 
-    GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(new RunFastTreeScenario()));
+    auto buildDialog = new BuildTreeDialogFiller(new RunFastTreeScenario());
+    GTUtilsDialog::waitForDialog(buildDialog);
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::waitForDialogFinished(buildDialog);
 
     GTUtilsTaskTreeView::cancelTask("Run FastTree tool", true, {"Calculating Phylogenetic Tree", "FastTree tree calculation"});
     GTUtilsTaskTreeView::waitTaskFinished();
