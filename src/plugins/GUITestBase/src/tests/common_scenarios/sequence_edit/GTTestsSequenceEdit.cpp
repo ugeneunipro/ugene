@@ -245,16 +245,20 @@ GUI_TEST_CLASS_DEFINITION(test_0008) {
 
     GTUtilsAnnotationsTreeView::findItem("DUMMY_1");
 
-    GTUtilsDialog::add(new SelectSequenceRegionDialogFiller(2, 2));
+    auto selectRegionDialog = new SelectSequenceRegionDialogFiller(2, 2);
+    GTUtilsDialog::add(selectRegionDialog);
     GTKeyboardUtils::selectAll();
+    GTUtilsDialog::waitForDialogFinished(selectRegionDialog);
 
-    GTUtilsDialog::add(
-        new RemovePartFromSequenceDialogFiller(
-            RemovePartFromSequenceDialogFiller::Remove,
-            false,
-            testDir + "_common_data/scenarios/sandbox/result.fa",
-            RemovePartFromSequenceDialogFiller::FASTA));
+    auto removeDialog = new RemovePartFromSequenceDialogFiller(
+        RemovePartFromSequenceDialogFiller::Remove,
+        false,
+        testDir + "_common_data/scenarios/sandbox/result.fa",
+        RemovePartFromSequenceDialogFiller::FASTA);
+    GTUtilsDialog::add(removeDialog);
     GTMenu::clickMainMenuItem({"Actions", "Edit", "Remove subsequence..."}, GTGlobals::UseMouse);
+    GTUtilsDialog::waitForDialogFinished(removeDialog);
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     int sequenceLength = GTUtilsSequenceView::getLengthOfSequence();
     CHECK_SET_ERR(sequenceLength == 29, "Sequence length is " + QString::number(sequenceLength) + ", expected 29");
