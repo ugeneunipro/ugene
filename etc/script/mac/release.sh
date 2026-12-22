@@ -147,27 +147,9 @@ tar cfz "${SYMBOLS_DIR_NAME}-r${TEAMCITY_RELEASE_BUILD_COUNTER}-mac-${ARCHITECTU
 
 echo "##teamcity[blockClosed name='Dump symbols']"
 
-echo "##teamcity[blockOpened name='Sign bundle']"
-keychain_args=()
-if [[ -n "${UGENE_SIGNING_KEYCHAIN:-}" ]]; then
-  keychain_args=(--keychain "$UGENE_SIGNING_KEYCHAIN")
-fi
-/usr/bin/python3 "${SCRIPTS_DIR}/sign-bundle.py" "${APP_DIR}" "${SIGN_IDENTITY}" \
-  "${SCRIPTS_DIR}/dmg/Entitlements.plist" "${keychain_args[@]}" || exit 1
-/usr/bin/codesign --verify --deep --strict --all-architectures --verbose=2 "${APP_DIR}" || exit 1
-/usr/bin/codesign --display --verbose=4 "${APP_DIR}" || exit 1
-"${APP_EXE_DIR}/ugene" --version || exit 1
-echo "##teamcity[blockClosed name='Sign bundle']"
-
-echo "##teamcity[blockOpened name='Pack']"
 RELEASE_FILE_NAME=ugene-"${VERSION}-r${TEAMCITY_RELEASE_BUILD_COUNTER}-b${TEAMCITY_UGENE_BUILD_COUNTER}-mac-${ARCHITECTURE_FILE_SUFFIX}.dmg"
-ln -s /Applications "${WORKSPACE_APP_BUNDLE_DIR}/Applications" || exit 1
-hdiutil create -ov -format UDZO -volname "Unipro UGENE ${VERSION}" -fs HFS+ \
-  -srcfolder "${WORKSPACE_APP_BUNDLE_DIR}" "${RELEASE_FILE_NAME}" || exit 1
-/usr/bin/codesign --force --sign "${SIGN_IDENTITY}" --timestamp "${keychain_args[@]}" "${RELEASE_FILE_NAME}" || exit 1
-/usr/bin/codesign --verify --strict --verbose=2 "${RELEASE_FILE_NAME}" || exit 1
-hdiutil verify "${RELEASE_FILE_NAME}" || exit 1
-echo "##teamcity[blockClosed name='Pack']"
+bash "${SCRIPTS_DIR}/with-signing-keychain.sh" bash "${SCRIPTS_DIR}/sign-and-pack.sh" \
+  "$APP_DIR" "$SIGN_IDENTITY" "$VERSION" "$RELEASE_FILE_NAME" || exit 1
 
 echo "##teamcity[blockOpened name='Notarize']"
 NOTARYTOOL_OUTPUT=$(xcrun notarytool submit "${RELEASE_FILE_NAME}" --keychain-profile "UGENE") || exit 1
@@ -184,7 +166,7 @@ while [ $SECONDS -lt $END_TIME ]; do
     if echo "${NOTARYTOOL_JOB_INFO_OUTPUT}" | grep -q "status: Accepted"; then
         echo "Notarization successful!"
         break
-    elif echo "${NOTARYTOOL_JOB_INFO_OUTPUT}" | grep -q "status: Rejected"; then
+    elif echo "${NOTARYTOOL_JOB_INFO_OUTPUT}" | grep -Eq "status: (Invalid|Rejected)"; then
         echo "Notarization failed."
         xcrun notarytool log "${NOTARYTOOL_JOB_UUID}" --keychain-profile "UGENE"
         exit 1
@@ -198,6 +180,10 @@ while [ $SECONDS -lt $END_TIME ]; do
     fi
     sleep 30  # Wait for 30 seconds before the next check.
 done
+if ! grep -q "status: Accepted" <<< "${NOTARYTOOL_JOB_INFO_OUTPUT}"; then
+  echo "Notarization did not finish before the timeout" >&2
+  exit 1
+fi
 echo "##teamcity[blockClosed name='Check Notarization']"
 
 echo "##teamcity[blockOpened name='Staple']"
