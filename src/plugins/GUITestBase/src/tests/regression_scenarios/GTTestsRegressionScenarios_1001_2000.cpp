@@ -3572,9 +3572,11 @@ GUI_TEST_CLASS_DEFINITION(test_1364) {
     GTUtilsWorkflowDesigner::click("Read Sequence");
     //    4. Click "Add file" button.
     //    Expected: The file dialog appears with some folder A.
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa"));
+    auto fileDialog = new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsDialog::waitForDialog(fileDialog);
     //    5. Choose some file from some folder B (A != B) and click "Open".
     GTWidget::click(GTWidget::findWidget("addFileButton"));
+    GTUtilsDialog::waitForDialogFinished(fileDialog);
     //    6. Click "Add file" button again.
     class customFileDialog : public CustomScenario {
     public:

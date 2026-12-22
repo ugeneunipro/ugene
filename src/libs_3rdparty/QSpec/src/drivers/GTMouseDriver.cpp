@@ -103,6 +103,7 @@ bool GTMouseDriver::selectArea(const QPoint& start, const QPoint& end) {
     return true;
 }
 
+#ifndef Q_OS_LINUX
 bool GTMouseDriver::doubleClick() {
     if (GTQtInputDriver::isEnabled()) {
         bool result = GTQtInputDriver::doubleClick();
@@ -119,6 +120,7 @@ bool GTMouseDriver::doubleClick() {
     GTThread::waitForMainThread();
     return true;
 }
+#endif
 
 QPoint GTMouseDriver::getMousePosition() {
     return QCursor::pos();
