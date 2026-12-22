@@ -2144,18 +2144,24 @@ GUI_TEST_CLASS_DEFINITION(test_7463) {
     // When the chrM workflow is over, click "Close dashboard".
     //     Expected: no crash or freeze.
     GTUtilsWorkflowDesigner::openWorkflowDesigner();
-    GTUtilsDialog::waitForDialog(new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", testDir + "_common_data/bam/Mycobacterium.sorted.bam"}}));
+    auto firstWizard = new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", testDir + "_common_data/bam/Mycobacterium.sorted.bam"}});
+    GTUtilsDialog::waitForDialog(firstWizard);
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Extract consensus from assemblies..."});
+    GTUtilsDialog::waitForDialogFinished(firstWizard);
     GTUtilsWorkflowDesigner::runWorkflow();
 
-    GTUtilsDialog::waitForDialog(new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", dataDir + "samples/Assembly/chrM.sorted.bam"}}));
+    auto secondWizard = new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", dataDir + "samples/Assembly/chrM.sorted.bam"}});
+    GTUtilsDialog::waitForDialog(secondWizard);
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Extract consensus from assemblies..."});
+    GTUtilsDialog::waitForDialogFinished(secondWizard);
     GTUtilsWorkflowDesigner::runWorkflow();
 
     GTUtilsTaskTreeView::waitTaskFinished();
     GTWidget::findLabelByText("The workflow task has been finished", GTUtilsDashboard::getDashboard());
 
     auto tab = GTTabWidget::getTabBar(GTUtilsDashboard::getTabWidget());
+    CHECK_SET_ERR(tab->isVisible(), "Workflow dashboard tabs are hidden");
+    CHECK_SET_ERR(tab->count() >= 2, QString("Expected at least two workflow dashboards, got %1").arg(tab->count()));
     GTWidget::click(tab->tabButton(tab->currentIndex(), QTabBar::RightSide));
     GTWidget::click(tab->tabButton(tab->currentIndex(), QTabBar::RightSide));
 }

@@ -129,13 +129,14 @@ public:
     // if objectName is not empty, waits for QWidget with a given name
     static void waitForDialog(Runnable* r, const GUIDialogWaiter::WaitSettings& settings, bool isPrependToList = true);
 
-    static void waitForDialog(Runnable* r, int timeout = UGENE_DEFAULT_DIALOG_WAIT_TIME_TIMEOUT, bool isPrependToList = true);
+    /** Uses the filler's timeout unless a positive timeout override is supplied. */
+    static void waitForDialog(Runnable* r, int timeout = -1, bool isPrependToList = true);
 
     /** Same as waitForDialog but adds waiter to the end of the current waiters list. */
     static void add(Runnable* r, const GUIDialogWaiter::WaitSettings& settings);
 
     /** Same as waitForDialog but adds waiter to the end of the current waiters list. */
-    static void add(Runnable* r, int timeout = UGENE_DEFAULT_DIALOG_WAIT_TIME_TIMEOUT);
+    static void add(Runnable* r, int timeout = -1);
 
     /** Waits up to 'timeout' millis that all dialogs (runnables) are finished: the pool of GUIDialogWaiters is empty. */
     static void checkNoActiveWaiters(int timeout = UGENE_DEFAULT_DIALOG_WAIT_TIME_TIMEOUT);\
