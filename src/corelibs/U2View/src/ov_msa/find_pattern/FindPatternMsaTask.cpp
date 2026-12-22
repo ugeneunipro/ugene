@@ -47,7 +47,8 @@ void FindPatternMsaTask::prepare() {
 void FindPatternMsaTask::createSearchTaskForCurrentSequence() {
     FindAlgorithmTaskSettings findPatternSettings;
     findPatternSettings.searchIsCircular = false;
-    findPatternSettings.strand = FindAlgorithmStrand_Direct;
+    findPatternSettings.strand = settings.findSettings.strand;
+    findPatternSettings.complementTT = settings.findSettings.complementTT;
     // TODO: UGENE-6675
     findPatternSettings.maxResult2Find = FindAlgorithmSettings::MAX_RESULT_TO_FIND_UNLIMITED;
     findPatternSettings.useAmbiguousBases = settings.findSettings.useAmbiguousBases;

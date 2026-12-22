@@ -338,7 +338,20 @@
         <property name="spacing">
          <number>8</number>
         </property>
+        <item row="0" column="0">
+         <widget class="QLabel" name="lblStrand">
+          <property name="text">
+           <string>Strand</string>
+          </property>
+          <property name="buddy">
+           <cstring>boxStrand</cstring>
+          </property>
+         </widget>
+        </item>
         <item row="0" column="1">
+         <widget class="QComboBox" name="boxStrand"/>
+        </item>
+        <item row="1" column="1">
          <widget class="QComboBox" name="boxRegion">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
@@ -360,7 +373,7 @@
           </property>
          </widget>
         </item>
-        <item row="0" column="0" alignment="Qt::AlignLeft">
+        <item row="1" column="0" alignment="Qt::AlignLeft">
          <widget class="QLabel" name="lblRegion">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
@@ -563,6 +576,7 @@
   <tabstop>prevPushButton</tabstop>
   <tabstop>nextPushButton</tabstop>
   <tabstop>boxAlgorithm</tabstop>
+  <tabstop>boxStrand</tabstop>
   <tabstop>boxRegion</tabstop>
   <tabstop>editStart</tabstop>
   <tabstop>editEnd</tabstop>

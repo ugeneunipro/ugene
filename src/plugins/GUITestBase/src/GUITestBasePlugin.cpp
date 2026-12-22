@@ -1971,6 +1971,9 @@ void GUITestBasePlugin::registerTests(UGUITestBase* guiTestBase) {
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1929_4);
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1940);
     REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1965);
+    REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1966);
+    REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1966_1);
+    REGISTER_TEST(GUITest_regression_scenarios_github_issues::test_1966_2);
 
     //////////////////////////////////////////////////////////////////////////
     // Common scenarios/project/

@@ -749,6 +749,10 @@ Probably, the data are too big.</source>
     <context>
         <name>FindPatternMsaForm</name>
         <message>
+            <source>Strand</source>
+            <translation>链</translation>
+        </message>
+        <message>
             <location filename="../src/ov_msa/find_pattern/FindPatternMsaForm.ui"/>
             <source>Search context</source>
             <translation>搜索上下文</translation>
@@ -4523,6 +4527,18 @@ Please, check external tools in the settings.</source>
     </context>
     <context>
         <name>U2::FindPatternMsaWidget</name>
+        <message>
+            <source>Direct</source>
+            <translation>正链</translation>
+        </message>
+        <message>
+            <source>Reverse complement</source>
+            <translation>反向互补链</translation>
+        </message>
+        <message>
+            <source>Both</source>
+            <translation>两者</translation>
+        </message>
         <message>
             <location filename="../src/ov_msa/find_pattern/FindPatternMsaWidget.cpp" line="1042"/>
             <source>Results: %1/%2</source>
