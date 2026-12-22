@@ -7233,8 +7233,10 @@ GUI_TEST_CLASS_DEFINITION(test_1771) {
             GTUtilsWizard::clickButton(GTUtilsWizard::Next);
 
             //    3. Set bowtie index and a known transcript file.
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/bowtie/index/e_coli.1.ebwt"));
+            auto indexDialog = new GTFileDialogUtils(testDir + "_common_data/bowtie/index/e_coli.1.ebwt");
+            GTUtilsDialog::waitForDialog(indexDialog);
             GTWidget::click(GTWidget::findButtonByText("Select\nbowtie index file", dialog));
+            GTUtilsDialog::waitForDialogFinished(indexDialog);
 
             QString name = GTUtilsWizard::getParameter("Bowtie index basename").toString();
             QString version = GTUtilsWizard::getParameter("Bowtie version").toString();

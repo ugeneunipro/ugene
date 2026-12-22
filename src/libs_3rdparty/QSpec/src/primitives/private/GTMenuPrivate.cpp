@@ -69,33 +69,50 @@ void GTMenuPrivate::showMainMenu(const QString& menuName) {
     // Services can add/remove actions while a test opens the menu. Traverse the
     // QObject tree and read action geometry together on the GUI thread; only
     // the resulting click position may be used by the test thread.
-    GTThread::runInMainThread([&]() {
-        QMainWindow* mainWindow = nullptr;
-        QList<QAction*> resultList;
-        foreach (QWidget* parent, GTMainWindow::getMainWindowsAsWidget()) {
-            QList<QAction*> list = parent->findChildren<QAction*>();
-            bool isContainMenu = false;
-            for (QAction* act : qAsConst(list)) {
-                QString name = act->text().replace('&', "");
-                if (name == menuName) {
-                    resultList << act;
-                    isContainMenu = true;
+    auto updatePosition = [&] {
+        GTThread::runInMainThread([&]() {
+            QMainWindow* mainWindow = nullptr;
+            QList<QAction*> resultList;
+            foreach (QWidget* parent, GTMainWindow::getMainWindowsAsWidget()) {
+                QList<QAction*> list = parent->findChildren<QAction*>();
+                bool isContainMenu = false;
+                for (QAction* act : qAsConst(list)) {
+                    QString name = act->text().replace('&', "");
+                    if (name == menuName) {
+                        resultList << act;
+                        isContainMenu = true;
+                    }
+                }
+                if (isContainMenu) {
+                    mainWindow = qobject_cast<QMainWindow*>(parent);
                 }
             }
-            if (isContainMenu) {
-                mainWindow = qobject_cast<QMainWindow*>(parent);
-            }
-        }
-        GT_CHECK_RESULT(!resultList.isEmpty(), "menu action list is not empty", );
-        GT_CHECK_RESULT(resultList.count() < 2, QString("There are %1 actions with this text").arg(resultList.count()), );
+            GT_CHECK_RESULT(!resultList.isEmpty(), "menu action list is not empty", );
+            GT_CHECK_RESULT(resultList.count() < 2, QString("There are %1 actions with this text").arg(resultList.count()), );
 
-        QAction* menu = resultList.takeFirst();
-        GT_CHECK_RESULT(mainWindow != nullptr, "mainWindow is null!", );
-        QPoint pos = mainWindow->menuBar()->actionGeometry(menu).center();
-        gPos = mainWindow->menuBar()->mapToGlobal(pos);
-    });
+            QAction* menu = resultList.takeFirst();
+            GT_CHECK_RESULT(mainWindow != nullptr, "mainWindow is null!", );
+            QPoint pos = mainWindow->menuBar()->actionGeometry(menu).center();
+            gPos = mainWindow->menuBar()->mapToGlobal(pos);
+        });
+    };
+    updatePosition();
     GT_CHECK(!GTGlobals::getOpStatus().hasError(), "Can't inspect main menu");
-    GTMouseDriver::click(gPos);
+    bool positionStable = false;
+    for (int attempt = 0; attempt < 10; ++attempt) {
+        QPoint target = gPos;
+        GT_CHECK(GTMouseDriver::moveTo(target), "Could not move the mouse to the main menu");
+        // A native maximize/configure event can relocate the menu while the
+        // cursor is moving. Re-read its position before sending the press.
+        updatePosition();
+        GT_CHECK(!GTGlobals::getOpStatus().hasError(), "Can't inspect main menu after moving the mouse");
+        if (gPos == target) {
+            positionStable = true;
+            break;
+        }
+    }
+    GT_CHECK(positionStable, "Main menu position did not stabilize");
+    GTMouseDriver::click();
     GTGlobals::sleep(1000);
 }
 
