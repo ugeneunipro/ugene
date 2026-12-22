@@ -285,6 +285,8 @@ GUI_TEST_CLASS_DEFINITION(test_1015_1) {
     GTTaskBlocker calculation("Searching repeats");
     GTUtilsDialog::waitForDialog(new DotPlotFiller(30, 50));
     GTWidget::click(GTWidget::findWidget("build_dotplot_action_widget"));
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTask::waitTaskStart("Searching repeats");
 
     GTUtilsMdi::click(GTGlobals::Close);
     // GTUtilsMdi::click(GTGlobals::Minimize);
@@ -1128,6 +1130,8 @@ GUI_TEST_CLASS_DEFINITION(test_1068) {
     GTUtilsWorkflowDesigner::openWorkflowDesigner();
     GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/scenarios/_regression/1068/Oppa.uwl"));
     GTWidget::click(GTAction::button("Load workflow"));
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    Expected state: Workflow was not loaded. Error in log
     CHECK_SET_ERR(lt.hasErrors(), "Expected to have errors in the log, but no errors found");
 }
@@ -2378,13 +2382,15 @@ GUI_TEST_CLASS_DEFINITION(test_1245) {
             CHECK_SET_ERR(index != -1, QString("item \"FASTA\" in combobox not found"));
             GTComboBox::selectItemByIndex(comboBox, index);
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(sandBoxDir, "test_1245", GTFileDialogUtils::Save));
-            GTWidget::click(GTWidget::findWidget("browseButton"));
+            auto saveDialog = new GTFileDialogUtils(sandBoxDir, "test_1245", GTFileDialogUtils::Save);
+            GTUtilsDialog::waitForDialog(saveDialog);
+            GTWidget::click(GTWidget::findWidget("browseButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(saveDialog);
 
-            auto lineEdit = GTWidget::findLineEdit("fileNameEdit");
+            auto lineEdit = GTWidget::findLineEdit("fileNameEdit", dialog);
             CHECK_SET_ERR(GTLineEdit::copyText(lineEdit).endsWith(".fa"), "Wrong extension");
 
-            GTUtilsDialog::clickButtonBox(QDialogButtonBox::Cancel);
+            GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
         }
     };
 
@@ -3034,6 +3040,8 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    Expected state: there are two MSA Editors (the second one is active) and no sequence views.
     GTUtilsDialog::waitForDialog(new PopupChooserByText({"Open In", "Open new view: Multiple Alignment Editor"}));
     GTUtilsProjectTreeView::click("COI.aln", Qt::RightButton);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     msaEditorIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("COI [COI.aln]");
     CHECK_SET_ERR(!msaEditorIsVisible, "Msa editor is unexpectedly visible");
@@ -3048,7 +3056,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    Expected state: the sequecne view opens. There are two MSA Editors and one sequence view (active).
     //    5.1 document
     GTUtilsProjectTreeView::doubleClickItem("murine.gb");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");
     CHECK_SET_ERR(sequenceViewIsVisible, "Sequence view is unexpectedly not visible");
@@ -3062,7 +3070,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    5.2 sequence
     GTUtilsMdi::click(GTGlobals::Close);
     GTUtilsProjectTreeView::doubleClickItem("NC_001363");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");
     CHECK_SET_ERR(sequenceViewIsVisible, "Sequence view is unexpectedly not visible");
@@ -3076,7 +3084,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    5.3 sequence
     GTUtilsMdi::click(GTGlobals::Close);
     GTUtilsProjectTreeView::doubleClickItem("NC_001363 features");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");
     CHECK_SET_ERR(sequenceViewIsVisible, "Sequence view is unexpectedly not visible");
@@ -3091,6 +3099,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    Expected state: a popup menu is shown to select a MSA Editor to show. Select the first. There are two MSA Editors (the first one is active) and one sequence view.
     GTUtilsDialog::waitForDialog(new PopupChooserByText({"Activate view: COI [COI.aln]"}));
     GTUtilsProjectTreeView::doubleClickItem("COI");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTThread::waitForMainThread();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");
@@ -3563,9 +3572,11 @@ GUI_TEST_CLASS_DEFINITION(test_1364) {
     GTUtilsWorkflowDesigner::click("Read Sequence");
     //    4. Click "Add file" button.
     //    Expected: The file dialog appears with some folder A.
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa"));
+    auto fileDialog = new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsDialog::waitForDialog(fileDialog);
     //    5. Choose some file from some folder B (A != B) and click "Open".
     GTWidget::click(GTWidget::findWidget("addFileButton"));
+    GTUtilsDialog::waitForDialogFinished(fileDialog);
     //    6. Click "Add file" button again.
     class customFileDialog : public CustomScenario {
     public:
@@ -6246,9 +6257,15 @@ GUI_TEST_CLASS_DEFINITION(test_1673_3) {
     // Expected result: "Search in Sequence" tab has been opened, the pattern field is in focus
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
 
-    QWidget* wgt = QApplication::focusWidget();
-    auto edit = qobject_cast<QPlainTextEdit*>(wgt);
-    CHECK_SET_ERR(edit != nullptr, "Text edit is not in focus");
+    auto edit = GTWidget::findPlainTextEdit("textPattern");
+    bool focused = false;
+    for (int time = 0; time < GT_OP_WAIT_MILLIS && !focused; time += GT_OP_CHECK_MILLIS) {
+        GTThread::runInMainThread([&] { focused = edit->hasFocus(); });
+        if (!focused) {
+            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+        }
+    }
+    CHECK_SET_ERR(focused, "Search pattern editor is not in focus");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1673_4) {
@@ -6527,7 +6544,8 @@ GUI_TEST_CLASS_DEFINITION(test_1681_3) {
             auto wizard = qobject_cast<QWizard*>(dialog);
             CHECK_SET_ERR(wizard, "activeModalWidget is not wizard");
 
-            GTUtilsDialog::waitForDialog(new customFileDialog_1681(testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq"));
+            auto readsDialog = new customFileDialog_1681(testDir + "_common_data/e_coli/e_coli_reads/e_coli_1_1.fastq");
+            GTUtilsDialog::waitForDialog(readsDialog);
             QList<QWidget*> list = wizard->currentPage()->findChildren<QWidget*>("addFileButton");
             foreach (QWidget* w, list) {
                 if (w->isVisible()) {
@@ -6535,6 +6553,8 @@ GUI_TEST_CLASS_DEFINITION(test_1681_3) {
                     break;
                 }
             }
+
+            GTUtilsDialog::waitForDialogFinished(readsDialog);
 
             QMap<QString, QVariant> map;
             map.insert("Bowtie index folder", QDir().absoluteFilePath(testDir + "_common_data/bowtie/index/"));
@@ -7213,8 +7233,10 @@ GUI_TEST_CLASS_DEFINITION(test_1771) {
             GTUtilsWizard::clickButton(GTUtilsWizard::Next);
 
             //    3. Set bowtie index and a known transcript file.
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/bowtie/index/e_coli.1.ebwt"));
+            auto indexDialog = new GTFileDialogUtils(testDir + "_common_data/bowtie/index/e_coli.1.ebwt");
+            GTUtilsDialog::waitForDialog(indexDialog);
             GTWidget::click(GTWidget::findButtonByText("Select\nbowtie index file", dialog));
+            GTUtilsDialog::waitForDialogFinished(indexDialog);
 
             QString name = GTUtilsWizard::getParameter("Bowtie index basename").toString();
             QString version = GTUtilsWizard::getParameter("Bowtie version").toString();

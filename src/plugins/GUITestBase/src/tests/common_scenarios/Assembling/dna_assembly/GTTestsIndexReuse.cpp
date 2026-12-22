@@ -56,12 +56,16 @@ public:
         GTComboBox::selectItemByText(GTWidget::findComboBox("methodNamesBox", dialog), aligner);
 
         //    2. Set wrong file as reference
-        GTUtilsDialog::waitForDialog(new GTFileDialogUtils(wrongRef));
+        auto referenceDialog = new GTFileDialogUtils(wrongRef);
+        GTUtilsDialog::waitForDialog(referenceDialog);
         GTWidget::click(GTWidget::findWidget("addRefButton", dialog));
+        GTUtilsDialog::waitForDialogFinished(referenceDialog);
 
         if (reads != "") {
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(reads));
+            auto readsDialog = new GTFileDialogUtils(reads);
+            GTUtilsDialog::waitForDialog(readsDialog);
             GTWidget::click(GTWidget::findWidget("addShortreadsButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(readsDialog);
         }
 
         //    Expected state: warning messagebox appeared

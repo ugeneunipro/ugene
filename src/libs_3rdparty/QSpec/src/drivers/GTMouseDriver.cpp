@@ -22,7 +22,9 @@
 #include <utils/GTThread.h>
 
 #include <QApplication>
+#include <QDrag>
 #include <QScreen>
+#include <QWidget>
 
 #include "GTMouseDriver.h"
 #include "GTQtInputDriver.h"
@@ -66,14 +68,37 @@ bool GTMouseDriver::dragAndDrop(const QPoint& start, const QPoint& end) {
     DRIVER_CHECK(moveTo(middlePoint), QString("Mouse could not be moved to point (%1, %2)").arg(middlePoint.x()).arg(middlePoint.y()));
 
     DRIVER_CHECK(moveTo(end), QString("Mouse was not moved to the end point (%1, %2)").arg(end.x()).arg(end.y()));
-    GTThread::waitForMainThread();
 
 #ifndef Q_OS_WIN
-    GTGlobals::sleep(500);  // Do extra wait before the release. Otherwise, the method is not stable on Linux.
+    GTThread::waitForMainThread();
 #endif
+    // Windows' OLE drag loop may not dispatch queued Qt callbacks. Waiting for
+    // one here would prevent the button release that lets the loop return.
+    // Let the native drag loop observe the pressed button before releasing it.
+    // Windows initializes its OLE drag button state on the first drag callback.
+    GTGlobals::sleep(500);
 
     DRIVER_CHECK(release(), "Mouse button was not released");
     GTThread::waitForMainThread();
+#ifdef Q_OS_WIN
+    // Queued Qt callbacks can run inside the OLE loop. Their completion alone
+    // does not mean that the drag has returned: wait for Qt to dispose of QDrag
+    // before a subsequent test action (or cleanup) destroys the source view.
+    bool dragPending = true;
+    for (int time = 0; time < GT_OP_WAIT_MILLIS && dragPending; time += GT_OP_CHECK_MILLIS) {
+        GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+        GTThread::runInMainThread([&] {
+            dragPending = false;
+            for (auto window : QApplication::topLevelWidgets()) {
+                if (window->findChild<QDrag*>() != nullptr) {
+                    dragPending = true;
+                    break;
+                }
+            }
+        });
+    }
+    DRIVER_CHECK(!dragPending, "Native drag did not finish after releasing the mouse button");
+#endif
     return true;
 }
 
@@ -82,6 +107,7 @@ bool GTMouseDriver::selectArea(const QPoint& start, const QPoint& end) {
     return true;
 }
 
+#ifndef Q_OS_LINUX
 bool GTMouseDriver::doubleClick() {
     if (GTQtInputDriver::isEnabled()) {
         bool result = GTQtInputDriver::doubleClick();
@@ -98,6 +124,7 @@ bool GTMouseDriver::doubleClick() {
     GTThread::waitForMainThread();
     return true;
 }
+#endif
 
 QPoint GTMouseDriver::getMousePosition() {
     return QCursor::pos();

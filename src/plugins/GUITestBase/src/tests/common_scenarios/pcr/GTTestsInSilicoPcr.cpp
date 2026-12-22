@@ -294,6 +294,7 @@ GUI_TEST_CLASS_DEFINITION(test_0006) {
     GTUtilsDialog::waitForDialog(new PrimersDetailsDialogFiller());
     GTMouseDriver::moveTo(GTUtilsPcr::getDetailsPoint());
     GTMouseDriver::click();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // 6. Remove the last character of the forward primer.
     GTUtilsPcr::setPrimer(U2Strand::Direct, "AGACTCTTTCGTCTCACGCACTTCGCTGAT");
@@ -440,22 +441,9 @@ GUI_TEST_CLASS_DEFINITION(test_0010) {
     // Expected: one product is found.
     CHECK_SET_ERR(GTUtilsPcr::productsCount() == 1, "Wrong results count");
 
-    // On Windows the 'Task report' window may become active after the PCR task.
-    // Wait until it appears, then switch back to the sequence view by clicking
-    // its MDI tab: the Window menu is flaky on a loaded Windows agent.
-    for (int time = 0; time < 3000; time += GT_OP_CHECK_MILLIS) {
-        GTGlobals::sleep(GT_OP_CHECK_MILLIS);
-        if (GTUtilsMdi::findWindow("Task report [In Silico PCR]", GTGlobals::FindOptions(false)) != nullptr) {
-            break;
-        }
-    }
-    QTabBar* tabBar = GTUtilsMdi::getTabBar();
-    for (int i = 0; i < tabBar->count(); i++) {
-        if (tabBar->tabText(i).contains("begin-end")) {
-            GTUtilsMdi::clickTab(i);
-            break;
-        }
-    }
+    // The PCR report balloon overlaps Export product(s) on smaller Windows desktops.
+    // Let it disappear before clicking controls underneath it.
+    GTUtilsNotifications::waitAllNotificationsClosed();
     GTUtilsMdi::checkWindowIsActive("begin-end");
 
     // 6. Choose "Inner" annotation extraction.

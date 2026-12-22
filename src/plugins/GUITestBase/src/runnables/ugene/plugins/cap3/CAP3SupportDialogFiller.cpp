@@ -42,8 +42,10 @@ void CAP3SupportDialogFiller::commonScenario() {
         QString path = file.left(num);
         QString name = file.right(file.length() - num - 1);
 
-        GTUtilsDialog::waitForDialog(new GTFileDialogUtils(path, name));
+        auto inputDialog = new GTFileDialogUtils(path, name);
+        GTUtilsDialog::waitForDialog(inputDialog);
         GTWidget::click(GTWidget::findWidget("addButton", dialog));
+        GTUtilsDialog::waitForDialogFinished(inputDialog);
     }
 
     int num = output.lastIndexOf('/');
@@ -53,8 +55,10 @@ void CAP3SupportDialogFiller::commonScenario() {
     }
     QString outputPath = output.left(num);
     QString outputName = output.right(output.length() - num - 1);
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(outputPath, outputName, GTFileDialogUtils::Save));
+    auto outputDialog = new GTFileDialogUtils(outputPath, outputName, GTFileDialogUtils::Save);
+    GTUtilsDialog::waitForDialog(outputDialog);
     GTWidget::click(GTWidget::findWidget("specifyOutputPathButton", dialog));
+    GTUtilsDialog::waitForDialogFinished(outputDialog);
 
     GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
 }

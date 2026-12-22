@@ -1765,12 +1765,16 @@ GUI_TEST_CLASS_DEFINITION(test_6314) {
     // 2. Rename the first sequence with some very long name (more than 150 chars)
     QString veryLongName = QString("Q").repeated(200);
     GTUtilsMSAEditorSequenceArea::renameSequence("IXI_234", veryLongName);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // 3. Save sequence and close the project
     GTUtilsDialog::waitForDialog(new SaveProjectDialogFiller(QDialogButtonBox::No));
     GTMenu::clickMainMenuItem({"File", "Save all"}, GTGlobals::UseMouse);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsProject::closeProject(true);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsProject::checkProject(GTUtilsProject::NotExists);
 
     // 4. Open the file again
     GTFileDialog::openFile(filePath);
@@ -2765,6 +2769,7 @@ GUI_TEST_CLASS_DEFINITION(test_6544) {
 
     // 2. Open the "Search in Sequence" tab on the options panel.
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
+    GTThread::waitForMainThread();
 
     // 3. Input a pattern that contains a character of the extended DNA alphabet, e.g. "ACWT".
 
@@ -4819,15 +4824,18 @@ GUI_TEST_CLASS_DEFINITION(test_6709) {
 
     GTUtilsDialog::waitForDialog(new PopupChooser({"translate_selection_radiobutton"}));
     GTWidget::click(translationsMenuToolbarButton);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTKeyboardDriver::keyClick(Qt::Key_Escape);
 
     // Select the following region "1..10, 740..744".
     GTUtilsDialog::waitForDialog(new SelectSequenceRegionDialogFiller("1..10, 740..744"));
     GTKeyboardUtils::selectAll();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // Expected result: the selected strand translation is "LS*LP".
     GTUtilsDialog::waitForDialog(new PopupChooserByText({"Copy/Paste", "Copy amino acids"}));
     GTMenu::showContextMenu(GTUtilsSequenceView::getPanOrDetView());
+    GTUtilsDialog::checkNoActiveWaiters();
 
     QString text = GTClipboard::text();
     CHECK_SET_ERR(text == "LS*LP", QString("Unexpected text in the clipboard, expected: LS*LP, current: %1").arg(text));
@@ -4961,7 +4969,8 @@ GUI_TEST_CLASS_DEFINITION(test_6715) {
             GTUtilsDialog::waitForDialog(new GTFileDialogUtils(QFileInfo(sandBoxDir + "read_only_dir").absoluteFilePath(), "", GTFileDialogUtils::Choose, GTGlobals::UseMouse));
 
             GTWidget::click(GTWidget::findWidget("colorsDirButton", dialog));
-            GTUtilsDialog::clickButtonBox(QDialogButtonBox::Cancel);
+            GTUtilsDialog::checkNoActiveWaiters();
+            GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
         }
     };
 

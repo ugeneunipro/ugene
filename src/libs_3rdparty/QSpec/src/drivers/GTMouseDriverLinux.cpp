@@ -21,6 +21,7 @@
 
 #include <utils/GTThread.h>
 
+#include <QApplication>
 #include <QByteArray>
 
 #include "GTMouseDriver.h"
@@ -132,6 +133,26 @@ bool GTMouseDriver::release(Qt::MouseButton button) {
 
     XCloseDisplay(display);
 
+    return true;
+}
+
+bool GTMouseDriver::doubleClick() {
+    QByteArray displayName = qgetenv("DISPLAY");
+    DRIVER_CHECK(!displayName.isEmpty(), "Environment variable \"DISPLAY\" not found");
+    Display* display = XOpenDisplay(displayName.constData());
+    DRIVER_CHECK(display != nullptr, "display is NULL");
+
+    // Queue both clicks on one connection. Opening a connection for each
+    // press/release can exceed Qt's double-click interval on a loaded agent.
+    // The X server applies the interval without a client-side scheduling gap.
+    auto interval = static_cast<unsigned long>(qMax(1, QApplication::doubleClickInterval() / 4));
+    XTestFakeButtonEvent(display, 1, True, 0);
+    XTestFakeButtonEvent(display, 1, False, 0);
+    XTestFakeButtonEvent(display, 1, True, interval);
+    XTestFakeButtonEvent(display, 1, False, 0);
+    XSync(display, False);
+    XCloseDisplay(display);
+    GTThread::waitForMainThread();
     return true;
 }
 

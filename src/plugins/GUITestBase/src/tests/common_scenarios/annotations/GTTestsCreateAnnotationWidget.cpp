@@ -514,6 +514,7 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
 
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(new CreateAnnotationDialogScenario()));
     openFileAndCallCreateAnnotationDialog(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     //    4. Call "Smith-Waterman Search" dialog. Open "Input and output" tab.
 
@@ -542,6 +543,7 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
 
     GTUtilsDialog::waitForDialog(new SmithWatermanDialogFiller(new SmithWatermanDialogScenario));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Find pattern [Smith-Waterman]");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     //    6. Open "Search in Sequence" options panel tab. Open "Annotation parameters" group.
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Search);
@@ -2093,8 +2095,10 @@ GUI_TEST_CLASS_DEFINITION(test_0034) {
             //    3. Select "Create new table" option. Click "Browse new file" button. Select any file. Accept the dialog.
             QDir().mkpath(sandBoxDir + "test_0034");
             setNewTable(dialog);
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(sandBoxDir + "test_0034/test_0034_1.gb", GTGlobals::UseMouse, GTFileDialogUtils::Save));
+            auto saveDialog = new GTFileDialogUtils(sandBoxDir + "test_0034/test_0034_1.gb", GTGlobals::UseMouse, GTFileDialogUtils::Save);
+            GTUtilsDialog::waitForDialog(saveDialog);
             GTWidget::click(GTWidget::findWidget("tbBrowseNewTable", dialog));
+            GTUtilsDialog::waitForDialogFinished(saveDialog);
 
             setGenbankLocation("100..200", dialog);
 
@@ -2748,8 +2752,10 @@ GUI_TEST_CLASS_DEFINITION(test_0039) {
         }
     };
 
-    GTUtilsDialog::waitForDialog(new SmithWatermanDialogFiller(new Scenario1));
+    auto firstDialog = new SmithWatermanDialogFiller(new Scenario1);
+    GTUtilsDialog::waitForDialog(firstDialog);
     openFileAndCallSmithWatermanDialog(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsDialog::waitForDialogFinished(firstDialog);
 
     //    4. Open "data/samples/Genbank/murine.gb".
     //    5. Call "Smith-Waterman Search" dialog. Open "Input and output" tab.

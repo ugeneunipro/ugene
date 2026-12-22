@@ -208,7 +208,8 @@ void GTUtilsSequenceView::checkSequence(const QString& expectedSequence) {
 }
 
 void GTUtilsSequenceView::selectSequenceRegion(int from, int to, bool useHotkey) {
-    GTUtilsDialog::waitForDialog(new SelectSequenceRegionDialogFiller(from, to));
+    auto selectRegionDialog = new SelectSequenceRegionDialogFiller(from, to);
+    GTUtilsDialog::waitForDialog(selectRegionDialog);
     if (useHotkey) {
         clickMouseOnTheSafeSequenceViewArea();
         GTKeyboardUtils::selectAll();
@@ -216,6 +217,7 @@ void GTUtilsSequenceView::selectSequenceRegion(int from, int to, bool useHotkey)
         GTUtilsDialog::waitForDialog(new PopupChooser({"select_range_action"}, GTGlobals::UseMouse));
         GTMenu::showContextMenu(getPanOrDetView());
     }
+    GTUtilsDialog::waitForDialogFinished(selectRegionDialog);
 }
 
 void GTUtilsSequenceView::selectSeveralRegionsByDialog(const QString& multipleRangeString) {

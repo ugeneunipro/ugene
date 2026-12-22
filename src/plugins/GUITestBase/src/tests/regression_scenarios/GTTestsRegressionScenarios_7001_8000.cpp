@@ -478,14 +478,18 @@ GUI_TEST_CLASS_DEFINITION(test_7125) {
     };
 
     GTFileDialog::openFile(dataDir + "samples/CLUSTALW/ty3.aln.gz");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
     GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(new SaveSettingsScenario));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTFileDialog::openFile(dataDir + "samples/CLUSTALW/COI.aln");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
     GTUtilsDialog::waitForDialog(new BuildTreeDialogFillerPhyML(false));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsTask::cancelAllTasks();  // Cancel the long-running tasks.
 }
@@ -889,18 +893,18 @@ GUI_TEST_CLASS_DEFINITION(test_7242) {
     // Expected: Error: Document is already added to the project
 
     GTFileDialog::openFile(dataDir + "samples/FASTA/human_T1.fa");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Tabs::Search);
-    GTClipboard::setText("TTGTCAG");
-    GTKeyboardUtils::paste();
+    GTUtilsOptionPanelSequenceView::enterPattern("TTGTCAG", true);
 
     GTFileDialog::openFile(testDir + "_common_data/fasta/100bp.fa");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTUtilsOptionPanelSequenceView::openTab(GTUtilsOptionPanelSequenceView::Tabs::Search);
-    GTClipboard::setText("AA");
-    GTKeyboardUtils::paste();
+    GTUtilsOptionPanelSequenceView::enterPattern("AA", true);
 
     GTUtilsProjectTreeView::doubleClickItem("human_T1.fa");
     GTUtilsOptionPanelSequenceView::clickGetAnnotation(GTWidget::findWidget("human_T1 (UCSC April 2002 chr7:115977709-117855134) [human_T1.fa]"));
@@ -2140,18 +2144,24 @@ GUI_TEST_CLASS_DEFINITION(test_7463) {
     // When the chrM workflow is over, click "Close dashboard".
     //     Expected: no crash or freeze.
     GTUtilsWorkflowDesigner::openWorkflowDesigner();
-    GTUtilsDialog::waitForDialog(new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", testDir + "_common_data/bam/Mycobacterium.sorted.bam"}}));
+    auto firstWizard = new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", testDir + "_common_data/bam/Mycobacterium.sorted.bam"}});
+    GTUtilsDialog::waitForDialog(firstWizard);
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Extract consensus from assemblies..."});
+    GTUtilsDialog::waitForDialogFinished(firstWizard);
     GTUtilsWorkflowDesigner::runWorkflow();
 
-    GTUtilsDialog::waitForDialog(new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", dataDir + "samples/Assembly/chrM.sorted.bam"}}));
+    auto secondWizard = new WizardFiller("Extract Consensus Wizard", QStringList(), {{"Assembly", dataDir + "samples/Assembly/chrM.sorted.bam"}});
+    GTUtilsDialog::waitForDialog(secondWizard);
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Extract consensus from assemblies..."});
+    GTUtilsDialog::waitForDialogFinished(secondWizard);
     GTUtilsWorkflowDesigner::runWorkflow();
 
     GTUtilsTaskTreeView::waitTaskFinished();
     GTWidget::findLabelByText("The workflow task has been finished", GTUtilsDashboard::getDashboard());
 
     auto tab = GTTabWidget::getTabBar(GTUtilsDashboard::getTabWidget());
+    CHECK_SET_ERR(tab->isVisible(), "Workflow dashboard tabs are hidden");
+    CHECK_SET_ERR(tab->count() >= 2, QString("Expected at least two workflow dashboards, got %1").arg(tab->count()));
     GTWidget::click(tab->tabButton(tab->currentIndex(), QTabBar::RightSide));
     GTWidget::click(tab->tabButton(tab->currentIndex(), QTabBar::RightSide));
 }

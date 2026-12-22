@@ -75,7 +75,7 @@ void AlignToReferenceBlastDialogFiller::setReference(const QString& referenceUrl
 }
 
 void AlignToReferenceBlastDialogFiller::setReads(const QStringList& readUrls, QWidget* dialog) {
-    auto addReadButton = GTWidget::findWidget("addReadButton");
+    auto addReadButton = GTWidget::findWidget("addReadButton", dialog);
     auto readsListWidget = GTWidget::findListWidget("readsListWidget", dialog);
 
     QStringList uniqueReads;
@@ -86,8 +86,10 @@ void AlignToReferenceBlastDialogFiller::setReads(const QStringList& readUrls, QW
     }
     GT_CHECK(!uniqueReads.isEmpty(), "List of unique reads is empty!");
 
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(uniqueReads));
+    auto fileDialog = new GTFileDialogUtils_list(uniqueReads);
+    GTUtilsDialog::waitForDialog(fileDialog);
     GTWidget::click(addReadButton);
+    GTUtilsDialog::waitForDialogFinished(fileDialog);
 }
 
 void AlignToReferenceBlastDialogFiller::setDestination(const QString& destinationUrl, QWidget* dialog) {

@@ -664,8 +664,10 @@ GUI_TEST_CLASS_DEFINITION(test_0027) {
             for (const auto& preset : qAsConst(PRESETS)) {
                 GTComboBox::selectItemByText("cbPreset", dialog, preset);
                 QString presetSavedParamsFileName = "test_0025_" + preset + ".txt";
-                GTUtilsDialog::add(new GTFileDialogUtils(sandBoxDir, presetSavedParamsFileName, GTFileDialogUtils::Save));
+                auto saveDialog = new GTFileDialogUtils(sandBoxDir, presetSavedParamsFileName, GTFileDialogUtils::Save);
+                GTUtilsDialog::add(saveDialog);
                 GTWidget::click(GTWidget::findWidget("saveSettingsButton", dialog));
+                GTUtilsDialog::waitForDialogFinished(saveDialog);
                 CHECK_SET_ERR(GTFile::equals(testDir + "_common_data/primer3/presets/" + preset + ".txt", sandBoxDir + presetSavedParamsFileName, true), QString("%1 settings are not equal").arg(preset));
             }
 

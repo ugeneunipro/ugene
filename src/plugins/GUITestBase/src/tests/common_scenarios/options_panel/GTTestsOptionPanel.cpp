@@ -737,6 +737,7 @@ GUI_TEST_CLASS_DEFINITION(test_0021) {
 
     // Selected regions (same as whole sequence).
     GTUtilsSequenceView::selectSequenceRegion(1, 199950);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     text = reportLabel->text();
     CHECK_SET_ERR(text.contains("selected region"), "Expected to see 'selected region' in the report");
@@ -745,6 +746,7 @@ GUI_TEST_CLASS_DEFINITION(test_0021) {
 
     // Selected regions: 1 codon on direct and 1 on complement frames.
     GTUtilsSequenceView::selectSequenceRegion(19, 21);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     text = reportLabel->text();
     CHECK_SET_ERR(text.contains("selected region"), "Expected to see 'selected region' in the report");
@@ -754,6 +756,7 @@ GUI_TEST_CLASS_DEFINITION(test_0021) {
                   "Amino acids report does not contain expected entry (TTG:1)");
 
     GTUtilsSequenceView::selectSequenceRegion(19, 20);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     text = reportLabel->text();
     CHECK_SET_ERR(text.contains("selected region"), "Expected to see 'selected region' in the report");

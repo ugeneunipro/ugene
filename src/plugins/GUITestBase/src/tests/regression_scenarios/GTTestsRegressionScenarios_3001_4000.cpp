@@ -1528,6 +1528,7 @@ GUI_TEST_CLASS_DEFINITION(test_3318) {
     GTUtilsOptionPanelMsa::openTab(GTUtilsOptionPanelMsa::Highlighting);
     auto highlightingSchemeCombo = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(highlightingSchemeCombo, "Disagreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 6. Use the dots
     auto useDotsCheckBox = GTWidget::findCheckBox("useDots");
@@ -1595,8 +1596,10 @@ GUI_TEST_CLASS_DEFINITION(test_3328) {
     FindEnzymesDialogFillerSettings settings;
     settings.clickSelectAllSuppliers = true;
     settings.clickFindAll = true;
-    GTUtilsDialog::add(new FindEnzymesDialogFiller(settings));
+    auto enzymesDialog = new FindEnzymesDialogFiller(settings);
+    GTUtilsDialog::add(enzymesDialog);
     GTWidget::click(GTWidget::findWidget("Find restriction sites_widget"));
+    GTUtilsDialog::waitForDialogFinished(enzymesDialog);
     GTUtilsTaskTreeView::checkTaskIsPresent("Auto-annotations update task");
     GTUtilsMdi::closeActiveWindow();
     GTUtilsTaskTreeView::waitTaskFinished(5000);  // Cancelled.
@@ -2154,6 +2157,7 @@ GUI_TEST_CLASS_DEFINITION(test_3450) {
 
     auto combo = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(combo, "Agreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     auto exportButton = GTWidget::findWidget("exportHighlightning");
 
@@ -2173,6 +2177,7 @@ GUI_TEST_CLASS_DEFINITION(test_3450) {
 
             GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller("Ok"));
             GTWidget::click(exportButton);
+            GTUtilsDialog::checkNoActiveWaiters();
 
             GTLineEdit::setText(filePath, sandBoxDir + "test_3450_export_hl.txt");
             GTWidget::click(exportButton);
@@ -2181,6 +2186,7 @@ GUI_TEST_CLASS_DEFINITION(test_3450) {
 
     GTUtilsDialog::waitForDialog(new ExportHighlightedDialogFiller());
     GTWidget::click(exportButton);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     CHECK_SET_ERR(GTFile::getSize(sandBoxDir + "test_3450_export_hl.txt") != 0, "Exported file is empty!");
 }
@@ -2205,6 +2211,7 @@ GUI_TEST_CLASS_DEFINITION(test_3451) {
 
     auto combo = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(combo, "Agreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     auto exportButton = GTWidget::findWidget("exportHighlightning");
 
@@ -2586,8 +2593,10 @@ GUI_TEST_CLASS_DEFINITION(test_3519_2) {
         }
         void run() override {
             QWidget* dialog = GTWidget::getActiveModalWidget();
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "/sitecon_models/eukaryotic", "CLOCK.sitecon.gz"));
+            auto modelDialog = new GTFileDialogUtils(dataDir + "/sitecon_models/eukaryotic", "CLOCK.sitecon.gz");
+            GTUtilsDialog::waitForDialog(modelDialog);
             GTWidget::click(GTWidget::findWidget("pbSelectModelFile", dialog));
+            GTUtilsDialog::waitForDialogFinished(modelDialog);
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
         }
@@ -3513,7 +3522,9 @@ GUI_TEST_CLASS_DEFINITION(test_3710) {
 
     auto highlightingScheme = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(highlightingScheme, "Agreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTWidget::click(GTWidget::findWidget("exportHighlightning"));
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
 
     CHECK_SET_ERR(GTFile::getSize(sandBoxDir + "export_test_3710") != 0, "Exported file is empty!");

@@ -644,9 +644,11 @@ void GTUtilsWorkflowDesigner::removeCmdlineWorkerFromPalette(const QString& work
         }
     }
     if (foundItem != nullptr) {
+        auto confirmation = new MessageBoxDialogFiller(QMessageBox::Ok, "", "Remove element");
+        GTUtilsDialog::waitForDialog(confirmation);
         GTUtilsDialog::waitForDialog(new PopupChooserByText({"Remove"}));
-        GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Ok, "", "Remove element"));
         GTUtilsWorkflowDesigner::clickOnPalette(workerName, Qt::RightButton);
+        GTUtilsDialog::waitForDialogFinished(confirmation);
     }
 }
 
@@ -809,6 +811,7 @@ void GTUtilsWorkflowDesigner::setDatasetInputFolder(const QString& filePath, QWi
     GTUtilsDialog::waitForDialog(ob);
 
     GTWidget::click(addDirButton);
+    GTUtilsDialog::waitForDialogFinished(ob);
 }
 
 void GTUtilsWorkflowDesigner::setDatasetInputFolders(const QStringList& dirPaths, QWidget* datasetWidget) {
@@ -956,9 +959,7 @@ void GTUtilsWorkflowDesigner::setCellValue(QWidget* parent, QVariant value, valu
             QStringList values = value.value<QStringList>();
             QComboBox* comboBox = GTWidget::findWidgetByType<QComboBox*>(parent, "Cell has no QComboBox/ComboChecks widget");
             GTComboBox::checkValues(comboBox, values);
-            if (!isOsWindows()) {
-                GTKeyboardDriver::keyClick(Qt::Key_Escape);
-            }
+            GTKeyboardDriver::keyClick(Qt::Key_Escape);
             break;
         }
         case customDialogSelector: {

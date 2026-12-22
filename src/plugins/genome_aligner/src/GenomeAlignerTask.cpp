@@ -291,7 +291,7 @@ QList<Task*> GenomeAlignerTask::onSubTaskFinished(Task* subTask) {
             findTask->setSubtaskProgressWeight(0.0f);
             subTasks.append(findTask);
 
-            Task* loadIndexTask = new LoadIndexTask(index, &alignContext);
+            Task* loadIndexTask = new LoadIndexTask(index, &alignContext, findTask);
             loadIndexTask->setSubtaskProgressWeight(0.0f);
             subTasks.append(loadIndexTask);
         }

@@ -38,7 +38,7 @@ static const int DIALOG_CHECK_PERIOD = GUIDialogWaiter::ACTIVATION_TIME / 2;
 
 GUIDialogWaiter::GUIDialogWaiter(Runnable* _r, const WaitSettings& _settings)
     : runnable(_r), settings(_settings) {
-    GT_LOG(QString("Created a new GUIDialogWaiter for '%1' ('%2')").arg(settings.objectName).arg(settings.logName));
+    GT_LOG(QString("Created a new GUIDialogWaiter for '%1' ('%2'), timeout: %3 ms").arg(settings.objectName).arg(settings.logName).arg(settings.timeout));
     GT_CHECK(runnable != nullptr, "Check that runnable is not null");
 
     static int totalWaiterCount = 0;
@@ -185,6 +185,21 @@ void GTUtilsDialog::checkNoActiveWaiters(int timeoutMillis) {
             .arg(settings.logName),);
     }
     GT_LOG("checkNoActiveWaiters found no active waiters");
+}
+
+void GTUtilsDialog::waitForDialogFinished(Runnable* runnable, int timeoutMillis) {
+    auto isPending = [runnable]() {
+        for (GUIDialogWaiter* waiter : qAsConst(waiterList)) {
+            if (waiter->getRunnable() == runnable) {
+                return true;
+            }
+        }
+        return false;
+    };
+    for (int time = 0; time < timeoutMillis && isPending(); time += GT_OP_CHECK_MILLIS) {
+        GTGlobals::sleep(GT_OP_CHECK_MILLIS, "waitForDialogFinished");
+    }
+    GT_CHECK(!isPending(), "Dialog scenario did not finish in " + QString::number(timeoutMillis) + "ms");
 }
 
 void GTUtilsDialog::checkNoModalWidget(int timeoutMillis) {

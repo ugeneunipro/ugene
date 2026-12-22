@@ -272,8 +272,10 @@ GUI_TEST_CLASS_DEFINITION(test_0005_large) {
     // Select region.
     GTUtilsSequenceView::selectSequenceRegion(1, 500);
     // Call dialog and run task.
+    auto mfoldDialog = new AnyDialogFiller("MfoldDialog", QDialogButtonBox::Ok);
+    GTUtilsDialog::add(mfoldDialog);
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Mfold");
-    GTUtilsDialog::add(new AnyDialogFiller("MfoldDialog", QDialogButtonBox::Ok));
+    GTUtilsDialog::waitForDialogFinished(mfoldDialog);
     GTUtilsTaskTreeView::waitTaskFinished();
 
     // Check no "Found structures", no "Structure 1".
@@ -439,8 +441,10 @@ GUI_TEST_CLASS_DEFINITION(test_0007_save_dialog) {
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
         }
     };
-    GTUtilsDialog::waitForDialog(new AnyDialogFiller("MfoldDialog", new ChangeSettings(randSettings)));
+    auto changeSettingsDialog = new AnyDialogFiller("MfoldDialog", new ChangeSettings(randSettings));
+    GTUtilsDialog::waitForDialog(changeSettingsDialog);
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Mfold");
+    GTUtilsDialog::waitForDialogFinished(changeSettingsDialog);
 
     // 1. Call dialog and compare settings with already entered. The region must be equal to selected one.
     // 2. Then reset settings and check that they're equal to default. Region and output settings shouldn't change!

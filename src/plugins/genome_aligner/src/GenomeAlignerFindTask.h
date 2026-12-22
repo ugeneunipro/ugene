@@ -120,6 +120,7 @@ public:
 class GenomeAlignerFindTask : public Task {
     Q_OBJECT
     friend class ShortReadAlignerCPU;
+    friend class LoadIndexTask;
 
 public:
     GenomeAlignerFindTask(GenomeAlignerIndex* i, AlignContext* s, GenomeAlignerWriteTask* writeTask);
@@ -143,6 +144,8 @@ private:
     int waiterCount;
     int nextElementToGive;
     qint64 indexLoadTime;
+    // Protected by alignContext->indexLock; completion belongs to this batch.
+    bool indexLoadingFinished = false;
 
     QMutex loadPartMutex;
     QMutex waitDataForAligningMutex;
@@ -153,14 +156,15 @@ private:
 class LoadIndexTask : public Task {
     Q_OBJECT
 public:
-    LoadIndexTask(GenomeAlignerIndex* _index, AlignContext* _alignContext)
-        : Task("LoadIndexTask", TaskFlag_None), index(_index), alignContext(_alignContext), part(0) {
+    LoadIndexTask(GenomeAlignerIndex* _index, AlignContext* _alignContext, GenomeAlignerFindTask* _findTask)
+        : Task("LoadIndexTask", TaskFlag_None), index(_index), alignContext(_alignContext), findTask(_findTask), part(0) {
     }
     virtual void run();
 
 private:
     GenomeAlignerIndex* index;
     AlignContext* alignContext;
+    GenomeAlignerFindTask* findTask;
     int part;
 };
 

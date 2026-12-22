@@ -80,7 +80,13 @@ void GTWidget::click(QWidget* widget, Qt::MouseButton mouseButton, QPoint p) {
         }
     }
 
-    if (p.isNull() && GTQtInputDriver::isEnabled()) {
+    bool revealScrolledWidget = GTQtInputDriver::isEnabled();
+#ifdef Q_OS_WIN
+    // A fully clipped native control otherwise yields the empty rectangle's
+    // center (0, 0), opening the Windows system menu instead of the control.
+    revealScrolledWidget = true;
+#endif
+    if (p.isNull() && revealScrolledWidget) {
         QPointer<QWidget> guardedWidget(widget);
         GTThread::runInMainThread([&] {
             GT_CHECK(guardedWidget, "Widget was destroyed before scrolling to it");

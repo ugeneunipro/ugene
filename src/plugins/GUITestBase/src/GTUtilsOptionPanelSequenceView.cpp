@@ -77,7 +77,7 @@ const QMap<GTUtilsOptionPanelSequenceView::Tabs, QString> GTUtilsOptionPanelSequ
 #define GT_CLASS_NAME "GTUtilsOptionPanelSequenceView"
 
 void GTUtilsOptionPanelSequenceView::enterPattern(const QString& pattern, bool useCopyPaste) {
-    auto patternEdit = GTWidget::findPlainTextEdit("textPattern");
+    auto patternEdit = GTWidget::findPlainTextEdit("textPattern", GTUtilsSequenceView::getActiveSequenceViewWindow());
     GTWidget::click(patternEdit);
 
     if (!patternEdit->toPlainText().isEmpty()) {

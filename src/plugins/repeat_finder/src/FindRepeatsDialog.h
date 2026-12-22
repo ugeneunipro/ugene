@@ -44,6 +44,9 @@ public:
 
     virtual void accept();
 
+protected:
+    void showEvent(QShowEvent* event) override;
+
 protected slots:
     void sl_setPredefinedAnnotationName();
     void sl_minDistChanged(int i);

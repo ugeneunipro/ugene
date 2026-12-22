@@ -515,9 +515,11 @@ GUI_TEST_CLASS_DEFINITION(test_5130) {
     nameListFontBefore.setItalic(false);
 
     //    2. press "change font button" on toolbar
-    GTUtilsDialog::waitForDialog(new FontDialogFiller());
+    auto fontDialog = new FontDialogFiller();
+    GTUtilsDialog::waitForDialog(fontDialog);
     QAbstractButton* change_font = GTAction::button("Change Font");
     GTWidget::click(change_font);
+    GTUtilsDialog::waitForDialogFinished(fontDialog);
 
     QFont nameListFontAfter = nameListWidget->getFont(false);
     nameListFontAfter.setItalic(false);
@@ -3489,6 +3491,8 @@ GUI_TEST_CLASS_DEFINITION(test_5752) {
             }
             GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(testDir + "_common_data/sanger/", reads));
             GTWidget::click(GTWidget::findPushButton("addReadButton"));
+
+            GTUtilsDialog::checkNoActiveWaiters();
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);

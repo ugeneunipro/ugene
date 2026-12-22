@@ -1494,9 +1494,8 @@ GUI_TEST_CLASS_DEFINITION(test_0051) {
     CHECK_SET_ERR(init.name() == "#9bffff", "unexpected CDS annotations color: " + init.name());
 
     GTUtilsDialog::waitForDialog(new ColorDialogFiller(255, 0, 0));
-    GTUtilsAnnotHighlightingTreeView::click("CDS");
-    GTMouseDriver::moveTo(GTMouseDriver::getMousePosition() + QPoint(90, 0));
-    GTMouseDriver::click();
+    GTTreeWidget::click(GTUtilsAnnotHighlightingTreeView::findItem("CDS"), 1);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     QColor final = GTUtilsAnnotHighlightingTreeView::getItemColor("CDS");
     CHECK_SET_ERR(final.name() == "#ff0000", "CDS annotations color changed wrong: " + init.name());

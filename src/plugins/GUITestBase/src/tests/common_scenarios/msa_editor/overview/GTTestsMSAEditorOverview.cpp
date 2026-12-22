@@ -188,12 +188,14 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
     GTKeyboardDriver::keyClick('1', Qt::AltModifier);
 
     for (int i = 0; i < 12; i++) {
+        GTUtilsTaskTreeView::waitTaskFinished();
         // saving overviews' images
         QImage imgSimple1 = GTWidget::getImage(overviewSimple);
         QImage imgGraph1 = GTWidget::getImage(overviewGraph);
 
         GTUtilsMSAEditorSequenceArea::selectArea(QPoint(0, 0), QPoint(40, 17));
         GTKeyboardDriver::keyClick(Qt::Key_Delete);
+        GTUtilsTaskTreeView::waitTaskFinished();
 
         // checking images changed
         QImage imgSimple2 = GTWidget::getImage(overviewSimple);
@@ -413,6 +415,7 @@ GUI_TEST_CLASS_DEFINITION(test_0017) {
 
     // Expected state: graph overview displays percent of gaps in each column.
     // Save graphView.
+    GTUtilsTaskTreeView::waitTaskFinished();
     QImage img = GTWidget::getImage(overviewGraph);
 
     //    4. Go to Highlighting tab on Options panel.
@@ -429,6 +432,7 @@ GUI_TEST_CLASS_DEFINITION(test_0017) {
     GTWidget::click(GTWidget::findWidget("OP_MSA_HIGHLIGHTING"));
 
     //    Expected state: graph didn't change.
+    GTUtilsTaskTreeView::waitTaskFinished();
     QImage img1 = GTWidget::getImage(overviewGraph);
     CHECK_SET_ERR(img == img1, "overview changed");
 }

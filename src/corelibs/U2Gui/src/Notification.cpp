@@ -297,14 +297,19 @@ void NotificationStack::updateOnScreenNotificationPositions() {
     int yBottomOffset = 0;
     for (Notification* notification : qAsConst(floatingNotifications)) {
         if (!notification->isVisible()) {
-            notification->show();
+            // Resolve the size and position before exposing the native window.
+            notification->ensurePolished();
+            notification->adjustSize();
         }
-        notification->raise();  // Ensure that notification window is still on top of the all windows stack.
         int height = qMax(notification->height(), TT_HEIGHT);
         QPoint newTopLeft(bottomRight.x() - TT_WIDTH, bottomRight.y() - yBottomOffset - height);
         if (newTopLeft != notification->pos()) {
             notification->move(newTopLeft);
         }
+        if (!notification->isVisible()) {
+            notification->show();
+        }
+        notification->raise();  // Keep notifications above the other windows.
         yBottomOffset += height;
     }
 }
