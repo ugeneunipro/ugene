@@ -57,6 +57,7 @@ GUI_TEST_CLASS_DEFINITION(test_0001) {
             const auto chooseDirDialog = new GTFileDialogUtils(dirPath, "", HI::GTFileDialogUtils::Choose);
             GTUtilsDialog::waitForDialog(chooseDirDialog);
             GTWidget::click(GTWidget::findWidget("addDirButton", wizard));
+            GTUtilsDialog::waitForDialogFinished(chooseDirDialog);
 
             GTUtilsWizard::clickButton(GTUtilsWizard::Next);
             GTUtilsWizard::clickButton(GTUtilsWizard::Next);
@@ -66,8 +67,10 @@ GUI_TEST_CLASS_DEFINITION(test_0001) {
 
     const GTLogTracer lt;
     GTUtilsWorkflowDesigner::openWorkflowDesigner();
-    GTUtilsDialog::waitForDialog(new WizardFiller("Filter short sequences", new FilterShortScaffoldsWizard()));
+    auto wizard = new WizardFiller("Filter short sequences", new FilterShortScaffoldsWizard());
+    GTUtilsDialog::waitForDialog(wizard);
     GTMenu::clickMainMenuItem({"Tools", "NGS data analysis", "Filter short scaffolds..."});
+    GTUtilsDialog::waitForDialogFinished(wizard);
 
     GTUtilsTaskTreeView::waitTaskFinished();
     CHECK_SET_ERR(!lt.hasErrors(), "Errors in log: " + lt.getJoinedErrorString());

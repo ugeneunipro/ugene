@@ -547,7 +547,13 @@ QList<WorkflowPortItem*> GTUtilsWorkflowDesigner::getPorts(WorkflowProcessItem* 
 QRect GTUtilsWorkflowDesigner::getItemRect(const QString& itemName) {
     // TODO: support finding items when there are several similar workers in scheme
     WorkflowProcessItem* w = getWorker(itemName);
-    QRect result = GTGraphicsItem::getGraphicsItemRect(w);
+    QRect result;
+    GTThread::runInMainThread([&] {
+        const auto views = w->scene()->views();
+        GT_CHECK(!views.isEmpty(), "Workflow scene has no view");
+        views.first()->ensureVisible(w);
+        result = GTGraphicsItem::getGraphicsItemRect(w);
+    });
     result.setTop(result.top() + verticalShift);
     return result;
 }
