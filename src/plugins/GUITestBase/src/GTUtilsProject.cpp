@@ -24,6 +24,7 @@
 #include <primitives/GTLineEdit.h>
 #include <primitives/GTMenu.h>
 #include <primitives/GTWidget.h>
+#include <utils/GTThread.h>
 
 #include <QDir>
 #include <QDragEnterEvent>
@@ -72,11 +73,16 @@ void GTUtilsProject::openFileExpectNoProject(const GUrl& path, const OpenFileSet
 }
 
 void GTUtilsProject::checkProject(const ProjectCheckType& checkType) {
-    for (int time1 = 0; time1 < 10000; time1 += GT_OP_CHECK_MILLIS) {
-        Project* project = AppContext::getProject();
-        if ((checkType == Exists && project != nullptr) ||
-            (checkType == ExistsAndEmpty && project != nullptr && project->getDocuments().isEmpty()) ||
-            (checkType == NotExists && project == nullptr)) {
+    for (int time = 0; time < 10000; time += GT_OP_CHECK_MILLIS) {
+        GTGlobals::sleep(time > 0 ? GT_OP_CHECK_MILLIS : 0);
+        bool matches = false;
+        GTThread::runInMainThread([&] {
+            Project* project = AppContext::getProject();
+            matches = (checkType == Exists && project != nullptr) ||
+                      (checkType == ExistsAndEmpty && project != nullptr && project->getDocuments().isEmpty()) ||
+                      (checkType == NotExists && project == nullptr);
+        });
+        if (matches) {
             return;
         }
     }

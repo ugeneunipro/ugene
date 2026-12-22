@@ -1528,6 +1528,7 @@ GUI_TEST_CLASS_DEFINITION(test_3318) {
     GTUtilsOptionPanelMsa::openTab(GTUtilsOptionPanelMsa::Highlighting);
     auto highlightingSchemeCombo = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(highlightingSchemeCombo, "Disagreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 6. Use the dots
     auto useDotsCheckBox = GTWidget::findCheckBox("useDots");
@@ -3517,7 +3518,9 @@ GUI_TEST_CLASS_DEFINITION(test_3710) {
 
     auto highlightingScheme = GTWidget::findComboBox("highlightingScheme");
     GTComboBox::selectItemByText(highlightingScheme, "Agreements");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTWidget::click(GTWidget::findWidget("exportHighlightning"));
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
 
     CHECK_SET_ERR(GTFile::getSize(sandBoxDir + "export_test_3710") != 0, "Exported file is empty!");
