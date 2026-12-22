@@ -44,6 +44,7 @@
 #include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QHeaderView>
+#include <QLineEdit>
 #include <QMainWindow>
 #include <QMenu>
 #include <QPushButton>
@@ -51,6 +52,7 @@
 #include <QScopedValueRollback>
 #include <QStringList>
 #include <QTableWidget>
+#include <QVBoxLayout>
 
 #include <U2Core/AnnotationSettings.h>
 #include <U2Core/AppContext.h>
@@ -60,6 +62,7 @@
 #include <U2Core/U2ObjectDbi.h>
 #include <U2Core/U2OpStatusUtils.h>
 
+#include <U2Gui/MainWindow.h>
 #include <U2Gui/Theme.h>
 #include <U2Gui/U2FileDialog.h>
 #include <U2Gui/U2FileDialogPolicy.h>
@@ -765,6 +768,21 @@ GUI_TEST_CLASS_DEFINITION(test_1940) {
     GTUtilsAnnotationsTreeView::deleteItem(hiddenAnnotation);
     CHECK_SET_ERR(panView->getLinesSettings()->numLines == initialLines - 1, "Deleting the hidden annotation changed the visible rows");
     GTUtilsSequenceView::clickAnnotationPan("misc_feature", 2);
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1963) {
+    QLineEdit* target = nullptr;
+    GTThread::runInMainThread([&target] {
+        auto window = new MWMDIWindow("MDI keyboard focus");
+        auto layout = new QVBoxLayout(window);
+        layout->addWidget(new QLineEdit(window));
+        target = new QLineEdit(window);
+        layout->addWidget(target);
+        target->setFocus();
+        AppContext::getMainWindow()->getMDIManager()->addMDIWindow(window);
+    });
+    GTKeyboardDriver::keyClick('a');
+    CHECK_SET_ERR(target->text() == "a", "Keyboard input did not reach the initial focus widget of the new MDI window");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1965) {
