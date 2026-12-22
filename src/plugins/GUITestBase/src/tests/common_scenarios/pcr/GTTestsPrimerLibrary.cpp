@@ -311,8 +311,10 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
     GTUtilsPrimerLibrary::clearLibrary();
     QMap<GTUtilsMeltingTemperature::Parameter, QString> parameters = {
         {GTUtilsMeltingTemperature::Parameter::Algorithm, "Rough"}};
-    GTUtilsDialog::waitForDialog(new MeltingTemperatureSettingsDialogFiller(parameters));
+    auto settingsDialog = new MeltingTemperatureSettingsDialogFiller(parameters);
+    GTUtilsDialog::waitForDialog(settingsDialog);
     GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Button::Temperature);
+    GTUtilsDialog::waitForDialogFinished(settingsDialog);
 
     GTUtilsPrimerLibrary::addPrimer("primer1", "AAAA");
     GTUtilsPrimerLibrary::addPrimer("primer2", "CCCC");

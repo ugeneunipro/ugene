@@ -64,8 +64,10 @@ void ImportPrimersDialogFiller::commonScenario() {
 }
 
 void ImportPrimersDialogFiller::addFile(const QString& filePath) {
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(filePath));
+    auto picker = new GTFileDialogUtils(filePath);
+    GTUtilsDialog::waitForDialog(picker);
     GTWidget::click(GTWidget::findWidget("pbAddFile", getDialog()));
+    GTUtilsDialog::waitForDialogFinished(picker);
 }
 
 void ImportPrimersDialogFiller::addObjects(const QMap<QString, QStringList>& databaseAndObjectNames) {
