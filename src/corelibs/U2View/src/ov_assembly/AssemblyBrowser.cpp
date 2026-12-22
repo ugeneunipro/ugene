@@ -65,6 +65,7 @@
 #include <U2Gui/PositionSelector.h>
 #include <U2Gui/ProjectUtils.h>
 #include <U2Gui/ProjectView.h>
+#include <U2Gui/ZoomShortcuts.h>
 
 #include <U2View/ConvertAssemblyToSamDialog.h>
 
@@ -167,6 +168,7 @@ QWidget* AssemblyBrowser::createViewWidget(QWidget* parent) {
     ui->setObjectName(objectName);
     U2OpStatusImpl os;
     if (model->hasReads(os)) {
+        setZoomShortcuts(ui, zoomInAction, zoomOutAction);
         updateOverviewTypeActions();
         showCoordsOnRulerAction->setChecked(ui->getRuler()->getShowCoordsOnRuler());
         showCoverageOnRulerAction->setChecked(ui->getRuler()->getShowCoverageOnRuler());

@@ -50,6 +50,7 @@
 #include <U2Gui/ProjectTreeController.h>
 #include <U2Gui/ProjectTreeItemSelectorDialog.h>
 #include <U2Gui/WidgetWithLocalToolbar.h>
+#include <U2Gui/ZoomShortcuts.h>
 
 #include <U2View/AnnotatedDNAView.h>
 
@@ -403,6 +404,7 @@ SplitterHeaderWidget::SplitterHeaderWidget(BioStruct3DSplitter* sp)
     GUIUtils::setThemedIcon(zoomOutAction, ":/core/images/zoom_out.png");
     zoomOutAction->setText(tr("Zoom Out"));
     connect(zoomOutAction, SIGNAL(triggered()), SLOT(sl_zoomOut()));
+    setZoomShortcuts(splitter, zoomInAction, zoomOutAction);
 
     syncLockAction = new QAction(this);
     GUIUtils::setThemedIcon(syncLockAction, ":/core/images/sync_lock.png");

@@ -33,6 +33,7 @@
 #include <U2Core/U2SafePoints.h>
 
 #include <U2Gui/GUIUtils.h>
+#include <U2Gui/ZoomShortcuts.h>
 #include <U2Gui/WidgetWithLocalToolbar.h>
 
 #include <U2View/AnnotatedDNAView.h>
@@ -54,6 +55,9 @@ DotPlotSplitter::DotPlotSplitter(AnnotatedDNAView* a)
     handAction = createAction(":dotplot/images/hand_icon.png", tr("Hand tool (<b>H</b>)"), SLOT(sl_toggleHand()));
 
     splitter = new QSplitter(Qt::Horizontal);
+    setZoomShortcuts(splitter, zoomInAction, zoomOutAction);
+    zoomInAction->setShortcuts(zoomInAction->shortcuts() << QKeySequence(Qt::Key_Plus));
+    zoomOutAction->setShortcuts(zoomOutAction->shortcuts() << QKeySequence(Qt::Key_Minus));
 
     auto wgt = new WidgetWithLocalToolbar(this);
     QLayout* l = new QVBoxLayout();
@@ -315,14 +319,10 @@ void DotPlotSplitter::updateButtonState() {
         resetZoomingAction->setEnabled(dpWidget->canZoomOut());
         handAction->setShortcut(QKeySequence());
         selAction->setShortcut(QKeySequence());
-        zoomInAction->setShortcut(QKeySequence());
-        zoomOutAction->setShortcut(QKeySequence());
         resetZoomingAction->setShortcut(QKeySequence());
     } else {
         handAction->setShortcut('H');
         selAction->setShortcut('S');
-        zoomInAction->setShortcut('+');
-        zoomOutAction->setShortcut('-');
         resetZoomingAction->setShortcut('0');
     }
 }

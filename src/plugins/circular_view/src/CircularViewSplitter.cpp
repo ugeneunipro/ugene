@@ -38,6 +38,7 @@
 #include <U2Gui/GUIUtils.h>
 #include <U2Gui/OrderedToolbar.h>
 #include <U2Gui/WidgetWithLocalToolbar.h>
+#include <U2Gui/ZoomShortcuts.h>
 
 #include "CircularView.h"
 #include "CircularViewImageExportTask.h"
@@ -55,6 +56,7 @@ CircularViewSplitter::CircularViewSplitter(AnnotatedDNAView* view)
     zoomOutAction = new QAction(tr("Zoom Out"), this);
     zoomOutAction->setIcon(QIcon(":/core/images/zoom_out.png"));
     zoomOutAction->setToolTip(tr("Zoom Out"));
+    setZoomShortcuts(this, zoomInAction, zoomOutAction);
 
     fitInViewAction = new QAction(tr("Fit To Full View"), this);
     fitInViewAction->setIcon(QIcon(":/core/images/zoom_whole.png"));

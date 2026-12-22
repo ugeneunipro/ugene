@@ -90,6 +90,7 @@
 #include "GTUtilsOptionPanelMSA.h"
 #include "GTUtilsOptionPanelSequenceView.h"
 #include "GTUtilsOptionsPanel.h"
+#include "GTUtilsPhyTree.h"
 #include "GTUtilsProject.h"
 #include "GTUtilsProjectTreeView.h"
 #include "GTUtilsSequenceView.h"
@@ -679,6 +680,69 @@ GUI_TEST_CLASS_DEFINITION(test_1919) {
     GTUtilsDialog::waitForDialog(new PopupChooser({"find_qualifier_action"}));
     GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("CDS"));
     GTMouseDriver::click(Qt::RightButton);
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1929) {
+    GTFileDialog::openFile(dataDir + "samples/CLUSTALW/COI.aln");
+    GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
+    GTUtilsMSAEditorSequenceArea::click();
+    auto editor = GTUtilsMsaEditor::getEditor();
+    int originalWidth = editor->getColumnWidth();
+    GTKeyboardDriver::keyClick('+', Qt::ControlModifier);
+    CHECK_SET_ERR(editor->getColumnWidth() > originalWidth, "Zoom in did not increase the MSA column width");
+    GTKeyboardDriver::keyClick('-', Qt::ControlModifier);
+    CHECK_SET_ERR(editor->getColumnWidth() == originalWidth, "Zoom out did not restore the MSA column width");
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1929_1) {
+    GTUtilsDialog::waitForDialog(new SequenceReadingModeSelectorDialogFiller());
+    GTUtilsProject::openFile(testDir + "_common_data/scenarios/project/multiple.fa");
+    GTUtilsSequenceView::checkSequenceViewWindowIsActive();
+    auto first = GTUtilsSequenceView::getPanViewByNumber(0);
+    auto second = GTUtilsSequenceView::getPanViewByNumber(1);
+    auto firstRange = first->getVisibleRange();
+    auto secondRange = second->getVisibleRange();
+    GTWidget::click(second->getRenderArea());
+    GTKeyboardDriver::keyClick('+', Qt::ControlModifier);
+    CHECK_SET_ERR(second->getVisibleRange().length < secondRange.length, "Zoom in did not change the focused sequence");
+    CHECK_SET_ERR(first->getVisibleRange() == firstRange, "Zoom in changed the other sequence");
+    GTKeyboardDriver::keyClick('-', Qt::ControlModifier);
+    CHECK_SET_ERR(second->getVisibleRange() == secondRange, "Zoom out did not restore the sequence range");
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1929_2) {
+    GTUtilsWorkflowDesigner::openWorkflowDesigner();
+    auto scale = GTWidget::findComboBox("wdScaleCombo");
+    GTWidget::click(GTWidget::findGraphicsView("sceneView")->viewport());
+    GTKeyboardDriver::keyClick('+', Qt::ControlModifier);
+    CHECK_SET_ERR(scale->currentText() == "125%", "Unexpected workflow scale after zoom in: " + scale->currentText());
+    GTKeyboardDriver::keyClick('-', Qt::ControlModifier);
+    CHECK_SET_ERR(scale->currentText() == "100%", "Unexpected workflow scale after zoom out: " + scale->currentText());
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1929_3) {
+    GTFileDialog::openFile(dataDir + "samples/Newick/COI.nwk");
+    GTUtilsTaskTreeView::waitTaskFinished();
+    auto tree = GTUtilsPhyTree::getTreeViewerUi();
+    GTWidget::click(tree->viewport());
+    double initialScale = tree->transform().m11();
+    GTKeyboardDriver::keyClick('+', Qt::ControlModifier);
+    CHECK_SET_ERR(tree->transform().m11() > initialScale, "Zoom in did not enlarge the tree");
+    GTKeyboardDriver::keyClick('-', Qt::ControlModifier);
+    CHECK_SET_ERR(qFuzzyCompare(tree->transform().m11(), initialScale), "Zoom out did not restore the tree scale");
+}
+
+GUI_TEST_CLASS_DEFINITION(test_1929_4) {
+    GTFileDialog::openFile(testDir + "_common_data/ugenedb/chrM.sorted.bam.ugenedb");
+    GTUtilsTaskTreeView::waitTaskFinished();
+    auto ui = GTUtilsAssemblyBrowser::getView();
+    GTUtilsAssemblyBrowser::zoomToMax();
+    GTWidget::click(GTWidget::findWidget("assembly_reads_area", ui));
+    int initialWidth = ui->getWindow()->getCellWidth();
+    GTKeyboardDriver::keyClick('-', Qt::ControlModifier);
+    CHECK_SET_ERR(ui->getWindow()->getCellWidth() < initialWidth, "Zoom out did not reduce the assembly cell width");
+    GTKeyboardDriver::keyClick('+', Qt::ControlModifier);
+    CHECK_SET_ERR(ui->getWindow()->getCellWidth() == initialWidth, "Zoom in did not restore the assembly cell width");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1940) {

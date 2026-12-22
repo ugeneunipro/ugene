@@ -27,6 +27,7 @@
 
 #include <U2Gui/GUIUtils.h>
 #include <U2Gui/PositionSelector.h>
+#include <U2Gui/ZoomShortcuts.h>
 
 #include <U2View/BaseWidthController.h>
 #include <U2View/DrawHelper.h>
@@ -490,6 +491,7 @@ void MsaEditorMultilineWgt::initWidgets() {
     layoutMultilineArea->setSizeConstraint(QLayout::SetMinAndMaxSize);
     auto multilineArea = new QWidget;
     multilineArea->setLayout(layoutMultilineArea);
+    setZoomShortcuts(multilineArea, editor->zoomInAction, editor->zoomOutAction);
     layoutMultilineArea->addWidget(scrollArea, 0, 0);
     layoutMultilineArea->addWidget(cvBar, 0, 1);
     cvBar->setStyleSheet("border: none");

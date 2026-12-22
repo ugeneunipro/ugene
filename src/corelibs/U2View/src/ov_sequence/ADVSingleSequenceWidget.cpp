@@ -46,6 +46,7 @@
 #include <U2Gui/OrderedToolbar.h>
 #include <U2Gui/PositionSelector.h>
 #include <U2Gui/RangeSelector.h>
+#include <U2Gui/ZoomShortcuts.h>
 
 #include "ADVConstants.h"
 #include "ADVSequenceObjectContext.h"
@@ -182,6 +183,7 @@ void ADVSingleSequenceWidget::init() {
     connect(panView, SIGNAL(si_centerPosition(qint64)), SLOT(sl_onLocalCenteringRequest(qint64)));
 
     zoomUseObject.setPanView(panView);
+    setZoomShortcuts(this, panView->getZoomInAction(), panView->getZoomOutAction());
 
     addSequenceView(panView);
     addSequenceView(detView, panView);
