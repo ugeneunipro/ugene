@@ -1765,12 +1765,16 @@ GUI_TEST_CLASS_DEFINITION(test_6314) {
     // 2. Rename the first sequence with some very long name (more than 150 chars)
     QString veryLongName = QString("Q").repeated(200);
     GTUtilsMSAEditorSequenceArea::renameSequence("IXI_234", veryLongName);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // 3. Save sequence and close the project
     GTUtilsDialog::waitForDialog(new SaveProjectDialogFiller(QDialogButtonBox::No));
     GTMenu::clickMainMenuItem({"File", "Save all"}, GTGlobals::UseMouse);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsProject::closeProject(true);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsProject::checkProject(GTUtilsProject::NotExists);
 
     // 4. Open the file again
     GTFileDialog::openFile(filePath);

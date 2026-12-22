@@ -275,8 +275,10 @@ void AppSettingsDialogFiller::setExternalToolsDir(const QString& dirPath) {
         GTGlobals::sleep(100);
     }
 
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dirPath, "", GTFileDialogUtils::Choose));
+    auto directoryDialog = new GTFileDialogUtils(dirPath, "", GTFileDialogUtils::Choose);
+    GTUtilsDialog::waitForDialog(directoryDialog);
     GTWidget::click(selectExToolsDirButton);
+    GTUtilsDialog::waitForDialogFinished(directoryDialog);
 }
 
 #undef GT_CLASS_NAME

@@ -370,6 +370,7 @@ GUI_TEST_CLASS_DEFINITION(test_0004) {
     GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
     GTMouseDriver::click();
     GTKeyboardDriver::keyClick(Qt::Key_F2);
+    GTUtilsDialog::waitForDialogFinished(filler);
 
     Runnable* checker = new EditAnnotationChecker("", "complement(20..40)");
     GTUtilsDialog::waitForDialog(checker);
@@ -400,6 +401,7 @@ GUI_TEST_CLASS_DEFINITION(test_0004_1) {
     GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
     GTMouseDriver::click();
     GTKeyboardDriver::keyClick(Qt::Key_F2);
+    GTUtilsDialog::waitForDialogFinished(filler);
 
     Runnable* checker = new EditAnnotationChecker("CC", "complement(20..40)");
     GTUtilsDialog::waitForDialog(checker);
@@ -430,6 +432,7 @@ GUI_TEST_CLASS_DEFINITION(test_0004_2) {
     GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
     GTMouseDriver::click();
     GTKeyboardDriver::keyClick(Qt::Key_F2);
+    GTUtilsDialog::waitForDialogFinished(filler);
 
     Runnable* checker = new EditAnnotationChecker("", "complement(20..40)");
     GTUtilsDialog::waitForDialog(checker);
