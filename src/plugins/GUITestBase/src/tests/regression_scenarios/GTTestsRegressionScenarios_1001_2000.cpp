@@ -2382,13 +2382,15 @@ GUI_TEST_CLASS_DEFINITION(test_1245) {
             CHECK_SET_ERR(index != -1, QString("item \"FASTA\" in combobox not found"));
             GTComboBox::selectItemByIndex(comboBox, index);
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(sandBoxDir, "test_1245", GTFileDialogUtils::Save));
-            GTWidget::click(GTWidget::findWidget("browseButton"));
+            auto saveDialog = new GTFileDialogUtils(sandBoxDir, "test_1245", GTFileDialogUtils::Save);
+            GTUtilsDialog::waitForDialog(saveDialog);
+            GTWidget::click(GTWidget::findWidget("browseButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(saveDialog);
 
-            auto lineEdit = GTWidget::findLineEdit("fileNameEdit");
+            auto lineEdit = GTWidget::findLineEdit("fileNameEdit", dialog);
             CHECK_SET_ERR(GTLineEdit::copyText(lineEdit).endsWith(".fa"), "Wrong extension");
 
-            GTUtilsDialog::clickButtonBox(QDialogButtonBox::Cancel);
+            GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
         }
     };
 
