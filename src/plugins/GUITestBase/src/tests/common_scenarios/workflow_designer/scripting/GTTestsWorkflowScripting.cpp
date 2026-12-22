@@ -126,6 +126,7 @@ GUI_TEST_CLASS_DEFINITION(test_0003) {
 
     GTUtilsWorkflowDesigner::setDatasetInputFile(dataDir + "samples/FASTA/human_T1.fa");
     GTWidget::click(GTAction::button("Run workflow"));
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTFileDialog::openFile(dataDir + "samples/FASTA/", "human_T1.fa.result.fa");
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
