@@ -1398,9 +1398,11 @@ GUI_TEST_CLASS_DEFINITION(test_0047) {
 GUI_TEST_CLASS_DEFINITION(test_0048) {
     //    Open murine.gb
     GTFileDialog::openFile(dataDir + "samples/Genbank/", "murine.gb");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTFileDialog::openFile(dataDir + "samples/Genbank/", "sars.gb");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     //    Use context menu on annotation in tree view
