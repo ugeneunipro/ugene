@@ -2591,8 +2591,10 @@ GUI_TEST_CLASS_DEFINITION(test_3519_2) {
         }
         void run() override {
             QWidget* dialog = GTWidget::getActiveModalWidget();
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "/sitecon_models/eukaryotic", "CLOCK.sitecon.gz"));
+            auto modelDialog = new GTFileDialogUtils(dataDir + "/sitecon_models/eukaryotic", "CLOCK.sitecon.gz");
+            GTUtilsDialog::waitForDialog(modelDialog);
             GTWidget::click(GTWidget::findWidget("pbSelectModelFile", dialog));
+            GTUtilsDialog::waitForDialogFinished(modelDialog);
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
         }

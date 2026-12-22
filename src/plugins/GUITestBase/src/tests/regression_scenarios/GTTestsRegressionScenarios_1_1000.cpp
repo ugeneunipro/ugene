@@ -2396,10 +2396,13 @@ GUI_TEST_CLASS_DEFINITION(test_0896) {
     GTUtilsWorkflowDesigner::openWorkflowDesigner();
     GTUtilsWorkflowDesigner::removeCmdlineWorkerFromPalette("SAMtools");
 
-    GTUtilsDialog::add(new GTFileDialogUtils(testDir + "_common_data/scenarios/_regression/896/_input", "SAMtools.etc"));
+    auto importDialog = new GTFileDialogUtils(testDir + "_common_data/scenarios/_regression/896/_input", "SAMtools.etc");
+    GTUtilsDialog::add(importDialog);
     GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::Discard));
     GTWidget::click(GTAction::button("AddElementWithCommandLineTool"));
+    GTUtilsDialog::waitForDialogFinished(importDialog);
     GTUtilsMdi::click(GTGlobals::Close);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTFileDialog::openFile(testDir + "_common_data/scenarios/_regression/896/_input/url_out_in_exttool.uwl");
     GTUtilsTaskTreeView::waitTaskFinished();
@@ -2412,6 +2415,7 @@ GUI_TEST_CLASS_DEFINITION(test_0896) {
     GTMouseDriver::moveTo(GTUtilsWorkflowDesigner::getItemCenter("SAMtools"));
     GTMouseDriver::click();
     GTMouseDriver::click(Qt::RightButton);
+    GTUtilsDialog::checkNoActiveWaiters();
 
     WorkflowProcessItem* samtools = GTUtilsWorkflowDesigner::getWorker("SAMtools", true);
 

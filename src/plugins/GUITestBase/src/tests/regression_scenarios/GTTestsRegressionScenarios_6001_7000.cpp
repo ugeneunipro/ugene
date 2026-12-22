@@ -4969,7 +4969,8 @@ GUI_TEST_CLASS_DEFINITION(test_6715) {
             GTUtilsDialog::waitForDialog(new GTFileDialogUtils(QFileInfo(sandBoxDir + "read_only_dir").absoluteFilePath(), "", GTFileDialogUtils::Choose, GTGlobals::UseMouse));
 
             GTWidget::click(GTWidget::findWidget("colorsDirButton", dialog));
-            GTUtilsDialog::clickButtonBox(QDialogButtonBox::Cancel);
+            GTUtilsDialog::checkNoActiveWaiters();
+            GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Cancel);
         }
     };
 

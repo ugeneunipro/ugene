@@ -644,9 +644,11 @@ void GTUtilsWorkflowDesigner::removeCmdlineWorkerFromPalette(const QString& work
         }
     }
     if (foundItem != nullptr) {
+        auto confirmation = new MessageBoxDialogFiller(QMessageBox::Ok, "", "Remove element");
+        GTUtilsDialog::waitForDialog(confirmation);
         GTUtilsDialog::waitForDialog(new PopupChooserByText({"Remove"}));
-        GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Ok, "", "Remove element"));
         GTUtilsWorkflowDesigner::clickOnPalette(workerName, Qt::RightButton);
+        GTUtilsDialog::waitForDialogFinished(confirmation);
     }
 }
 
@@ -809,6 +811,7 @@ void GTUtilsWorkflowDesigner::setDatasetInputFolder(const QString& filePath, QWi
     GTUtilsDialog::waitForDialog(ob);
 
     GTWidget::click(addDirButton);
+    GTUtilsDialog::waitForDialogFinished(ob);
 }
 
 void GTUtilsWorkflowDesigner::setDatasetInputFolders(const QStringList& dirPaths, QWidget* datasetWidget) {
