@@ -22,7 +22,6 @@
 #include "CreateObjectRelationDialogFiller.h"
 #include <primitives/GTWidget.h>
 
-#include <QApplication>
 #include <QDialogButtonBox>
 
 namespace U2 {
@@ -38,9 +37,6 @@ void CreateObjectRelationDialogFiller::commonScenario() {
     QWidget* dialog = GTWidget::getActiveModalWidget();
 
     GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
-    if (QApplication::activeModalWidget() != nullptr) {
-        GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
-    }
 }
 
 #undef GT_CLASS_NAME

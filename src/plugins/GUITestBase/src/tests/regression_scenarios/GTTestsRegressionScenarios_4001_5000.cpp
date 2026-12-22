@@ -5766,17 +5766,24 @@ GUI_TEST_CLASS_DEFINITION(test_4986) {
     GTFileDialog::openFile(dataDir + "samples/GFF/5prime_utr_intron_A20.gff");
     GTUtilsTaskTreeView::waitTaskFinished();
 
-    GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Yes));
-    GTUtilsDialog::waitForDialog(new CreateObjectRelationDialogFiller());
+    auto warningDialog = new MessageBoxDialogFiller(QMessageBox::Yes);
+    GTUtilsDialog::waitForDialog(warningDialog);
+    auto relationDialog = new CreateObjectRelationDialogFiller();
+    GTUtilsDialog::waitForDialog(relationDialog);
     GTUtilsProjectTreeView::dragAndDrop(GTUtilsProjectTreeView::findIndex("Ca20Chr1 features"), GTWidget::findWidget("render_area_NC_001363"));
+
+    GTUtilsDialog::waitForDialogFinished(relationDialog);
+    GTUtilsDialog::waitForDialogFinished(warningDialog);
 
     GTLogTracer lt;
     GTUtils::checkExportServiceIsEnabled();
-    GTUtilsDialog::waitForDialog(new ExportSequenceOfSelectedAnnotationsFiller(sandBoxDir + "test_4986.fa", ExportSequenceOfSelectedAnnotationsFiller::Fasta, ExportSequenceOfSelectedAnnotationsFiller::SaveAsSeparate));
+    auto exportDialog = new ExportSequenceOfSelectedAnnotationsFiller(sandBoxDir + "test_4986.fa", ExportSequenceOfSelectedAnnotationsFiller::Fasta, ExportSequenceOfSelectedAnnotationsFiller::SaveAsSeparate);
+    GTUtilsDialog::waitForDialog(exportDialog);
     GTUtilsDialog::waitForDialog(new PopupChooser({ADV_MENU_EXPORT, "action_export_sequence_of_selected_annotations"}));
     GTUtilsAnnotationsTreeView::callContextMenuOnItem(GTUtilsAnnotationsTreeView::findItem("5_prime_UTR_intron"));
 
-    GTThread::waitForMainThread();
+    GTUtilsDialog::waitForDialogFinished(exportDialog);
+    GTUtilsTaskTreeView::waitTaskFinished();
     CHECK_SET_ERR(lt.hasErrors(), "Expected to have errors in the log, but no errors found");
 }
 

@@ -1596,8 +1596,10 @@ GUI_TEST_CLASS_DEFINITION(test_3328) {
     FindEnzymesDialogFillerSettings settings;
     settings.clickSelectAllSuppliers = true;
     settings.clickFindAll = true;
-    GTUtilsDialog::add(new FindEnzymesDialogFiller(settings));
+    auto enzymesDialog = new FindEnzymesDialogFiller(settings);
+    GTUtilsDialog::add(enzymesDialog);
     GTWidget::click(GTWidget::findWidget("Find restriction sites_widget"));
+    GTUtilsDialog::waitForDialogFinished(enzymesDialog);
     GTUtilsTaskTreeView::checkTaskIsPresent("Auto-annotations update task");
     GTUtilsMdi::closeActiveWindow();
     GTUtilsTaskTreeView::waitTaskFinished(5000);  // Cancelled.
