@@ -304,12 +304,14 @@ GUI_TEST_CLASS_DEFINITION(test_0025) {
     DotPlotExportImageFiller::runScenario(1);
 
     GTUtilsSequenceView::selectSequenceRegion(1500, 2500);
+    GTUtilsDialog::checkNoActiveWaiters();
     DotPlotExportImageFiller::runScenario(2);
 
     GTWidget::click(GTWidget::findWidget("DotPlotWidget0"));
     DotPlotExportImageFiller::runScenario(3);
 
     GTUtilsSequenceView::selectSequenceRegion(1000, 2000);
+    GTUtilsDialog::checkNoActiveWaiters();
     DotPlotExportImageFiller::runScenario(4);
 }
 

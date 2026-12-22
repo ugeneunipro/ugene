@@ -3034,6 +3034,8 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    Expected state: there are two MSA Editors (the second one is active) and no sequence views.
     GTUtilsDialog::waitForDialog(new PopupChooserByText({"Open In", "Open new view: Multiple Alignment Editor"}));
     GTUtilsProjectTreeView::click("COI.aln", Qt::RightButton);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     msaEditorIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("COI [COI.aln]");
     CHECK_SET_ERR(!msaEditorIsVisible, "Msa editor is unexpectedly visible");
@@ -3048,7 +3050,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    Expected state: the sequecne view opens. There are two MSA Editors and one sequence view (active).
     //    5.1 document
     GTUtilsProjectTreeView::doubleClickItem("murine.gb");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");
     CHECK_SET_ERR(sequenceViewIsVisible, "Sequence view is unexpectedly not visible");
@@ -3062,7 +3064,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    5.2 sequence
     GTUtilsMdi::click(GTGlobals::Close);
     GTUtilsProjectTreeView::doubleClickItem("NC_001363");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");
     CHECK_SET_ERR(sequenceViewIsVisible, "Sequence view is unexpectedly not visible");
@@ -3076,7 +3078,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    5.3 sequence
     GTUtilsMdi::click(GTGlobals::Close);
     GTUtilsProjectTreeView::doubleClickItem("NC_001363 features");
-    GTThread::waitForMainThread();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");
     CHECK_SET_ERR(sequenceViewIsVisible, "Sequence view is unexpectedly not visible");
@@ -3091,6 +3093,7 @@ GUI_TEST_CLASS_DEFINITION(test_1300_2) {
     //    Expected state: a popup menu is shown to select a MSA Editor to show. Select the first. There are two MSA Editors (the first one is active) and one sequence view.
     GTUtilsDialog::waitForDialog(new PopupChooserByText({"Activate view: COI [COI.aln]"}));
     GTUtilsProjectTreeView::doubleClickItem("COI");
+    GTUtilsDialog::checkNoActiveWaiters();
     GTThread::waitForMainThread();
 
     sequenceViewIsVisible = GTUtilsMdi::isAnyPartOfWindowVisible("NC_001363 [murine.gb]");

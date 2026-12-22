@@ -24,6 +24,7 @@
 #include <drivers/GTKeyboardDriver.h>
 #include <drivers/GTMouseDriver.h>
 #include <primitives/GTAction.h>
+#include <primitives/GTCheckBox.h>
 #include <primitives/GTComboBox.h>
 #include <primitives/GTMenu.h>
 #include <primitives/GTSpinBox.h>
@@ -811,16 +812,11 @@ GUI_TEST_CLASS_DEFINITION(test_0015) {
             }
 
             // 4. Check sequences Montana_montana, Zychia_baranovi
-            const QPoint p = dialog->mapToGlobal(table->geometry().topRight() + QPoint(-2, 2));
-            GTMouseDriver::moveTo(p);
-            GTMouseDriver::doubleClick();
-
             const QStringList list = {"Zychia_baranovi", "Montana_montana"};
             for (int i = 0; i < table->rowCount(); i++) {
-                GTKeyboardDriver::keyClick(Qt::Key_Down);
                 auto box = qobject_cast<QCheckBox*>(table->cellWidget(i, 0));
                 if (list.contains(box->text())) {
-                    GTKeyboardDriver::keyClick(Qt::Key_Space);
+                    GTCheckBox::setChecked(box, true);
                 }
             }
 

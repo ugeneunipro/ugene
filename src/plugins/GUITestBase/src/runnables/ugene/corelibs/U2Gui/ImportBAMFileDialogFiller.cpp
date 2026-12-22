@@ -56,8 +56,10 @@ ImportBAMFileFiller::ImportBAMFileFiller(CustomScenario* _c)
 void ImportBAMFileFiller::commonScenario() {
     QWidget* dialog = GTWidget::getActiveModalWidget();
     if (!referenceFolderPath.isEmpty()) {
-        GTUtilsDialog::waitForDialog(new GTFileDialogUtils(referenceFolderPath, referenceFileName));
+        auto fileDialog = new GTFileDialogUtils(referenceFolderPath, referenceFileName);
+        GTUtilsDialog::waitForDialog(fileDialog);
         GTWidget::click(GTWidget::findWidget("refUrlButton", dialog));
+        GTUtilsDialog::waitForDialogFinished(fileDialog);
     }
 
     if (!destinationUrl.isEmpty()) {
@@ -66,7 +68,7 @@ void ImportBAMFileFiller::commonScenario() {
 
     auto importUnmapped = GTWidget::findCheckBox("importUnmappedBox", dialog);
     if (importUnmapped->isChecked() != importUnmappedReads) {
-        GTCheckBox::setChecked(importUnmapped, importUnmapped);
+        GTCheckBox::setChecked(importUnmapped, importUnmappedReads);
     }
 
     if (deselectAll) {
