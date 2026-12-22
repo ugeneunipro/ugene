@@ -74,19 +74,20 @@ void GenomeAlignerFindTask::run() {
         alignContext->readShortReadsWait.wait(mLocker.mutex());
     }
 
-    QReadLocker locker(&alignContext->indexLock);
+    QWriteLocker locker(&alignContext->indexLock);
+    indexLoadingFinished = true;
     alignContext->needIndex = false;
-    alignContext->loadIndexTaskWait.wakeOne();
+    alignContext->loadIndexTaskWait.wakeAll();
 }
 
 void LoadIndexTask::run() {
     QWriteLocker locker(&alignContext->indexLock);
     while (true) {
-        CHECK(!isCanceled(), );
-        if (!alignContext->needIndex) {
-            alignContext->loadIndexTaskWait.wait(&alignContext->indexLock);
+        while (!alignContext->needIndex && !findTask->indexLoadingFinished && !isCanceled()) {
+            // Cancellation may not be accompanied by an index request.
+            alignContext->loadIndexTaskWait.wait(&alignContext->indexLock, 100);
         }
-        CHECK(alignContext->needIndex, );
+        CHECK(!isCanceled() && !findTask->indexLoadingFinished, );
 
         taskLog.trace(QString("Going to load index part %1").arg(part + 1));
         if (!index->loadPart(part)) {
