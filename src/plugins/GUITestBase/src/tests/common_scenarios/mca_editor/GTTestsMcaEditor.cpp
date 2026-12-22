@@ -708,6 +708,7 @@ GUI_TEST_CLASS_DEFINITION(test_0008) {
             GTUtilsDialog::waitForDialog(ob);
 
             GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            GTUtilsDialog::waitForDialogFinished(ob);
 
             // 4. Uncheck "Add to project" option
             GTCheckBox::setChecked("addToProjectCheckbox", false);
@@ -719,10 +720,12 @@ GUI_TEST_CLASS_DEFINITION(test_0008) {
             GTUtilsTaskTreeView::waitTaskFinished();
             QStringList path;
             path << sandBoxDir + "Sanger";
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(path));
+            auto outputDialog = new GTFileDialogUtils_list(path);
+            GTUtilsDialog::waitForDialog(outputDialog);
 
             // 7.Push Save
             GTWidget::click(GTWidget::findToolButton("setOutputButton"));
+            GTUtilsDialog::waitForDialogFinished(outputDialog);
 
             // Expected state : "Result alignment" is filled <path> / Sanger.ugenedb
             output = GTLineEdit::getText("outputLineEdit");

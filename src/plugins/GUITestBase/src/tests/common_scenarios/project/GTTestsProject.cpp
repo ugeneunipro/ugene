@@ -410,10 +410,13 @@ GUI_TEST_CLASS_DEFINITION(test_0025) {
 
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(true, "<auto>", "misc_feature", "complement(1.. 20)"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::No));
 
     GTMenu::clickMainMenuItem({"File", "Close project"});
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
 }
 

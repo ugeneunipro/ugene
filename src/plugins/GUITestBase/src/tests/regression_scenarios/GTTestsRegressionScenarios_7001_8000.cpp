@@ -478,14 +478,18 @@ GUI_TEST_CLASS_DEFINITION(test_7125) {
     };
 
     GTFileDialog::openFile(dataDir + "samples/CLUSTALW/ty3.aln.gz");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
     GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(new SaveSettingsScenario));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTFileDialog::openFile(dataDir + "samples/CLUSTALW/COI.aln");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
     GTUtilsDialog::waitForDialog(new BuildTreeDialogFillerPhyML(false));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::checkNoActiveWaiters();
 
     GTUtilsTask::cancelAllTasks();  // Cancel the long-running tasks.
 }

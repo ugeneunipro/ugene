@@ -294,6 +294,7 @@ GUI_TEST_CLASS_DEFINITION(test_0006) {
     GTUtilsDialog::waitForDialog(new PrimersDetailsDialogFiller());
     GTMouseDriver::moveTo(GTUtilsPcr::getDetailsPoint());
     GTMouseDriver::click();
+    GTUtilsDialog::checkNoActiveWaiters();
 
     // 6. Remove the last character of the forward primer.
     GTUtilsPcr::setPrimer(U2Strand::Direct, "AGACTCTTTCGTCTCACGCACTTCGCTGAT");

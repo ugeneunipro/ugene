@@ -1137,16 +1137,22 @@ GUI_TEST_CLASS_DEFINITION(test_4124) {
             auto methodNamesBox = GTWidget::findComboBox("methodNamesBox", dialog);
             GTComboBox::selectItemByText(methodNamesBox, "UGENE Genome Aligner");
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa"));
+            auto referenceDialog = new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa");
+            GTUtilsDialog::waitForDialog(referenceDialog);
             auto addRefButton = GTWidget::findWidget("addRefButton", dialog);
             GTWidget::click(addRefButton);
+            GTUtilsDialog::waitForDialogFinished(referenceDialog);
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa"));
+            auto readsDialog = new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa");
+            GTUtilsDialog::waitForDialog(readsDialog);
             auto addShortreadsButton = GTWidget::findWidget("addShortreadsButton", dialog);
             GTWidget::click(addShortreadsButton);
+            GTUtilsDialog::waitForDialogFinished(readsDialog);
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(sandBoxDir, "out.ugenedb", GTFileDialogUtils::Save));
+            auto resultDialog = new GTFileDialogUtils(sandBoxDir, "out.ugenedb", GTFileDialogUtils::Save);
+            GTUtilsDialog::waitForDialog(resultDialog);
             GTWidget::click(GTWidget::findWidget("setResultFileNameButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(resultDialog);
 
             auto check = GTWidget::findCheckBox("firstMatchBox");
             GTCheckBox::setChecked(check, false);

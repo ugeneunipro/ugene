@@ -149,6 +149,8 @@ GUI_TEST_CLASS_DEFINITION(test_0002) {
         false);
     GTUtilsDialog::add(filler);
     GTMouseDriver::click(Qt::RightButton);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 5. Open file _common_data/scenarios/sandbox/exp2.aln
     // Expected state: multiple alignment view with NC_001363 sequence has been opened

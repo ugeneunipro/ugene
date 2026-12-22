@@ -285,6 +285,8 @@ GUI_TEST_CLASS_DEFINITION(test_1015_1) {
     GTTaskBlocker calculation("Searching repeats");
     GTUtilsDialog::waitForDialog(new DotPlotFiller(30, 50));
     GTWidget::click(GTWidget::findWidget("build_dotplot_action_widget"));
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTask::waitTaskStart("Searching repeats");
 
     GTUtilsMdi::click(GTGlobals::Close);
     // GTUtilsMdi::click(GTGlobals::Minimize);
@@ -1128,6 +1130,8 @@ GUI_TEST_CLASS_DEFINITION(test_1068) {
     GTUtilsWorkflowDesigner::openWorkflowDesigner();
     GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/scenarios/_regression/1068/Oppa.uwl"));
     GTWidget::click(GTAction::button("Load workflow"));
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    Expected state: Workflow was not loaded. Error in log
     CHECK_SET_ERR(lt.hasErrors(), "Expected to have errors in the log, but no errors found");
 }
