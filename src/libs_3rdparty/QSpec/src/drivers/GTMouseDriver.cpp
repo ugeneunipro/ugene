@@ -22,7 +22,9 @@
 #include <utils/GTThread.h>
 
 #include <QApplication>
+#include <QDrag>
 #include <QScreen>
+#include <QWidget>
 
 #include "GTMouseDriver.h"
 #include "GTQtInputDriver.h"
@@ -67,15 +69,32 @@ bool GTMouseDriver::dragAndDrop(const QPoint& start, const QPoint& end) {
 
     DRIVER_CHECK(moveTo(end), QString("Mouse was not moved to the end point (%1, %2)").arg(end.x()).arg(end.y()));
 
-#ifndef Q_OS_WIN
     GTThread::waitForMainThread();
-    GTGlobals::sleep(500);  // Do extra wait before the release. Otherwise, the method is not stable on Linux.
-#endif
+    // Let the native drag loop observe the pressed button before releasing it.
+    // Windows initializes its OLE drag button state on the first drag callback.
+    GTGlobals::sleep(500);
 
-    // Windows runs an OLE drag loop while the button is held. Release it before
-    // waiting for a queued Qt callback, which that native loop may not dispatch.
     DRIVER_CHECK(release(), "Mouse button was not released");
     GTThread::waitForMainThread();
+#ifdef Q_OS_WIN
+    // Queued Qt callbacks can run inside the OLE loop. Their completion alone
+    // does not mean that the drag has returned: wait for Qt to dispose of QDrag
+    // before a subsequent test action (or cleanup) destroys the source view.
+    bool dragPending = true;
+    for (int time = 0; time < GT_OP_WAIT_MILLIS && dragPending; time += GT_OP_CHECK_MILLIS) {
+        GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+        GTThread::runInMainThread([&] {
+            dragPending = false;
+            for (auto window : QApplication::topLevelWidgets()) {
+                if (window->findChild<QDrag*>() != nullptr) {
+                    dragPending = true;
+                    break;
+                }
+            }
+        });
+    }
+    DRIVER_CHECK(!dragPending, "Native drag did not finish after releasing the mouse button");
+#endif
     return true;
 }
 
