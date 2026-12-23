@@ -4115,6 +4115,7 @@ GUI_TEST_CLASS_DEFINITION(test_1434_1) {
     GTLineEdit::setText(GTWidget::findLineEdit("editEnd"), "1000");
 
     // Expected state : 1 pattern is found
+    GTUtilsTaskTreeView::waitTaskFinished();
     auto resultLabel = GTWidget::findLabel("resultLabel");
     CHECK_SET_ERR(resultLabel->text() == "Results: 1/1", "Unexpected find algorithm result count");
 }
