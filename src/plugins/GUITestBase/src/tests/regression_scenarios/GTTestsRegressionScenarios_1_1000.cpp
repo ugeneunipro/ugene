@@ -1553,18 +1553,22 @@ GUI_TEST_CLASS_DEFINITION(test_0807) {
     GTUtilsWorkflowDesigner::openWorkflowDesigner();
     GTUtilsWorkflowDesigner::removeCmdlineWorkerFromPalette("somename");
 
-    GTUtilsDialog::waitForDialog(new GTFileDialogUtils(somenameEtcFile));
+    auto picker = new GTFileDialogUtils(somenameEtcFile);
+    GTUtilsDialog::waitForDialog(picker);
     GTWidget::click(GTAction::button("AddElementWithCommandLineTool"));
+    GTUtilsDialog::waitForDialogFinished(picker);
 
     CreateElementWithCommandLineToolFiller::ElementWithCommandLineSettings settings;
     settings.tool = "bedtools";
     settings.command = "testtest $in";
-    GTUtilsDialog::waitForDialog(new CreateElementWithCommandLineToolFiller(settings));
+    auto wizard = new CreateElementWithCommandLineToolFiller(settings);
+    GTUtilsDialog::waitForDialog(wizard);
 
     GTUtilsDialog::waitForDialog(new PopupChooser({"editConfiguration"}));
     GTMouseDriver::moveTo(GTUtilsWorkflowDesigner::getItemCenter("somename"));
     GTMouseDriver::click();
     GTMouseDriver::click(Qt::RightButton);
+    GTUtilsDialog::waitForDialogFinished(wizard);
 
     class ResetAndApplyScenario : public CustomScenario {
     public:
@@ -1577,8 +1581,10 @@ GUI_TEST_CLASS_DEFINITION(test_0807) {
             GTWidget::click(nextButton);
             GTWidget::click(nextButton);
             GTWidget::click(nextButton);
-            GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Reset));
+            auto resetWarning = new MessageBoxDialogFiller(QMessageBox::Reset);
+            GTUtilsDialog::waitForDialog(resetWarning);
             GTWidget::click(GTWidget::findButtonByText("Finish"));
+            GTUtilsDialog::waitForDialogFinished(resetWarning);
 
             // Same wizard is shown now. The first page is opened.
             nextButton = GTWidget::findWidget("__qt__passive_wizardbutton1");
@@ -1589,8 +1595,10 @@ GUI_TEST_CLASS_DEFINITION(test_0807) {
             GTWidget::click(nextButton);
             GTWidget::click(nextButton);
             GTWidget::click(nextButton);
-            GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Apply));
+            auto applyWarning = new MessageBoxDialogFiller(QMessageBox::Apply);
+            GTUtilsDialog::waitForDialog(applyWarning);
             GTWidget::click(GTWidget::findButtonByText("Finish"));
+            GTUtilsDialog::waitForDialogFinished(applyWarning);
         }
     };
     GTUtilsDialog::waitForDialog(new CreateElementWithCommandLineToolFiller(new ResetAndApplyScenario()));
