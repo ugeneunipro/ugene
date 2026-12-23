@@ -654,10 +654,14 @@ GUI_TEST_CLASS_DEFINITION(test_7154) {
     // 2. Create annotation #1
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(false, "grpA", "annA", "complement(10.. 20)"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 3. Create annotations #2
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(false, "grpB", "annB", "complement(30.. 40)"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 7. Drag&drop annotation #1 to group #2
     QTreeWidgetItem* annA = GTUtilsAnnotationsTreeView::findItem("annA");
