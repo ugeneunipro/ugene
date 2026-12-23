@@ -1559,13 +1559,16 @@ GUI_TEST_CLASS_DEFINITION(test_2293) {
             auto ob = new GTFileDialogUtils(dataDir + "samples/FASTA/", "human_T1.fa");
             GTUtilsDialog::waitForDialog(ob);
             GTWidget::click(GTWidget::findWidget("addRefButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(ob);
 
             auto box = GTWidget::findDialogButtonBox("buttonBox", dialog);
 
-            GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller("No"));
+            auto warning = new MessageBoxDialogFiller("No");
+            GTUtilsDialog::waitForDialog(warning);
             QPushButton* okButton = box->button(QDialogButtonBox::Ok);
             CHECK_SET_ERR(okButton != nullptr, "ok button is NULL");
             GTWidget::click(okButton);
+            GTUtilsDialog::waitForDialogFinished(warning);
 
             QPushButton* cancelButton = box->button(QDialogButtonBox::Cancel);
             CHECK_SET_ERR(cancelButton != nullptr, "Cancel button is NULL");
@@ -1819,6 +1822,7 @@ GUI_TEST_CLASS_DEFINITION(test_2351) {
             GTToolbar::getWidgetForActionObjectName(
                 GTToolbar::getToolbar(MWTOOLBAR_MAIN),
                 ACTION_PROJECTSUPPORT__NEW_PROJECT));
+        GTUtilsDialog::checkNoActiveWaiters();
     }
 }
 
@@ -2987,6 +2991,18 @@ GUI_TEST_CLASS_DEFINITION(test_2565) {
     CHECK_SET_ERR(GTUtilsOptionPanelSequenceView::checkResultsText("Results: -/0"), "Results string does not match");
 }
 
+static void waitForFindPatternFocus() {
+    auto patternInputLine = GTWidget::findPlainTextEdit("textPattern");
+    bool focused = false;
+    for (int time = 0; time < GT_OP_WAIT_MILLIS && !focused; time += GT_OP_CHECK_MILLIS) {
+        GTThread::runInMainThread([&] { focused = patternInputLine->hasFocus(); });
+        if (!focused) {
+            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+        }
+    }
+    CHECK_SET_ERR(focused, "Focus is not on FindPattern widget");
+}
+
 GUI_TEST_CLASS_DEFINITION(test_2566) {
     // 1. Open "samples/Genbank/murine.gb".
     GTLogTracer lt;
@@ -2997,16 +3013,7 @@ GUI_TEST_CLASS_DEFINITION(test_2566) {
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
 
     // 3. Enter the pattern: GCTAGCTTAAGTAACGCCAC
-    auto patternInputLine = GTWidget::findPlainTextEdit("textPattern");
-    bool focused = false;
-    for (int time = 0; time < GT_OP_WAIT_MILLIS && !focused; time += GT_OP_CHECK_MILLIS) {
-        GTThread::runInMainThread([&] { focused = patternInputLine->hasFocus(); });
-        if (!focused) {
-            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
-        }
-    }
-    CHECK_SET_ERR(focused, "Focus is not on FindPattern widget");
-
+    waitForFindPatternFocus();
     GTKeyboardDriver::keySequence("GCTAGCTTAAGTAACGCCAC");
 
     // 4. Choose the algorithm: Substitute.
@@ -3037,9 +3044,7 @@ GUI_TEST_CLASS_DEFINITION(test_2567) {
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
 
     // 3. Enter the pattern: GCTAGCTTAAGTAACGCCAC
-    QWidget* patternInputLine = QApplication::focusWidget();
-    CHECK_SET_ERR(patternInputLine != nullptr && patternInputLine->objectName() == "textPattern", "Focus is not on FindPattern widget");
-
+    waitForFindPatternFocus();
     GTKeyboardDriver::keySequence("GCTAGCTTAAGTAACGCCAC");
 
     // 4. Choose the algorithm: Substitute.
@@ -4609,8 +4614,10 @@ GUI_TEST_CLASS_DEFINITION(test_2899) {
                 GTUtilsWizard::clickButton(GTUtilsWizard::Back);
             }
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/bowtie2/index/human_T1_cutted.2.bt2"));
+            auto picker = new GTFileDialogUtils(testDir + "_common_data/bowtie2/index/human_T1_cutted.2.bt2");
+            GTUtilsDialog::waitForDialog(picker);
             GTWidget::click(GTWidget::findButtonByText("Select\nbowtie index file", dialog));
+            GTUtilsDialog::waitForDialogFinished(picker);
             //    Expected state: index is set if it is valid (file has valid extension), no crash
             bool basename = GTUtilsWizard::getParameter("Bowtie index basename").toString() == "human_T1_cutted";
             bool dir = GTUtilsWizard::getParameter("Bowtie index folder").toString().contains("_common_data/bowtie2/index");

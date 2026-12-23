@@ -169,8 +169,10 @@ GUI_TEST_CLASS_DEFINITION(test_0004) {
         GTUtilsPrimerLibrary::openLibrary();
         AddPrimerDialogFiller::Parameters parameters;
         parameters.primer = "AAAAAAAAAAAAAA";
-        GTUtilsDialog::waitForDialog(new AddPrimerDialogFiller(parameters));
+        auto addDialog = new AddPrimerDialogFiller(parameters);
+        GTUtilsDialog::waitForDialog(addDialog);
         GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Add);
+        GTUtilsDialog::waitForDialogFinished(addDialog);
         GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Close);
     }
 
@@ -205,8 +207,10 @@ GUI_TEST_CLASS_DEFINITION(test_0005) {
     for (int i = 0; i < 3; i++) {
         AddPrimerDialogFiller::Parameters parameters;
         parameters.primer = "AAAAAAAAAAAAAA";
-        GTUtilsDialog::waitForDialog(new AddPrimerDialogFiller(parameters));
+        auto addDialog = new AddPrimerDialogFiller(parameters);
+        GTUtilsDialog::waitForDialog(addDialog);
         GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Add);
+        GTUtilsDialog::waitForDialogFinished(addDialog);
     }
     int lastPrimer = GTUtilsPrimerLibrary::librarySize() - 1;
 
@@ -311,8 +315,10 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
     GTUtilsPrimerLibrary::clearLibrary();
     QMap<GTUtilsMeltingTemperature::Parameter, QString> parameters = {
         {GTUtilsMeltingTemperature::Parameter::Algorithm, "Rough"}};
-    GTUtilsDialog::waitForDialog(new MeltingTemperatureSettingsDialogFiller(parameters));
+    auto settingsDialog = new MeltingTemperatureSettingsDialogFiller(parameters);
+    GTUtilsDialog::waitForDialog(settingsDialog);
     GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Button::Temperature);
+    GTUtilsDialog::waitForDialogFinished(settingsDialog);
 
     GTUtilsPrimerLibrary::addPrimer("primer1", "AAAA");
     GTUtilsPrimerLibrary::addPrimer("primer2", "CCCC");
@@ -537,8 +543,11 @@ GUI_TEST_CLASS_DEFINITION(test_0016) {
         }
     };
 
-    GTUtilsDialog::waitForDialog(new ImportPrimersDialogFiller(new ImportFromSeveralFiles));
+    auto importDialog = new ImportPrimersDialogFiller(new ImportFromSeveralFiles);
+    GTUtilsDialog::waitForDialog(importDialog);
     GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Import);
+    GTUtilsDialog::waitForDialogFinished(importDialog);
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     const int librarySize = GTUtilsPrimerLibrary::librarySize();
     CHECK_SET_ERR(2 == librarySize, QString("An unexpected library size: expect %1, got %2").arg(2).arg(librarySize));

@@ -116,8 +116,10 @@ GUI_TEST_CLASS_DEFINITION(test_0001) {
                 }
                 reads << ("sanger_" + num + ".ab1");
             }
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(testDir + "_common_data/sanger/", reads));
+            auto picker = new GTFileDialogUtils_list(testDir + "_common_data/sanger/", reads);
+            GTUtilsDialog::waitForDialog(picker);
             GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            GTUtilsDialog::waitForDialogFinished(picker);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);

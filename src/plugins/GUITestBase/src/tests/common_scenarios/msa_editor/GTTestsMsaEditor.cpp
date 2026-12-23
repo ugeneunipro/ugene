@@ -1506,8 +1506,10 @@ GUI_TEST_CLASS_DEFINITION(test_0025) {
     QString initialFont = msaEditor->getFont().toString();
 
     // Click "change font button" on the toolbar.
-    GTUtilsDialog::waitForDialog(new FontDialogFiller());
+    auto fontDialog = new FontDialogFiller();
+    GTUtilsDialog::waitForDialog(fontDialog);
     GTWidget::click(GTAction::button("Change Font"));
+    GTUtilsDialog::waitForDialogFinished(fontDialog);
 
     // Check that the font was changed and is not equal to the initial.
     QString currentFont = msaEditor->getFont().toString();

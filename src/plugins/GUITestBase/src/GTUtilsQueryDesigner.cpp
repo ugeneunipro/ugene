@@ -148,18 +148,21 @@ int GTUtilsQueryDesigner::getItemBottom(const QString& itemName) {
 
 QRect GTUtilsQueryDesigner::getItemRect(const QString& itemName) {
     auto sceneView = GTWidget::findGraphicsView("sceneView");
-    QList<QGraphicsItem*> items = sceneView->items();
-
-    for (QGraphicsItem* it : qAsConst(items)) {
-        QGraphicsObject* itObj = it->toGraphicsObject();
-        if (auto textItemO = qobject_cast<QGraphicsTextItem*>(itObj)) {
-            QString text = textItemO->toPlainText();
-            if (text.contains(itemName)) {
-                return GTGraphicsItem::getGraphicsItemRect(it->parentItem());
+    QRect rect;
+    GTThread::runInMainThread([&] {
+        const auto items = sceneView->items();
+        for (auto item : items) {
+            auto text = qobject_cast<QGraphicsTextItem*>(item->toGraphicsObject());
+            if (text != nullptr && text->toPlainText().contains(itemName) && item->parentItem() != nullptr) {
+                auto element = item->parentItem();
+                sceneView->ensureVisible(element);
+                rect = GTGraphicsItem::getGraphicsItemRect(element);
+                return;
             }
         }
-    }
-    FAIL("Item not found: " + itemName, {});
+    });
+    GT_CHECK_RESULT(rect.isValid(), "Item not found: " + itemName, {});
+    return rect;
 }
 
 #undef GT_CLASS_NAME

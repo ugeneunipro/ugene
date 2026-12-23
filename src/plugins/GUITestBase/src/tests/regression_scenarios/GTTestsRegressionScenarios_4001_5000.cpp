@@ -1005,8 +1005,7 @@ GUI_TEST_CLASS_DEFINITION(test_4116) {
             CHECK_SET_ERR(!okButton->isEnabled(), "Export button is unexpectedly enabled");
 
             // 3. Add human_T1.fa.
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa"));
-            GTWidget::click(GTWidget::findButtonByText("Add file(s)", dialog));
+            ImportPrimersDialogFiller::addFile(dataDir + "samples/FASTA/human_T1.fa");
 
             // 4. Click the added item.
             const QString filePath = QDir::cleanPath(QFileInfo(dataDir + "samples/FASTA/human_T1.fa").absoluteFilePath());
@@ -2022,16 +2021,22 @@ GUI_TEST_CLASS_DEFINITION(test_4244) {
 
     GTUtilsDialog::add(new CreateAnnotationWidgetFiller(new Scenario()));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
+
+    GTUtilsAnnotationsTreeView::selectItems({GTUtilsAnnotationsTreeView::findItem("name")});
 
     GTUtilsDialog::add(new PopupChooser({ADV_MENU_EXPORT, "action_export_annotations"}));
     GTUtilsDialog::add(new ExportAnnotationsFiller(sandBoxDir + "test_4244", ExportAnnotationsFiller::gff));
-    GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("name"));
-    GTMouseDriver::click(Qt::RightButton);
+    GTUtilsAnnotationsTreeView::callContextMenuOnItem("name");
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTUtilsDialog::add(new PopupChooser({ADV_MENU_EXPORT, "action_export_annotations"}));
     GTUtilsDialog::add(new ExportAnnotationsFiller(sandBoxDir + "test_4244.gb", ExportAnnotationsFiller::genbank));
-    GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("name"));
-    GTMouseDriver::click(Qt::RightButton);
+    GTUtilsAnnotationsTreeView::callContextMenuOnItem("name");
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTFileDialog::openFile(sandBoxDir + "test_4244.gb");
     GTUtilsTaskTreeView::waitTaskFinished();
@@ -3342,6 +3347,18 @@ GUI_TEST_CLASS_DEFINITION(test_4587) {
     CHECK_SET_ERR(!lt.hasErrors(), "Errors in log: " + lt.getJoinedErrorString());
 }
 
+static void selectBlastDbCmdFiles(QWidget* dialog, const QString& dbPath, const QString& outputPath) {
+    auto databaseDialog = new GTFileDialogUtils(dbPath);
+    GTUtilsDialog::waitForDialog(databaseDialog);
+    GTWidget::click(GTWidget::findWidget("selectDatabasePushButton", dialog));
+    GTUtilsDialog::waitForDialogFinished(databaseDialog);
+
+    auto outputDialog = new GTFileDialogUtils(outputPath, GTGlobals::UseMouse, GTFileDialogUtils::Save);
+    GTUtilsDialog::waitForDialog(outputDialog);
+    GTWidget::click(GTWidget::findWidget("browseOutputButton", dialog));
+    GTUtilsDialog::waitForDialogFinished(outputDialog);
+}
+
 GUI_TEST_CLASS_DEFINITION(test_4588) {
     GTFileDialog::openFile(testDir + "_common_data/scenarios/_regression/4588/4588.gb");
     GTUtilsTaskTreeView::waitTaskFinished();
@@ -3357,11 +3374,7 @@ GUI_TEST_CLASS_DEFINITION(test_4588) {
         void run() override {
             QWidget* dialog = GTWidget::getActiveModalWidget();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dbPath));
-            GTWidget::click(GTWidget::findWidget("selectDatabasePushButton", dialog));
-
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(outputPath, GTGlobals::UseMouse, GTFileDialogUtils::Save));
-            GTWidget::click(GTWidget::findWidget("browseOutputButton", dialog));
+            selectBlastDbCmdFiles(dialog, dbPath, outputPath);
 
             auto buttonBox = GTWidget::findDialogButtonBox("buttonBox", dialog);
             GTWidget::click(buttonBox->button(QDialogButtonBox::Ok));
@@ -3401,11 +3414,7 @@ GUI_TEST_CLASS_DEFINITION(test_4588_1) {
         void run() override {
             QWidget* dialog = GTWidget::getActiveModalWidget();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dbPath));
-            GTWidget::click(GTWidget::findWidget("selectDatabasePushButton", dialog));
-
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(outputPath, GTGlobals::UseMouse, GTFileDialogUtils::Save));
-            GTWidget::click(GTWidget::findWidget("browseOutputButton", dialog));
+            selectBlastDbCmdFiles(dialog, dbPath, outputPath);
 
             auto buttonBox = GTWidget::findDialogButtonBox("buttonBox", dialog);
             GTWidget::click(buttonBox->button(QDialogButtonBox::Ok));
@@ -3441,10 +3450,7 @@ GUI_TEST_CLASS_DEFINITION(test_4588_2) {
         void run() override {
             QWidget* w = GTWidget::getActiveModalWidget();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dbPath));
-            GTWidget::click(GTWidget::findWidget("selectDatabasePushButton", w));
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(outputPath, GTGlobals::UseMouse, GTFileDialogUtils::Save));
-            GTWidget::click(GTWidget::findWidget("browseOutputButton", w));
+            selectBlastDbCmdFiles(w, dbPath, outputPath);
 
             GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller(QMessageBox::Ok));
             GTUtilsDialog::clickButtonBox(w, QDialogButtonBox::Ok);

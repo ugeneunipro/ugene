@@ -6283,8 +6283,10 @@ GUI_TEST_CLASS_DEFINITION(test_6926) {
 
             GTWidget::click(GTWidget::findWidget("ArrowHeader_Custom tools"));
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/workflow/custom tools configs/my_custom_tool.xml"));
+            auto picker = new GTFileDialogUtils(testDir + "_common_data/workflow/custom tools configs/my_custom_tool.xml");
+            GTUtilsDialog::waitForDialog(picker);
             GTWidget::click(GTWidget::findWidget("pbImport"));
+            GTUtilsDialog::waitForDialogFinished(picker);
 
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
         }

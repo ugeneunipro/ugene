@@ -1151,6 +1151,8 @@ GUI_TEST_CLASS_DEFINITION(test_0038) {
     ExportSequenceImage::Settings s = ExportSequenceImage::Settings(ExportSequenceImage::ZoomedView, U2Region(1, 1000));
     GTUtilsDialog::waitForDialog(new ExportSequenceImage(sandBoxDir + "seq_view_test_0037_1_1.png", s));
     GTWidget::click(exportButton);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTFile::checkFileExists(sandBoxDir + "seq_view_test_0037_1_1.png");
 
     //    s.type = ExportSequenceImage::DetailsView;
@@ -1398,9 +1400,11 @@ GUI_TEST_CLASS_DEFINITION(test_0047) {
 GUI_TEST_CLASS_DEFINITION(test_0048) {
     //    Open murine.gb
     GTFileDialog::openFile(dataDir + "samples/Genbank/", "murine.gb");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     GTFileDialog::openFile(dataDir + "samples/Genbank/", "sars.gb");
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTUtilsSequenceView::checkSequenceViewWindowIsActive();
 
     //    Use context menu on annotation in tree view
@@ -2421,8 +2425,10 @@ GUI_TEST_CLASS_DEFINITION(test_0081) {
         void run() override {
             QWidget* dialog = GTWidget::getActiveModalWidget();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/enzymes/all_possible_types.bairoch"));
+            auto picker = new GTFileDialogUtils(testDir + "_common_data/enzymes/all_possible_types.bairoch");
+            GTUtilsDialog::waitForDialog(picker);
             GTWidget::click(GTWidget::findWidget("enzymesFileButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(picker);
 
             auto tree = GTWidget::findTreeWidget("tree", dialog);
             auto items = GTTreeWidget::getItems(tree);

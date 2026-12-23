@@ -495,6 +495,7 @@ GUI_TEST_CLASS_DEFINITION(test_0012) {
 
     auto w0 = GTWidget::findWidget("ADV_single_sequence_widget_0");
     GTWidget::click(w0);
+    GTUtilsTaskTreeView::waitTaskFinished();
     QString s = QString("<table cellspacing=5>"
                         "<tr><td>Length: </td><td>70 </td></tr>"
                         "</table>");
@@ -502,6 +503,7 @@ GUI_TEST_CLASS_DEFINITION(test_0012) {
 
     auto w1 = GTWidget::findWidget("ADV_single_sequence_widget_1");
     GTWidget::click(w1);
+    GTUtilsTaskTreeView::waitTaskFinished();
     s = QString("<table cellspacing=5>"
                 "<tr><td>Length: </td><td>70 nt</td></tr>"
                 "<tr><td>GC content: </td><td>49.29%</td></tr>" +
@@ -523,6 +525,7 @@ GUI_TEST_CLASS_DEFINITION(test_0012) {
 
     auto w2 = GTWidget::findWidget("ADV_single_sequence_widget_2");
     GTWidget::click(w2);
+    GTUtilsTaskTreeView::waitTaskFinished();
     s = QString("<table cellspacing=5>"
                 "<tr><td>Length: </td><td>70 aa</td></tr>"
                 "<tr><td>Molecular weight: </td><td>5752.43 gram/mol</td></tr>"

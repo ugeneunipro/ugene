@@ -708,8 +708,10 @@ int GTUtilsMSAEditorSequenceArea::getRowHeight(int rowNumber) {
 void GTUtilsMSAEditorSequenceArea::renameSequence(const QString& seqToRename, const QString& newName, bool useCopyPaste) {
     GTUtilsMsaEditor::clearSelection();
     GTUtilsMsaEditor::selectRowsByName({seqToRename});
-    GTUtilsDialog::waitForDialog(new RenameSequenceFiller(newName, seqToRename, useCopyPaste));
+    auto dialog = new RenameSequenceFiller(newName, seqToRename, useCopyPaste);
+    GTUtilsDialog::waitForDialog(dialog);
     GTKeyboardDriver::keyClick(Qt::Key_F2);
+    GTUtilsDialog::waitForDialogFinished(dialog);
 }
 
 void GTUtilsMSAEditorSequenceArea::replaceSymbol(const QPoint& maPoint, char newSymbol) {

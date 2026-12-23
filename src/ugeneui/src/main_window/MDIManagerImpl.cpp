@@ -255,8 +255,9 @@ void MWMDIManagerImpl::addMDIWindow(MWMDIWindow* w) {
 
     updateState();
 
-    w->show();
+    // View contexts must add their actions before showing the window builds its toolbar.
     emit si_windowAdded(w);
+    w->show();
     if (initialFocus != nullptr) {
         initialFocus->setFocus();
     }

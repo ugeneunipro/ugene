@@ -654,10 +654,14 @@ GUI_TEST_CLASS_DEFINITION(test_7154) {
     // 2. Create annotation #1
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(false, "grpA", "annA", "complement(10.. 20)"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 3. Create annotations #2
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(false, "grpB", "annB", "complement(30.. 40)"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 7. Drag&drop annotation #1 to group #2
     QTreeWidgetItem* annA = GTUtilsAnnotationsTreeView::findItem("annA");
@@ -3066,8 +3070,10 @@ GUI_TEST_CLASS_DEFINITION(test_7572) {
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
         }
     };
-    GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(new PhyMLMaximumLikelihoodScenario));
+    auto buildDialog = new BuildTreeDialogFiller(new PhyMLMaximumLikelihoodScenario);
+    GTUtilsDialog::waitForDialog(buildDialog);
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::waitForDialogFinished(buildDialog);
 
     QString taskName = "Calculating Phylogenetic Tree";
     GTUtilsTaskTreeView::checkTaskIsPresent(taskName);
@@ -3750,8 +3756,10 @@ static void runSchema(const QString& inputPath = "", bool addToProject = true) {
         void run() override {
             auto dialog = GTWidget::getActiveModalWidget();
             if (!input.isEmpty()) {
-                GTUtilsDialog::waitForDialog(new GTFileDialogUtils(input));
+                auto picker = new GTFileDialogUtils(input);
+                GTUtilsDialog::waitForDialog(picker);
                 GTWidget::click(GTWidget::findToolButton("tbInFile", dialog));
+                GTUtilsDialog::waitForDialogFinished(picker);
             }
             {
                 auto out = GTWidget::findLineEdit("outFileEdit", dialog);
@@ -5430,8 +5438,10 @@ GUI_TEST_CLASS_DEFINITION(test_7974) {
         }
     };
 
-    GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(new RunFastTreeScenario()));
+    auto buildDialog = new BuildTreeDialogFiller(new RunFastTreeScenario());
+    GTUtilsDialog::waitForDialog(buildDialog);
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Build Tree");
+    GTUtilsDialog::waitForDialogFinished(buildDialog);
 
     GTUtilsTaskTreeView::cancelTask("Run FastTree tool", true, {"Calculating Phylogenetic Tree", "FastTree tree calculation"});
     GTUtilsTaskTreeView::waitTaskFinished();

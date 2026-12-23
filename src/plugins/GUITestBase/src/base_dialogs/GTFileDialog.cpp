@@ -139,8 +139,13 @@ void GTFileDialogUtils_list::setNameList(const QStringList& nameList, QWidget* p
         str.append('\"' + name + "\" ");
     }
     auto lineEdit = GTWidget::findLineEdit(FILE_NAME_LINE_EDIT, parent);
-    lineEdit->setCompleter(nullptr);
-    GTLineEdit::setText(lineEdit, str, false, true);
+    // Insert the paths as an edit without depending on the system clipboard.
+    GTThread::runInMainThread([&] {
+        lineEdit->setCompleter(nullptr);
+        lineEdit->selectAll();
+        lineEdit->insert(str);
+    });
+    GT_CHECK(lineEdit->text() == str, "Failed to enter file paths: " + str);
 }
 
 void GTFileDialogUtils_list::selectFile() {

@@ -2220,6 +2220,13 @@ GUI_TEST_CLASS_DEFINITION(test_5588) {
     CHECK_SET_ERR(rect == QRect(QPoint(11, 0), QPoint(29, 24)), QString("Incorrect selected area, %1, %2, %3, %4").arg(rect.topLeft().x()).arg(rect.topLeft().y()).arg(rect.bottomRight().x()).arg(rect.bottomRight().y()));
 }
 
+static void selectReadFiles(const QString& directory, const QStringList& reads, QWidget* dialog = nullptr) {
+    auto picker = new GTFileDialogUtils_list(directory, reads);
+    GTUtilsDialog::waitForDialog(picker);
+    GTWidget::click(GTWidget::findPushButton("addReadButton", dialog));
+    GTUtilsDialog::waitForDialogFinished(picker);
+}
+
 GUI_TEST_CLASS_DEFINITION(test_5594_1) {
     class Scenario : public CustomScenario {
         void run() override {
@@ -2258,10 +2265,7 @@ GUI_TEST_CLASS_DEFINITION(test_5594_1) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -2324,10 +2328,7 @@ GUI_TEST_CLASS_DEFINITION(test_5594_2) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -2396,10 +2397,7 @@ GUI_TEST_CLASS_DEFINITION(test_5594_3) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -2464,10 +2462,7 @@ GUI_TEST_CLASS_DEFINITION(test_5594_4) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -2561,10 +2556,7 @@ GUI_TEST_CLASS_DEFINITION(test_5622) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -2905,10 +2897,7 @@ GUI_TEST_CLASS_DEFINITION(test_5714_1) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -2992,10 +2981,7 @@ GUI_TEST_CLASS_DEFINITION(test_5714_2) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -3079,10 +3065,7 @@ GUI_TEST_CLASS_DEFINITION(test_5714_3) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -3296,8 +3279,7 @@ GUI_TEST_CLASS_DEFINITION(test_5739) {
             }
             GTUtilsTaskTreeView::waitTaskFinished();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(testDir + "_common_data/sanger", reads));
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(testDir + "_common_data/sanger", reads);
 
             // Push "Align" button.
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -3419,10 +3401,7 @@ GUI_TEST_CLASS_DEFINITION(test_5751) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             GTUtilsTaskTreeView::waitTaskFinished();
             QStringList path;
@@ -3489,8 +3468,7 @@ GUI_TEST_CLASS_DEFINITION(test_5752) {
                 name += ".ab1";
                 reads << name;
             }
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(testDir + "_common_data/sanger/", reads));
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(testDir + "_common_data/sanger/", reads);
 
             GTUtilsDialog::checkNoActiveWaiters();
 
@@ -3564,10 +3542,7 @@ GUI_TEST_CLASS_DEFINITION(test_5753) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             GTUtilsTaskTreeView::waitTaskFinished();
             QStringList path;
@@ -3637,8 +3612,7 @@ GUI_TEST_CLASS_DEFINITION(test_5755) {
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(readDir, reads));
-            GTWidget::click(GTWidget::findPushButton("addReadButton", dialog));
+            selectReadFiles(readDir, reads, dialog);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -3695,10 +3669,7 @@ GUI_TEST_CLASS_DEFINITION(test_5758) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             GTUtilsTaskTreeView::waitTaskFinished();
             QStringList path;
@@ -3840,8 +3811,7 @@ GUI_TEST_CLASS_DEFINITION(test_5769_1) {
             }
             GTUtilsTaskTreeView::waitTaskFinished();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(testDir + "_common_data/sanger/", reads));
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(testDir + "_common_data/sanger/", reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
@@ -3916,10 +3886,7 @@ GUI_TEST_CLASS_DEFINITION(test_5769_2) {
             }
             QString readDir = testDir + "_common_data/sanger/";
             GTUtilsTaskTreeView::waitTaskFinished();
-            auto ob = new GTFileDialogUtils_list(readDir, reads);
-            GTUtilsDialog::waitForDialog(ob);
-
-            GTWidget::click(GTWidget::findPushButton("addReadButton"));
+            selectReadFiles(readDir, reads);
 
             // 4. Push "Align" button
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
