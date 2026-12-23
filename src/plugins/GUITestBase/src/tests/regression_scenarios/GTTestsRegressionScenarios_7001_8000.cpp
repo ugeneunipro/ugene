@@ -3752,8 +3752,10 @@ static void runSchema(const QString& inputPath = "", bool addToProject = true) {
         void run() override {
             auto dialog = GTWidget::getActiveModalWidget();
             if (!input.isEmpty()) {
-                GTUtilsDialog::waitForDialog(new GTFileDialogUtils(input));
+                auto picker = new GTFileDialogUtils(input);
+                GTUtilsDialog::waitForDialog(picker);
                 GTWidget::click(GTWidget::findToolButton("tbInFile", dialog));
+                GTUtilsDialog::waitForDialogFinished(picker);
             }
             {
                 auto out = GTWidget::findLineEdit("outFileEdit", dialog);
