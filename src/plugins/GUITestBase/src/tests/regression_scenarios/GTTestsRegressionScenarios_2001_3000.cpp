@@ -1822,6 +1822,7 @@ GUI_TEST_CLASS_DEFINITION(test_2351) {
             GTToolbar::getWidgetForActionObjectName(
                 GTToolbar::getToolbar(MWTOOLBAR_MAIN),
                 ACTION_PROJECTSUPPORT__NEW_PROJECT));
+        GTUtilsDialog::checkNoActiveWaiters();
     }
 }
 

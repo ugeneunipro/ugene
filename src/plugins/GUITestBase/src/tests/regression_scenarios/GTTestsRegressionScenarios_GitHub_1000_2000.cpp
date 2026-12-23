@@ -20,7 +20,6 @@
  */
 
 #include "GTTestsRegressionScenarios_GitHub_1000_2000.h"
-#include <base_dialogs/DefaultDialogFiller.h>
 #include <base_dialogs/GTFileDialog.h>
 #include <base_dialogs/MessageBoxFiller.h>
 #include <drivers/GTKeyboardDriver.h>
@@ -39,6 +38,7 @@
 #include <primitives/GTToolbar.h>
 #include <primitives/GTTreeWidget.h>
 #include <primitives/GTWidget.h>
+#include <runnables/qt/EscapeClicker.h>
 #include <utils/GTKeyboardUtils.h>
 
 #include <QDialogButtonBox>
@@ -788,9 +788,10 @@ GUI_TEST_CLASS_DEFINITION(test_1941) {
     GTUtilsDocument::removeDocument("groups_1941.gb");
     CHECK_SET_ERR(selection->isEmpty(), "Removed annotation group is still selected");
 
-    GTUtilsDialog::waitForDialog(new DefaultDialogFiller("RemoteBLASTDialog", QDialogButtonBox::Cancel));
+    GTUtilsDialog::waitForDialog(new EscapeClicker("RemoteBLASTDialog"));
     GTMenu::clickMainMenuItem({"Actions", "Analyze", "Query NCBI BLAST database..."});
     GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsDialog::checkNoModalWidget();
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1963) {
