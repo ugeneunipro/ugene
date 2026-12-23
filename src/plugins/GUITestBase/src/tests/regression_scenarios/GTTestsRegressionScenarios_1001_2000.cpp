@@ -4037,6 +4037,7 @@ GUI_TEST_CLASS_DEFINITION(test_1429) {
             auto ob = new GTFileDialogUtils(testDir + "_common_data/fasta/", "multy_fa.fa");
             GTUtilsDialog::waitForDialog(ob);
             GTWidget::click(GTWidget::findWidget("addRefButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(ob);
 
             GTUtilsDialog::clickButtonBox(QDialogButtonBox::Ok);
         }

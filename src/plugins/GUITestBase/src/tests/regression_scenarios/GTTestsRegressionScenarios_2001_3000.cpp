@@ -1559,13 +1559,16 @@ GUI_TEST_CLASS_DEFINITION(test_2293) {
             auto ob = new GTFileDialogUtils(dataDir + "samples/FASTA/", "human_T1.fa");
             GTUtilsDialog::waitForDialog(ob);
             GTWidget::click(GTWidget::findWidget("addRefButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(ob);
 
             auto box = GTWidget::findDialogButtonBox("buttonBox", dialog);
 
-            GTUtilsDialog::waitForDialog(new MessageBoxDialogFiller("No"));
+            auto warning = new MessageBoxDialogFiller("No");
+            GTUtilsDialog::waitForDialog(warning);
             QPushButton* okButton = box->button(QDialogButtonBox::Ok);
             CHECK_SET_ERR(okButton != nullptr, "ok button is NULL");
             GTWidget::click(okButton);
+            GTUtilsDialog::waitForDialogFinished(warning);
 
             QPushButton* cancelButton = box->button(QDialogButtonBox::Cancel);
             CHECK_SET_ERR(cancelButton != nullptr, "Cancel button is NULL");
