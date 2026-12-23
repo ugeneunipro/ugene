@@ -79,11 +79,13 @@ void GTUtilsWizard::setInputFiles(const QList<QStringList>& inputFiles) {
 
         const QList<QString> dirList = dir2files.keys();
         for (const QString& dir : qAsConst(dirList)) {
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils_list(dir, dir2files[dir]));
+            auto fileDialog = new GTFileDialogUtils_list(dir, dir2files[dir]);
+            GTUtilsDialog::waitForDialog(fileDialog);
             QList<QWidget*> addFileButtonList = dialog->findChildren<QWidget*>("addFileButton");
             for (QWidget* addFileButton : qAsConst(addFileButtonList)) {
                 if (addFileButton->isVisible()) {
                     GTWidget::click(addFileButton);
+                    GTUtilsDialog::waitForDialogFinished(fileDialog);
                     break;
                 }
             }

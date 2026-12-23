@@ -2990,6 +2990,18 @@ GUI_TEST_CLASS_DEFINITION(test_2565) {
     CHECK_SET_ERR(GTUtilsOptionPanelSequenceView::checkResultsText("Results: -/0"), "Results string does not match");
 }
 
+static void waitForFindPatternFocus() {
+    auto patternInputLine = GTWidget::findPlainTextEdit("textPattern");
+    bool focused = false;
+    for (int time = 0; time < GT_OP_WAIT_MILLIS && !focused; time += GT_OP_CHECK_MILLIS) {
+        GTThread::runInMainThread([&] { focused = patternInputLine->hasFocus(); });
+        if (!focused) {
+            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
+        }
+    }
+    CHECK_SET_ERR(focused, "Focus is not on FindPattern widget");
+}
+
 GUI_TEST_CLASS_DEFINITION(test_2566) {
     // 1. Open "samples/Genbank/murine.gb".
     GTLogTracer lt;
@@ -3000,16 +3012,7 @@ GUI_TEST_CLASS_DEFINITION(test_2566) {
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
 
     // 3. Enter the pattern: GCTAGCTTAAGTAACGCCAC
-    auto patternInputLine = GTWidget::findPlainTextEdit("textPattern");
-    bool focused = false;
-    for (int time = 0; time < GT_OP_WAIT_MILLIS && !focused; time += GT_OP_CHECK_MILLIS) {
-        GTThread::runInMainThread([&] { focused = patternInputLine->hasFocus(); });
-        if (!focused) {
-            GTGlobals::sleep(GT_OP_CHECK_MILLIS);
-        }
-    }
-    CHECK_SET_ERR(focused, "Focus is not on FindPattern widget");
-
+    waitForFindPatternFocus();
     GTKeyboardDriver::keySequence("GCTAGCTTAAGTAACGCCAC");
 
     // 4. Choose the algorithm: Substitute.
@@ -3040,9 +3043,7 @@ GUI_TEST_CLASS_DEFINITION(test_2567) {
     GTKeyboardDriver::keyClick('f', Qt::ControlModifier);
 
     // 3. Enter the pattern: GCTAGCTTAAGTAACGCCAC
-    QWidget* patternInputLine = QApplication::focusWidget();
-    CHECK_SET_ERR(patternInputLine != nullptr && patternInputLine->objectName() == "textPattern", "Focus is not on FindPattern widget");
-
+    waitForFindPatternFocus();
     GTKeyboardDriver::keySequence("GCTAGCTTAAGTAACGCCAC");
 
     // 4. Choose the algorithm: Substitute.
