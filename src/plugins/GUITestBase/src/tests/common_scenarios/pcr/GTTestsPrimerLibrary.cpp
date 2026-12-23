@@ -207,8 +207,10 @@ GUI_TEST_CLASS_DEFINITION(test_0005) {
     for (int i = 0; i < 3; i++) {
         AddPrimerDialogFiller::Parameters parameters;
         parameters.primer = "AAAAAAAAAAAAAA";
-        GTUtilsDialog::waitForDialog(new AddPrimerDialogFiller(parameters));
+        auto addDialog = new AddPrimerDialogFiller(parameters);
+        GTUtilsDialog::waitForDialog(addDialog);
         GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Add);
+        GTUtilsDialog::waitForDialogFinished(addDialog);
     }
     int lastPrimer = GTUtilsPrimerLibrary::librarySize() - 1;
 

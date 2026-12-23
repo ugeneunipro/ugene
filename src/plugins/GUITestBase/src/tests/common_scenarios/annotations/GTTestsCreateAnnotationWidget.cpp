@@ -2170,8 +2170,10 @@ GUI_TEST_CLASS_DEFINITION(test_0035) {
             //    3. Select "Create new table" option. Click "Browse new file" button. Select any file. Accept the dialog.
             QDir().mkpath(sandBoxDir + "test_0035");
             setNewTable(dialog);
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(sandBoxDir + "test_0035/test_0035_1.gb", GTGlobals::UseMouse, GTFileDialogUtils::Save));
+            auto picker = new GTFileDialogUtils(sandBoxDir + "test_0035/test_0035_1.gb", GTGlobals::UseMouse, GTFileDialogUtils::Save);
+            GTUtilsDialog::waitForDialog(picker);
             GTWidget::click(GTWidget::findWidget("tbBrowseNewTable", dialog));
+            GTUtilsDialog::waitForDialogFinished(picker);
 
             GTUtilsDialog::clickButtonBox(dialog, QDialogButtonBox::Ok);
         }
