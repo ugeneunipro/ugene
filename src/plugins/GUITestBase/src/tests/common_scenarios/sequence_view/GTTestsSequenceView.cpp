@@ -1151,6 +1151,8 @@ GUI_TEST_CLASS_DEFINITION(test_0038) {
     ExportSequenceImage::Settings s = ExportSequenceImage::Settings(ExportSequenceImage::ZoomedView, U2Region(1, 1000));
     GTUtilsDialog::waitForDialog(new ExportSequenceImage(sandBoxDir + "seq_view_test_0037_1_1.png", s));
     GTWidget::click(exportButton);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
     GTFile::checkFileExists(sandBoxDir + "seq_view_test_0037_1_1.png");
 
     //    s.type = ExportSequenceImage::DetailsView;
