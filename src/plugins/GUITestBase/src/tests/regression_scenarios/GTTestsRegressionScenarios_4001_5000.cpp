@@ -2021,16 +2021,22 @@ GUI_TEST_CLASS_DEFINITION(test_4244) {
 
     GTUtilsDialog::add(new CreateAnnotationWidgetFiller(new Scenario()));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
+
+    GTUtilsAnnotationsTreeView::selectItems({GTUtilsAnnotationsTreeView::findItem("name")});
 
     GTUtilsDialog::add(new PopupChooser({ADV_MENU_EXPORT, "action_export_annotations"}));
     GTUtilsDialog::add(new ExportAnnotationsFiller(sandBoxDir + "test_4244", ExportAnnotationsFiller::gff));
-    GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("name"));
-    GTMouseDriver::click(Qt::RightButton);
+    GTUtilsAnnotationsTreeView::callContextMenuOnItem("name");
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTUtilsDialog::add(new PopupChooser({ADV_MENU_EXPORT, "action_export_annotations"}));
     GTUtilsDialog::add(new ExportAnnotationsFiller(sandBoxDir + "test_4244.gb", ExportAnnotationsFiller::genbank));
-    GTMouseDriver::moveTo(GTUtilsAnnotationsTreeView::getItemCenter("name"));
-    GTMouseDriver::click(Qt::RightButton);
+    GTUtilsAnnotationsTreeView::callContextMenuOnItem("name");
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTFileDialog::openFile(sandBoxDir + "test_4244.gb");
     GTUtilsTaskTreeView::waitTaskFinished();
