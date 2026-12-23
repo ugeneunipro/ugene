@@ -6076,15 +6076,13 @@ GUI_TEST_CLASS_DEFINITION(test_1661) {
     GTLineEdit::setText(GTWidget::findLineEdit("editEnd"), "10000");
 
     // Expected state : nothing found
-    auto resultLabel = GTWidget::findLabel("resultLabel");
-    CHECK_SET_ERR(resultLabel->text() == "Results: -/0", "Unexpected find algorithm result count");
+    CHECK_SET_ERR(GTUtilsOptionPanelSequenceView::checkResultsText("Results: -/0"), "Unexpected find algorithm result count");
 
     // 5. Use settings : Region - Whole sequence.
     GTUtilsOptionPanelSequenceView::setRegionType("Whole sequence");
-    GTUtilsTaskTreeView::waitTaskFinished();
 
     // Expected state : One match found
-    CHECK_SET_ERR(resultLabel->text() == "Results: 1/1", "Unexpected find algorithm result count");
+    CHECK_SET_ERR(GTUtilsOptionPanelSequenceView::checkResultsText("Results: 1/1"), "Unexpected find algorithm result count");
 }
 
 GUI_TEST_CLASS_DEFINITION(test_1662) {
