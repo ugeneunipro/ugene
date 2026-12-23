@@ -169,8 +169,10 @@ GUI_TEST_CLASS_DEFINITION(test_0004) {
         GTUtilsPrimerLibrary::openLibrary();
         AddPrimerDialogFiller::Parameters parameters;
         parameters.primer = "AAAAAAAAAAAAAA";
-        GTUtilsDialog::waitForDialog(new AddPrimerDialogFiller(parameters));
+        auto addDialog = new AddPrimerDialogFiller(parameters);
+        GTUtilsDialog::waitForDialog(addDialog);
         GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Add);
+        GTUtilsDialog::waitForDialogFinished(addDialog);
         GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Close);
     }
 
@@ -539,8 +541,11 @@ GUI_TEST_CLASS_DEFINITION(test_0016) {
         }
     };
 
-    GTUtilsDialog::waitForDialog(new ImportPrimersDialogFiller(new ImportFromSeveralFiles));
+    auto importDialog = new ImportPrimersDialogFiller(new ImportFromSeveralFiles);
+    GTUtilsDialog::waitForDialog(importDialog);
     GTUtilsPrimerLibrary::clickButton(GTUtilsPrimerLibrary::Import);
+    GTUtilsDialog::waitForDialogFinished(importDialog);
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     const int librarySize = GTUtilsPrimerLibrary::librarySize();
     CHECK_SET_ERR(2 == librarySize, QString("An unexpected library size: expect %1, got %2").arg(2).arg(librarySize));

@@ -1005,8 +1005,7 @@ GUI_TEST_CLASS_DEFINITION(test_4116) {
             CHECK_SET_ERR(!okButton->isEnabled(), "Export button is unexpectedly enabled");
 
             // 3. Add human_T1.fa.
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(dataDir + "samples/FASTA/human_T1.fa"));
-            GTWidget::click(GTWidget::findButtonByText("Add file(s)", dialog));
+            ImportPrimersDialogFiller::addFile(dataDir + "samples/FASTA/human_T1.fa");
 
             // 4. Click the added item.
             const QString filePath = QDir::cleanPath(QFileInfo(dataDir + "samples/FASTA/human_T1.fa").absoluteFilePath());
