@@ -2423,8 +2423,10 @@ GUI_TEST_CLASS_DEFINITION(test_0081) {
         void run() override {
             QWidget* dialog = GTWidget::getActiveModalWidget();
 
-            GTUtilsDialog::waitForDialog(new GTFileDialogUtils(testDir + "_common_data/enzymes/all_possible_types.bairoch"));
+            auto picker = new GTFileDialogUtils(testDir + "_common_data/enzymes/all_possible_types.bairoch");
+            GTUtilsDialog::waitForDialog(picker);
             GTWidget::click(GTWidget::findWidget("enzymesFileButton", dialog));
+            GTUtilsDialog::waitForDialogFinished(picker);
 
             auto tree = GTWidget::findTreeWidget("tree", dialog);
             auto items = GTTreeWidget::getItems(tree);
