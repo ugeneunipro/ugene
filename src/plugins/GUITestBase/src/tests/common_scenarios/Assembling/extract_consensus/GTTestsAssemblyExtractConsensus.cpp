@@ -183,15 +183,11 @@ GUI_TEST_CLASS_DEFINITION(test_0003_wrong_input) {
     //  7. Click "Run"
     auto emptyInputScenario = new ExtractConsensusWizardScenario();
     GTUtilsDialog::waitForDialog(new WizardFiller("Extract Consensus Wizard", emptyInputScenario));
+    // Handle the validation warning only after the wizard has submitted the empty input.
+    GTUtilsDialog::add(new HI::MessageBoxDialogFiller(QMessageBox::Ok, "Please fix issues listed in the error list"));
     GTToolbar::clickButtonByTooltipOnToolbar(MWTOOLBAR_ACTIVEMDI, "Show wizard");
+    GTUtilsDialog::checkNoActiveWaiters();
 
-    //  8. Wait for workflow finished
-    GTUtilsTaskTreeView::waitTaskFinished(60000);
-    //  Expected state: There should be dialog "Workflow cannot be executed"
-    CHECK_SET_ERR(GTWidget::getActiveModalWidget(), "activeModalWidget is nullptr");
-
-    //  9. Click "Ok" in this dialog
-    GTUtilsDialog::waitForDialog(new HI::MessageBoxDialogFiller(QMessageBox::Ok));
     //  Expected state: There should also be an error about missing required input parameter in the workflow
     GTUtilsWorkflowDesigner::checkErrorList(
         "Read Assembly: Required parameter has no input urls specified: Input file(s)");
