@@ -2258,7 +2258,7 @@ GUI_TEST_CLASS_DEFINITION(test_3452) {
     GTKeyboardDriver::keyRelease(Qt::Key_Shift);
 
     // 4. Try to drag selected annotaions.
-    GTMouseDriver::dragAndDrop(p1, p2);
+    GTMouseDriver::dragAndDrop(p1, p2, true);
     // Expected state: UGENE does not crash.
 }
 

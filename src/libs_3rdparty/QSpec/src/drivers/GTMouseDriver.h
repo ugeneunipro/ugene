@@ -45,7 +45,7 @@ public:
     static bool press(Qt::MouseButton = Qt::LeftButton);
     static bool release(Qt::MouseButton = Qt::LeftButton);  // release method should check if this key has been already pressed. Do nothing otherwise
 
-    static bool dragAndDrop(const QPoint& start, const QPoint& end);
+    static bool dragAndDrop(const QPoint& start, const QPoint& end, bool expectDragMove = false);
     static bool selectArea(const QPoint& start, const QPoint& end);
 
     // Linux: fails if there is an opening X display error
