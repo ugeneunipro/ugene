@@ -458,6 +458,7 @@ GUI_TEST_CLASS_DEFINITION(test_0005) {
     // Location: 1..1000
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(true, "group", "misc_feature", "1..1000"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
     GTUtilsTaskTreeView::waitTaskFinished();
     // 4. CHECK if new gb-format document is loaded into the annotation editor
     // 4.1 CHECK if it contains group "group" with annotation "misc_feature" in it
@@ -465,8 +466,7 @@ GUI_TEST_CLASS_DEFINITION(test_0005) {
     QTreeWidgetItem* item = GTUtilsAnnotationsTreeView::findItem("misc_feature");
 
     // 5. Select misc_feature annotation and press <DEL>
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
-    GTMouseDriver::click();
+    GTUtilsAnnotationsTreeView::selectItems({item});
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
     // 6. CHECK if misc_feature annotation is removed
     auto groupItem = GTUtilsAnnotationsTreeView::findItem("group  (0, 0)");
@@ -537,9 +537,13 @@ GUI_TEST_CLASS_DEFINITION(test_0005_2) {
     // Location: 1..1000
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(false, "group", "misc_feature", "1..1000"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTUtilsDialog::waitForDialog(new CreateAnnotationWidgetFiller(false, "group_new", "misc_feature_1", "1..500"));
     GTKeyboardDriver::keyClick('n', Qt::ControlModifier);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 4. CHECK if new gb-format document is loaded into the annotation editor
     // 4.1 CHECK if it contains group "group" with annotation "misc_feature" in it
@@ -551,12 +555,10 @@ GUI_TEST_CLASS_DEFINITION(test_0005_2) {
     QTreeWidgetItem* item1 = GTUtilsAnnotationsTreeView::findItem("misc_feature_1");
 
     // 5. Select misc_feature annotation and press <DEL>
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item));
-    GTMouseDriver::click();
+    GTUtilsAnnotationsTreeView::selectItems({item});
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
 
-    GTMouseDriver::moveTo(GTTreeWidget::getItemCenter(item1));
-    GTMouseDriver::click();
+    GTUtilsAnnotationsTreeView::selectItems({item1});
     GTKeyboardDriver::keyClick(Qt::Key_Delete);
     GTUtilsTaskTreeView::waitTaskFinished();
 

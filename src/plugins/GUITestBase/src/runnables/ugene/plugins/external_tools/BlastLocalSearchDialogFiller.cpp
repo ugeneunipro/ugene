@@ -53,13 +53,17 @@ void BlastLocalSearchDialogFiller::commonScenario() {
     GTComboBox::selectItemByText(programNameCombo, parameters.programNameText);
 
     if (!parameters.dbPath.isEmpty()) {
-        GTUtilsDialog::waitForDialog(new GTFileDialogUtils(parameters.dbPath));
-        GTWidget::click(GTWidget::findWidget("selectDatabasePushButton"));
+        auto databaseDialog = new GTFileDialogUtils(parameters.dbPath);
+        GTUtilsDialog::waitForDialog(databaseDialog);
+        GTWidget::click(GTWidget::findWidget("selectDatabasePushButton", dialog));
+        GTUtilsDialog::waitForDialogFinished(databaseDialog);
     }
 
     if (parameters.withInputFile) {
-        GTUtilsDialog::waitForDialog(new GTFileDialogUtils(parameters.inputPath));
-        GTWidget::click(GTWidget::findWidget("browseInput"));
+        auto inputDialog = new GTFileDialogUtils(parameters.inputPath);
+        GTUtilsDialog::waitForDialog(inputDialog);
+        GTWidget::click(GTWidget::findWidget("browseInput", dialog));
+        GTUtilsDialog::waitForDialogFinished(inputDialog);
     }
 
     if (!parameters.searchRegion.isEmpty()) {
