@@ -2685,11 +2685,12 @@ GUI_TEST_CLASS_DEFINITION(test_1262) {
     // 2. Find any pattern. A new annotation document is created
     GTUtilsOptionsPanel::runFindPatternWithHotKey("AGGAAAAAATGCTAAGGGCAGCCAGAGAGAGGTCAGG");
 
-    GTUtilsDialog::add(new PopupChooser({ACTION_PROJECT__REMOVE_SELECTED}));
-    GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::No));
     GTWidget::click(GTWidget::findWidget("getAnnotationsPushButton"));
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     // 3. Delete created annotations document
+    GTUtilsDialog::add(new PopupChooser({ACTION_PROJECT__REMOVE_SELECTED}));
+    GTUtilsDialog::add(new MessageBoxDialogFiller(QMessageBox::No));
     QString name;
     auto keys = GTUtilsProjectTreeView::getDocuments().keys();
     for (const QString& key : qAsConst(keys)) {
@@ -2700,13 +2701,16 @@ GUI_TEST_CLASS_DEFINITION(test_1262) {
     }
     GTMouseDriver::moveTo(GTUtilsProjectTreeView::getItemCenter(name));
     GTMouseDriver::click(Qt::RightButton);
-    // 4. Click search again
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
 
+    // 4. Click search again
     GTWidget::click(GTWidget::findWidget("getAnnotationsPushButton"));
+    GTUtilsTaskTreeView::waitTaskFinished();
 
     GTMouseDriver::moveTo(GTUtilsProjectTreeView::getItemCenter("Annotations"));
-    GTUtilsTaskTreeView::waitTaskFinished();
     QTreeWidgetItem* item = GTUtilsAnnotationsTreeView::findItem("misc_feature");
+    name.clear();
     keys = GTUtilsProjectTreeView::getDocuments().keys();
     for (const QString& key : qAsConst(keys)) {
         if (key.startsWith("MyDocument")) {
@@ -4825,11 +4829,16 @@ GUI_TEST_CLASS_DEFINITION(test_1515) {
     GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(testDir + "_common_data/scenarios/sandbox/COI.nwk"));
     QAbstractButton* tree = GTAction::button("Build Tree");
     GTWidget::click(tree);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    Press {build tree} again. Call tree COI.nwk
     GTUtilsProjectTreeView::doubleClickItem("COI.aln");
+    GTUtilsMsaEditor::checkMsaEditorWindowIsActive();
     GTUtilsDialog::waitForDialog(new BuildTreeDialogFiller(testDir + "_common_data/scenarios/sandbox/COI.nwk"));
     tree = GTAction::button("Build Tree");
     GTWidget::click(tree);
+    GTUtilsDialog::checkNoActiveWaiters();
+    GTUtilsTaskTreeView::waitTaskFinished();
     //    UGENE crashes
 }
 
