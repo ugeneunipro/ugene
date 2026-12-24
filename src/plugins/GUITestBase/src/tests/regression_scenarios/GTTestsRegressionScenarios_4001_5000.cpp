@@ -3497,6 +3497,7 @@ GUI_TEST_CLASS_DEFINITION(test_4591) {
     filler->setCircular(true);
     GTUtilsDialog::waitForDialog(filler);
     GTKeyboardUtils::selectAll();
+    GTUtilsDialog::waitForDialogFinished(filler);
     // 2. Open "Region selection" dialog {Ctrl+a} fill it with next data:
     //         {Single range selection} checked
     //         {Region:} 140425..2
@@ -3505,6 +3506,7 @@ GUI_TEST_CLASS_DEFINITION(test_4591) {
     // Expected state: this regions are selected on the view
     GTUtilsDialog::waitForDialog(new PopupChooser({ADV_MENU_COPY, "Copy sequence"}));
     GTWidget::click(GTUtilsSequenceView::getSeqWidgetByNumber()->getDetView(), Qt::RightButton);
+    GTUtilsDialog::checkNoActiveWaiters();
     QString text = GTClipboard::text();
     CHECK_SET_ERR(text == "ATTG", "unexpected selection: " + text);
 }
@@ -3556,14 +3558,16 @@ GUI_TEST_CLASS_DEFINITION(test_4591_2) {
     filler->setCircular(true);
     GTUtilsDialog::waitForDialog(filler);
     GTKeyboardUtils::selectAll();
+    GTUtilsDialog::waitForDialogFinished(filler);
     // 2. Open "Region selection" dialog {Ctrl+a} fill it with next data:
     //         {Single range selection} checked
-    //         {Region:} 140425..2
+    //         {Region:} 3..3
 
     // 3. Press 'Go' button
     // Expected state: this regions are selected on the view
     GTUtilsDialog::waitForDialog(new PopupChooser({ADV_MENU_COPY, "Copy sequence"}));
     GTWidget::click(GTUtilsSequenceView::getSeqWidgetByNumber()->getDetView(), Qt::RightButton);
+    GTUtilsDialog::checkNoActiveWaiters();
     QString text = GTClipboard::text();
     CHECK_SET_ERR(text == "G", "unexpected selection: " + text);
 }
