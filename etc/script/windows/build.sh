@@ -105,6 +105,13 @@ fi
   exit 1
 }
 
+# windeployqt ships vc_redist.x64.exe but leaves existing app-local DLLs in place.
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+  -File "${UGENE_DIR}/etc/script/windows/deploy_msvc_runtime.ps1" -BundleDir "${BUNDLE_DIR}" || {
+  echo "##teamcity[buildStatus status='FAILURE' text='{build.status.text}. Failed to deploy MSVC runtime']"
+  exit 1
+}
+
 # Native OpenGL/GLU calls in the 3D viewer must use the same implementation as Qt.
 # Ship Mesa under the native DLL name too, so the bundle works on VMs without
 # accelerated OpenGL. This intentionally selects software rendering for the bundle.
