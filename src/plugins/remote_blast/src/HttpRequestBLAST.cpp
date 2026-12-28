@@ -36,8 +36,8 @@ QString HttpRequestBLAST::runHttpRequest(const QString& request) {
         error = tr("Cannot open the IO adapter");
         return "";
     }
-    int offs = 0;
-    int read;
+    qsizetype offs = 0;
+    qint64 read;
     int CHUNK_SIZE = 1024;
     QByteArray response(CHUNK_SIZE, 0);
     do {
@@ -45,14 +45,14 @@ QString HttpRequestBLAST::runHttpRequest(const QString& request) {
             return "";
         }
         read = io->readBlock(response.data() + offs, CHUNK_SIZE);
+        if (read < 0) {
+            error = tr("Cannot load a page. %1").arg(io->errorString());
+            taskLog.error(error);
+            return "";
+        }
         offs += read;
-        response.resize(offs + read);
+        response.resize(offs + CHUNK_SIZE);
     } while (read == CHUNK_SIZE);
-    QString error = io->errorString();
-    if (read < 0) {
-        taskLog.error(tr("Cannot load a page. %1").arg(error));
-        return "";
-    }
     response.truncate(offs);
 
     return QString(response);
@@ -74,29 +74,55 @@ void HttpRequestBLAST::sendRequest(const QString& params, const QString& query) 
     QByteArray qbResponse(response.toLatin1());
     buf.setBuffer(&qbResponse);
     buf.open(QIODevice::ReadOnly);
-    QByteArray b = buf.readLine();
-    while (!b.startsWith(QString("<!--QBlastInfoBegin\n").toLatin1())) {
+    bool hasBlastInfo = false;
+    while (!buf.buf.atEnd()) {
         if (task->isCanceled()) {
             return;
         }
-        b = buf.readLine();
-        if (b.indexOf("Error: Failed to read the Blast query: Nucleotide FASTA provided for protein sequence") != -1) {
+        const QByteArray line = buf.readLine().trimmed();
+        if (line == "<!--QBlastInfoBegin") {
+            hasBlastInfo = true;
+            break;
+        }
+        if (line.contains("Error: Failed to read the Blast query: Nucleotide FASTA provided for protein sequence")) {
             error = tr("Nucleotide FASTA provided for protein sequence");
             return;
         }
     }
-    QString requestID = buf.readLine();
-    requestID = requestID.split("=")[1];
-    requestID = requestID.mid(1, requestID.length() - 2);
-    if (requestID == "") {
+    if (!hasBlastInfo) {
+        error = tr("Unexpected BLAST response: missing QBlastInfo block");
+        return;
+    }
+    QString requestID;
+    QString estimatedRunTimeValue;
+    while (!buf.buf.atEnd()) {
+        if (task->isCanceled()) {
+            return;
+        }
+        const QByteArray line = buf.readLine().trimmed();
+        if (line.startsWith("QBlastInfoEnd")) {
+            break;
+        }
+        const qsizetype separator = line.indexOf('=');
+        if (separator < 0) {
+            continue;
+        }
+        const QByteArray key = line.left(separator).trimmed();
+        const QString value = QString::fromLatin1(line.mid(separator + 1).trimmed());
+        if (key == "RID") {
+            requestID = value;
+        } else if (key == "RTOE") {
+            estimatedRunTimeValue = value;
+        }
+    }
+    if (requestID.isEmpty()) {
         error = tr("Cannot get the request ID");
         return;
     }
     taskLog.trace(QString("NCBI BLAST Request ID: %1").arg(requestID));
-    QString estimatedRunTimeValue = buf.readLine().split('=')[1];
     bool isOk;
     int estimatedRunTimeSeconds = estimatedRunTimeValue.toInt(&isOk);
-    if (!isOk) {
+    if (!isOk || estimatedRunTimeSeconds < 0) {
         error = tr("Cannot get the waiting time");
         return;
     }
