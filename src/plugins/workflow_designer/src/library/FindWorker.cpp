@@ -488,7 +488,7 @@ void FindWorker::sl_taskFinished(Task* t) {
                         patternName = resultName;
                     }
                 }
-                QList<SharedAnnotationData> tmpResult = FindAlgorithmResult::toTable(findTask->popResults(), useNames ? patternName : resultName);
+                QList<SharedAnnotationData> tmpResult = FindAlgorithmResult::toTable(findTask->popResults(), useNames ? patternName : resultName, isCircular, seqLen);
                 for (SharedAnnotationData annotation : qAsConst(tmpResult)) {
                     if (!patternName.isEmpty()) {
                         const U2Qualifier patternNameQual(patternNameQualName, patternName);
