@@ -211,6 +211,7 @@ QList<Task*> GTest_FindEnzymes::onSubTaskFinished(Task* subTask) {
     cfg.minHitCount = minHits;
     cfg.maxHitCount = maxHits;
     cfg.excludedRegions = excludedRegions;
+    cfg.excludeMode = !excludedRegions.isEmpty();
     cfg.circular = seqObj->isCircular();
 
     auto t = new FindEnzymesToAnnotationsTask(aObj, seqObj->getSequenceRef(), enzymesToSearch, cfg);
