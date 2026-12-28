@@ -157,7 +157,8 @@ QList<Task*> CalculateCoveragePerBaseTask::onSubTaskFinished(Task* subTask) {
         const qint64 length = getLengthTask->getAssemblyLength();
         qint64 tasksCount = length / MAX_REGION_LENGTH + (length % MAX_REGION_LENGTH > 0 ? 1 : 0);
         for (qint64 i = 0; i < tasksCount; i++) {
-            const U2Region region(i * MAX_REGION_LENGTH, (i == tasksCount - 1 ? length % MAX_REGION_LENGTH : MAX_REGION_LENGTH));
+            const qint64 start = i * MAX_REGION_LENGTH;
+            const U2Region region(start, qMin(qint64(MAX_REGION_LENGTH), length - start));
             res.append(new CalculateCoveragePerBaseOnRegionTask(dbiRef, assemblyId, region));
         }
     } else {
