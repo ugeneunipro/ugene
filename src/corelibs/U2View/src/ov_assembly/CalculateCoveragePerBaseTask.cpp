@@ -126,7 +126,7 @@ U2CigarOp CalculateCoveragePerBaseOnRegionTask::nextCigarOp(const QVector<U2Ciga
         if (U2CigarOp_I == cigarOp || U2CigarOp_S == cigarOp) {
             insertionsCount++;
         }
-    } while (U2CigarOp_I == cigarOp || U2CigarOp_S == cigarOp || U2CigarOp_P == cigarOp);
+    } while (U2CigarOp_I == cigarOp || U2CigarOp_S == cigarOp || U2CigarOp_P == cigarOp || U2CigarOp_H == cigarOp);
 
     return cigarOp;
 }
