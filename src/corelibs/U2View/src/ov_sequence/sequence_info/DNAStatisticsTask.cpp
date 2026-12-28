@@ -511,11 +511,18 @@ void DNAStatisticsTask::computeStats() {
         result.dsOd260Mass = result.dsOd260AmountOfSubstance * result.dsMolecularWeight * 0.001;
     } else if (alphabet->isAmino()) {
         // Calculating molecular weight
+        qint64 knownResidues = 0;
         for (int i = 0, n = charactersCount.size(); i < n; ++i) {
-            result.ssMolecularWeight += charactersCount[i] * PROTEIN_MOLECULAR_WEIGHT_MAP.value(i);
+            const double residueWeight = PROTEIN_MOLECULAR_WEIGHT_MAP.value(i);
+            if (residueWeight > 0) {
+                result.ssMolecularWeight += charactersCount[i] * residueWeight;
+                knownResidues += charactersCount[i];
+            }
         }
         static const double MWH2O = 18.0;
-        result.ssMolecularWeight -= (totalLength - 1) * MWH2O;
+        if (knownResidues > 1) {
+            result.ssMolecularWeight -= (knownResidues - 1) * MWH2O;
+        }
 
         // Calculating isoelectric point
         result.isoelectricPoint = calcPi(sequenceDbi);
