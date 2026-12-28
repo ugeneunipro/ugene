@@ -303,11 +303,11 @@ void ORFFindAlgorithm::find(
             // check if non-terminated ORFs remained
             for (int i = 0; i < 3; i++) {
                 foreach (int initiator, start[i]) {
-                    int ind = end + i % 3;
-                    int len = initiator - ind + 1;
+                    int len = initiator - end + 1;
                     len -= len % 3;
                     if (len >= minLen && !os.isCoR()) {
-                        rl->onResult(ORFFindResult(U2Region(ind, len), i - 3), os);
+                        const int startPos = initiator + 1 - len;
+                        rl->onResult(ORFFindResult(U2Region(startPos, len), i - 3), os);
                     }
                 }
             }
