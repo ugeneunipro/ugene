@@ -74,7 +74,6 @@ QVector<CoveragePerBaseInfo>* CalculateCoveragePerBaseOnRegionTask::takeResult()
 void CalculateCoveragePerBaseOnRegionTask::processRead(const U2AssemblyRead& read) {
     const qint64 startPos = qMax(read->leftmostPos, region.startPos);
     const qint64 endPos = qMin(read->leftmostPos + read->effectiveLen, region.endPos());
-    const U2Region regionToProcess = U2Region(startPos, endPos - startPos);
 
     // we have used effective length of the read, so insertions/deletions are already taken into account
     // cigarVector can be longer than needed
@@ -83,13 +82,11 @@ void CalculateCoveragePerBaseOnRegionTask::processRead(const U2AssemblyRead& rea
         cigarVector += QVector<U2CigarOp>(cigar.count, cigar.op);
     }
 
-    if (read->leftmostPos < regionToProcess.startPos) {
-        cigarVector = cigarVector.mid(regionToProcess.startPos - read->leftmostPos);  // cut unneeded cigar string
-    }
-
-    for (int positionOffset = 0, cigarOffset = 0, deletionsCount = 0, insertionsCount = 0; regionToProcess.startPos + positionOffset < regionToProcess.endPos(); positionOffset++) {
-        char currentBase = 'N';
-        CoveragePerBaseInfo& info = (*results)[regionToProcess.startPos + positionOffset - region.startPos];
+    int cigarOffset = 0;
+    int deletionsCount = 0;
+    int insertionsCount = 0;
+    // Walk the CIGAR from the start of the read to preserve the query offset.
+    for (qint64 refPos = read->leftmostPos; refPos < endPos; refPos++) {
         const U2CigarOp cigarOp = nextCigarOp(cigarVector, cigarOffset, insertionsCount);
         CHECK_OP(stateInfo, );
 
@@ -107,9 +104,15 @@ void CalculateCoveragePerBaseOnRegionTask::processRead(const U2AssemblyRead& rea
                 deletionsCount++;
                 continue;
             default:
-                currentBase = read->readSequence[positionOffset - deletionsCount + insertionsCount];
                 break;
         }
+        if (refPos < startPos) {
+            continue;
+        }
+        const qint64 queryIndex = refPos - read->leftmostPos - deletionsCount + insertionsCount;
+        SAFE_POINT_EXT(queryIndex >= 0 && queryIndex < read->readSequence.size(), setError("Aligned base is outside the read sequence"), );
+        const char currentBase = read->readSequence[queryIndex];
+        CoveragePerBaseInfo& info = (*results)[refPos - region.startPos];
         info.basesCount[currentBase] = info.basesCount[currentBase] + 1;
         info.coverage++;
     }
