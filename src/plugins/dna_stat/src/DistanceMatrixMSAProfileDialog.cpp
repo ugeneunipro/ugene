@@ -21,11 +21,9 @@
 
 #include "DistanceMatrixMSAProfileDialog.h"
 
-#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QMessageBox>
-#include <QRandomGenerator>
 #include <QTextBrowser>
 
 #include <U2Algorithm/MsaDistanceAlgorithmRegistry.h>
@@ -221,18 +219,25 @@ QList<Task*> DistanceMatrixMSAProfileTask::onSubTaskFinished(Task* subTask) {
                 resultText += "<tr><td><b>" + tr("Group statistics of multiple alignment") + "</td></tr>\n";
                 resultText += "<table>\n";
                 QVector<U2Region> unitedRows;
-                s.ma->sortRowsBySimilarity(unitedRows);
+                const auto sortedRows = s.ma->getRowsSortedBySimilarity(unitedRows);
+                QHash<const MsaRowData*, int> originalIndexes;
+                const auto originalRows = s.ma->getRows();
+                for (int index = 0; index < originalRows.size(); ++index) {
+                    originalIndexes.insert(originalRows[index].operator->(), index);
+                }
                 QList<MsaRow> rows;
+                QList<int> rowIndexes;
                 int i = 1;
-                QRandomGenerator rnd(static_cast<quint32>(QDateTime::currentMSecsSinceEpoch()));
-                foreach (const U2Region& reg, unitedRows) {
-                    MsaRow row = s.ma->getRow(reg.startPos + rnd.bounded((int)reg.length));
-                    row->setName(QString("Group %1: ").arg(i) + "(" + row->getName() + ")");
-                    rows.append(s.ma->getRow(reg.startPos + rnd.bounded((int)reg.length))->getExplicitCopy());
+                for (const U2Region& reg : qAsConst(unitedRows)) {
+                    const MsaRow& representative = sortedRows.at(reg.startPos);
+                    rowIndexes.append(originalIndexes.value(representative.operator->()));
+                    MsaRow row = representative->getExplicitCopy();
+                    row->setName(QString("Group %1: (%2)").arg(i).arg(row->getName()));
+                    rows.append(row);
 
                     resultText += "<tr><td><b>" + QString("Group %1: ").arg(i) + "</b></td><td>";
                     for (int x = reg.startPos; x < reg.endPos(); x++) {
-                        resultText += s.ma->getRow(x)->getName() + ", ";
+                        resultText += sortedRows.at(x)->getName() + ", ";
                     }
                     resultText += "\n";
                     i++;
@@ -241,7 +246,7 @@ QList<Task*> DistanceMatrixMSAProfileTask::onSubTaskFinished(Task* subTask) {
                 resultText += "</table>\n";
                 resultText += "<br><br>\n";
                 try {
-                    createDistanceTable(algo, rows, f);
+                    createDistanceTable(algo, rows, f, rowIndexes);
                 } catch (std::bad_alloc& e) {
                     Q_UNUSED(e);
                     setError(tr("There is not enough memory to show this distance matrix in UGENE. You can save it to an HTML file and open it with a web browser."));
@@ -306,7 +311,7 @@ QList<Task*> DistanceMatrixMSAProfileTask::onSubTaskFinished(Task* subTask) {
     return res;
 }
 
-void DistanceMatrixMSAProfileTask::createDistanceTable(MsaDistanceAlgorithm* algo, const QList<MsaRow>& rows, QFile* f) {
+void DistanceMatrixMSAProfileTask::createDistanceTable(MsaDistanceAlgorithm* algo, const QList<MsaRow>& rows, QFile* f, const QList<int>& rowIndexes) {
     int maxVal = s.usePercents ? 100 : s.ma->getLength();
     QString colors[] = {"#ff5555", "#ff9c00", "#60ff00", "#a1d1e5", "#dddddd"};
     bool isSimilarity = algo->isSimilarityMeasure();
@@ -338,7 +343,9 @@ void DistanceMatrixMSAProfileTask::createDistanceTable(MsaDistanceAlgorithm* alg
         resultText += "<tr>";
         resultText += "<td> " + name + "</td>";
         for (int j = 0; j < rows.size(); j++) {
-            int val = algo->getSimilarity(i, j, s.usePercents);
+            const int rowIndex = rowIndexes.isEmpty() ? i : rowIndexes[i];
+            const int columnIndex = rowIndexes.isEmpty() ? j : rowIndexes[j];
+            int val = algo->getSimilarity(rowIndex, columnIndex, s.usePercents);
 
             QString colorStr = "";
             if (i != j) {

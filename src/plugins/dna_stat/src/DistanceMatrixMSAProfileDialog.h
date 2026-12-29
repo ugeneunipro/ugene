@@ -87,7 +87,7 @@ public:
     QString generateReport() const override;
     bool isReportingEnabled() const override;
 
-    void createDistanceTable(MsaDistanceAlgorithm* algo, const QList<MsaRow>& rows, QFile* f);
+    void createDistanceTable(MsaDistanceAlgorithm* algo, const QList<MsaRow>& rows, QFile* f, const QList<int>& rowIndexes = {});
 
     QList<Task*> createStatisticsDocument(Task* subTask);
 
