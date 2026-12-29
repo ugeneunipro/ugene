@@ -663,17 +663,15 @@ QList<SharedAnnotationData> LigateFragmentsTask::cloneAnnotationsInFragmentRegio
 
         if (ok) {
             SharedAnnotationData cloned(new AnnotationData(*a->getData()));
+            const bool inverted = fragment.isInverted();
+            if (inverted) {
+                cloned->setStrand(cloned->getStrand().isDirect() ? U2Strand::Complementary : U2Strand::Direct);
+            }
             QVector<U2Region> newLocation;
             for (const U2Region& region : qAsConst(location)) {
                 int startPos = getRelativeStartPos(fragment, region);
-                if (fragment.isInverted()) {
+                if (inverted) {
                     startPos = fragment.getLength() - startPos - region.length;
-                    U2Strand strand = cloned->getStrand();
-                    if (strand.isDirect()) {
-                        cloned->setStrand(U2Strand::Complementary);
-                    } else {
-                        cloned->setStrand(U2Strand::Direct);
-                    }
                 }
                 assert(startPos != -1);
                 int newPos = globalOffset + startPos;
