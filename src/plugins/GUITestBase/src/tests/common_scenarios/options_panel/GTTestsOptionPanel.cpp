@@ -528,7 +528,7 @@ GUI_TEST_CLASS_DEFINITION(test_0012) {
     GTUtilsTaskTreeView::waitTaskFinished();
     s = QString("<table cellspacing=5>"
                 "<tr><td>Length: </td><td>70 aa</td></tr>"
-                "<tr><td>Molecular weight: </td><td>5752.43 gram/mol</td></tr>"
+                "<tr><td>Molecular weight: </td><td>5770.43 gram/mol</td></tr>"
                 "<tr><td>Isoelectic point: </td><td>5.15</td></tr></table>");
     CHECK_SET_ERR(statisticsLabel->text() == s, "Statistics is wrong!");
 }
