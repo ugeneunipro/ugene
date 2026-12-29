@@ -27,9 +27,11 @@
 #include <QClipboard>
 #include <QTreeWidgetItem>
 
+#include <U2Core/DNASequenceSelection.h>
 #include <U2Core/U2IdTypes.h>
 
 #include <U2View/DetView.h>
+#include <U2View/SequenceObjectContext.h>
 
 #include "GTGlobals.h"
 #include "GTUtilsAnnotationsTreeView.h"
@@ -40,6 +42,7 @@
 #include "primitives/PopupChooser.h"
 #include "runnables/ugene/corelibs/U2Gui/EditSettingsDialogFiller.h"
 #include "utils/GTKeyboardUtils.h"
+#include "utils/GTThread.h"
 
 namespace U2 {
 
@@ -259,6 +262,14 @@ GUI_TEST_CLASS_DEFINITION(without_anns_test_0004) {
     // Expected state : Sequence ends with "A,C, G,T,N,gap"
     string = GTUtilsSequenceView::getRegionAsString(U2Region(199940, 6));
     CHECK_SET_ERR(string == "ACGTN-", QString("Unexpected string in the ending of the sequence, expected: ACGTN-, current: %1").arg(string));
+    // Delete C and N from the inserted prefix in one edit.
+    GTUtilsSequenceView::setCursor(1);
+    auto* detView = GTUtilsSequenceView::getDetViewByNumber();
+    GTThread::runInMainThread([&] {
+        detView->getSequenceContext()->getSequenceSelection()->setSelectedRegions({U2Region(1, 1), U2Region(4, 1)});
+    });
+    GTKeyboardDriver::keyClick(Qt::Key_Delete);
+    CHECK_SET_ERR(GTUtilsSequenceView::getRegionAsString(U2Region(1, 4)) == "AGT-", "Delete removed bases outside the selected regions.");
 }
 
 GUI_TEST_CLASS_DEFINITION(with_anns_test_0001) {

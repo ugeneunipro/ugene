@@ -252,19 +252,18 @@ void DetViewSequenceEditor::deleteChar(int key) {
     U2Region regionToRemove;
     SequenceObjectContext* ctx = view->getSequenceContext();
     if (!ctx->getSequenceSelection()->isEmpty()) {
-        setCursor(ctx->getSequenceSelection()->getSelectedRegions().first().startPos);
         QVector<U2Region> regions = ctx->getSequenceSelection()->getSelectedRegions();
+        regions = U2Region::join(regions);
+        setCursor(regions.first().startPos);
         ctx->getSequenceSelection()->clear();
-        if (regions.size() != 1) {
-            std::sort(regions.begin(), regions.end());
-            for (int i = 0; i < regions.size(); i++) {
-                // can cause problems
-                modifySequence(seqObj, regions[i], DNASequence());
+        if (regions.size() > 1) {
+            // Deleting from right to left keeps the remaining coordinates valid.
+            for (auto region = regions.crbegin(); region != regions.crend(); ++region) {
+                modifySequence(seqObj, *region, DNASequence());
             }
             return;
-        } else {
-            regionToRemove = regions.first();
         }
+        regionToRemove = regions.first();
     } else {
         if (key == Qt::Key_Backspace) {
             CHECK(cursor > 0, );
