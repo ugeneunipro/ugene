@@ -119,7 +119,7 @@ static int getDirectCutOffset(const SEnzymeData& enzyme) {
         result = qMax(result, enzyme->cutDirect);
     }
     if (enzyme->secondCutDirect != ENZYME_CUT_UNKNOWN) {
-        result = qMax(result, enzyme->cutDirect);
+        result = qMax(result, enzyme->secondCutDirect);
     }
     if (result == 0) {
         result = enzyme->seq.size();
@@ -167,8 +167,9 @@ FindEnzymesTask::FindEnzymesTask(const U2EntityRef& seqRef_, const U2Region& reg
             addSubTask(new FindSingleEnzymeTask(seqRef, region, enzyme, this, isCircular));
         }
     } else {
-        for (U2Region excludeRegion : qAsConst(excludeRegions)) {
-            for (const SEnzymeData enzyme : qAsConst(enzymes)) {
+        for (const U2Region& originalExcludeRegion : qAsConst(excludeRegions)) {
+            for (const SEnzymeData& enzyme : qAsConst(enzymes)) {
+                U2Region excludeRegion = originalExcludeRegion;
                 //maximum offset for direct 'cutter' of enzyme
                 const int leftExtension = getDirectCutOffset(enzyme);
                 //maximum offset for complement 'cutter' of enzyme
