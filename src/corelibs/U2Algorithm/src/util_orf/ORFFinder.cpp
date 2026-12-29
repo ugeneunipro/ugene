@@ -68,7 +68,7 @@ void ORFFindAlgorithm::find(
     bool mustInit = cfg.mustInit;
     bool allowAltStart = cfg.allowAltStart;
     bool allowOverlap = cfg.allowOverlap;
-    bool circularSearch = cfg.circularSearch && (cfg.searchRegion.endPos() == dnaSeq.getSequenceLength());
+    bool circularSearch = cfg.circularSearch && cfg.searchRegion.startPos == 0 && cfg.searchRegion.endPos() == dnaSeq.getSequenceLength();
     int minLen = qMax(cfg.minLen, 3);
     CHECK(cfg.searchRegion.length >= minLen, );
 
