@@ -415,7 +415,7 @@ void DNAStatisticsTask::computeStats() {
                     const int rcCharacter = static_cast<int>(rcSequenceData[i]);
                     rcCharactersCount[rcCharacter]++;
                     if (previousRcChar != U2Msa::GAP_CHAR && rcCharacter != U2Msa::GAP_CHAR) {
-                        rcDinucleotidesCount[rcCharacter][previousRcChar]++;  // dinucleotides on the complement strand are calculated in 5'->3' direction
+                        rcDinucleotidesCount[previousRcChar][rcCharacter]++;  // dinucleotides on the complement strand are calculated in 5'->3' direction
                     }
                     if (U2Msa::GAP_CHAR != rcCharacter) {
                         previousRcChar = rcCharacter;
