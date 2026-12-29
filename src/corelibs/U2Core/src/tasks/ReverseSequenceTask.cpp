@@ -74,7 +74,7 @@ Task::ReportResult ReverseSequenceTask::report() {
                    ReportResult_Finished);
 
     int size = regionsForward.size();
-    U2Region middleRegion = regionsForward.first();
+    U2Region middleRegion(0, seqObj->getSequenceLength());
     for (int i = 0; i < (size - 1) / 2; i++) {
         QByteArray buffer = seqObj->getSequenceData(regionsForward[i]);
 
