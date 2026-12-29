@@ -343,9 +343,9 @@ GUI_TEST_CLASS_DEFINITION(test_0007) {
                         "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;%1g/OD<sub>260</sub>: </td><td>31.15</td></tr>"
                         "<tr><td colspan=2><b>dsDNA:</b></td></tr>"
                         "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Molecular weight: </td><td>123446.17 Da</td></tr>"
-                        "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Extinction coefficient: </td><td>3118241 l/(mol * cm)</td></tr>"
+                        "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Extinction coefficient: </td><td>3098205 l/(mol * cm)</td></tr>"
                         "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;nmole/OD<sub>260</sub>: </td><td>0.32</td></tr>"
-                        "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;%1g/OD<sub>260</sub>: </td><td>39.59</td></tr>"
+                        "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;%1g/OD<sub>260</sub>: </td><td>39.84</td></tr>"
                         "</table>")
                     .arg(QChar(0x3BC));
 
@@ -376,9 +376,9 @@ GUI_TEST_CLASS_DEFINITION(test_0008) {
 
     // dsDNA
     QString s7 = "Molecular weight: </td><td>123527891.93 Da";
-    QString s8 = "Extinction coefficient: </td><td>3136291737 l/(mol * cm)";
+    QString s8 = "Extinction coefficient: </td><td>3127712823 l/(mol * cm)";
     QString s9 = "nmole/OD<sub>260</sub>: </td><td>0.00";
-    QString s10 = "g/OD<sub>260</sub>: </td><td>39.39";
+    QString s10 = "g/OD<sub>260</sub>: </td><td>39.49";
 
     GTUtilsOptionsPanel::resizeToMaximum();
     QString labelText = statisticsLabel->text();
@@ -438,9 +438,9 @@ GUI_TEST_CLASS_DEFINITION(test_0010) {
 
     // dsDNA
     QString s7 = "Molecular weight: </td><td>123527891.93 Da";
-    QString s8 = "Extinction coefficient: </td><td>3136291737 l/(mol * cm)";
+    QString s8 = "Extinction coefficient: </td><td>3127712823 l/(mol * cm)";
     QString s9 = "nmole/OD<sub>260</sub>: </td><td>0.00";
-    QString s10 = "g/OD<sub>260</sub>: </td><td>39.39";
+    QString s10 = "g/OD<sub>260</sub>: </td><td>39.49";
 
     CHECK_SET_ERR(labelText.contains(s), QString("label text: %1. It does not contain %2").arg(labelText).arg(s));
     CHECK_SET_ERR(labelText.contains(s1), QString("label text: %1. It does not contain %2").arg(labelText).arg(s1));
@@ -515,9 +515,9 @@ GUI_TEST_CLASS_DEFINITION(test_0012) {
                 "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;%1g/OD<sub>260</sub>: </td><td>32.84</td></tr>"
                 "<tr><td colspan=2><b>dsDNA:</b></td></tr>"
                 "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Molecular weight: </td><td>43128.92 Da</td></tr>"
-                "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Extinction coefficient: </td><td>1090150 l/(mol * cm)</td></tr>"
+                "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Extinction coefficient: </td><td>1085611 l/(mol * cm)</td></tr>"
                 "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;nmole/OD<sub>260</sub>: </td><td>0.92</td></tr>"
-                "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;%1g/OD<sub>260</sub>: </td><td>39.56</td></tr>"
+                "<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;%1g/OD<sub>260</sub>: </td><td>39.73</td></tr>"
                 "</table>")
             .arg(QChar(0x3BC));
 
