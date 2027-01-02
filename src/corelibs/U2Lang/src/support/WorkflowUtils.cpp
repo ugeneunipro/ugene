@@ -346,7 +346,7 @@ bool WorkflowUtils::validate(const Workflow::Schema& schema, QStringList& errs) 
                 }
             }
             if (!option.isEmpty()) {
-                res += tr(" (use --%1 option)").arg(option);
+                res += tr(" (use --%1=<value> option)").arg(option);
             }
         }
         errs << res;
