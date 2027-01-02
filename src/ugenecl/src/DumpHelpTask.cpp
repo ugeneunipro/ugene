@@ -211,7 +211,7 @@ static void dumpSchemaCmdlineParameters(Schema* schema) {
         QMap<QString, QString>::const_iterator it = actor->getParamAliases().constBegin();
         while (it != actor->getParamAliases().constEnd()) {
             QString alias = it.value();
-            dumpSectionName(alias);
+            dumpSectionName(alias + "=<value>");
             Attribute* attr = actor->getParameter(it.key());
             assert(attr != nullptr);
             if (actor->getAliasHelp().contains(alias)) {
