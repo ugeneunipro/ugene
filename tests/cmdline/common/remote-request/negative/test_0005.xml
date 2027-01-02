@@ -1,0 +1,13 @@
+<multi-test>
+    <run-cmdline task="remote-request"
+                 in="!common_data_dir!cmdline/1-cys.fa"
+                 out="!tmp_data_dir!blast-searchn0005_tmp.gbk"
+                 alg="123"
+                 db="nr"
+                 eval="10"
+                 hits="10"
+                 blast-output="!tmp_data_dir!blast.xml"
+                 message="Incorrect 'alg' parameter value"
+                 nomessage="RemoteBLASTTask"
+    />
+</multi-test>

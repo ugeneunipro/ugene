@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ru_RU">
+<context>
+    <name>CircularViewSettingsWidget</name>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Form</source>
+        <translation>Форма</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Show title</source>
+        <translation>Показывать названия</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Show length</source>
+        <translation>Показывать длину</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Font</source>
+        <translation>Шрифт</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Attribute</source>
+        <translation>Признак</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Bold</source>
+        <translation>Жирный</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Inside</source>
+        <translation>Внутри</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Outside</source>
+        <translation>Снаружи</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Inside/Outside</source>
+        <translation>Внутри/Снаружи</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Label font size</source>
+        <translation>Размер шрифта</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Show ruler line</source>
+        <translation>Показывать шкалу</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Font size</source>
+        <translation>Размер шрифта</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Label position</source>
+        <translation>Позиция ярлыка</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Show coordinates</source>
+        <translation>Показывать координаты</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>There are no displayed Circular Views, so settings are hidden.</source>
+        <translation>Нет круговых видов, настройки скрыты.</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.ui"/>
+        <source>Open Circular View(s)</source>
+        <translation>Открыть круговой вид(ы)</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <location filename="../src/CircularViewImageExportTask.cpp" line="111"/>
+        <location filename="../src/CircularViewImageExportTask.cpp" line="125"/>
+        <source>Circular view</source>
+        <translation>Круговой вид</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewImageExportTask.cpp" line="163"/>
+        <source>Include position marker</source>
+        <translation>Включить позицию</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewImageExportTask.cpp" line="164"/>
+        <source>Include selection</source>
+        <translation>Включить выделение</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidgetFactory.cpp" line="58"/>
+        <source>Circular View Settings</source>
+        <translation>Настройки кругового вида</translation>
+    </message>
+</context>
+<context>
+    <name>SetSequenceOriginDialog</name>
+    <message>
+        <location filename="../src/SetSequenceOriginDialog.ui"/>
+        <source>Set sequence origin</source>
+        <translation>Установка точки отсчета</translation>
+    </message>
+    <message>
+        <location filename="../src/SetSequenceOriginDialog.ui"/>
+        <source>New origin:</source>
+        <translation>Отсчет с:</translation>
+    </message>
+    <message>
+        <location filename="../src/SetSequenceOriginDialog.ui"/>
+        <source>New sequence origin point. All annotations will be shifted relative to new origin point.</source>
+        <translation>Новая точка отсчета. Все аннотации будут сдвинуты относительно новой точки отсчета.</translation>
+    </message>
+</context>
+<context>
+    <name>U2::CircularViewAction</name>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="347"/>
+        <source>Show circular view</source>
+        <translation>Показать круговой вид</translation>
+    </message>
+</context>
+<context>
+    <name>U2::CircularViewContext</name>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="101"/>
+        <source>Save circular view as image...</source>
+        <translation>Сохранить круговой вид как изображение...</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="106"/>
+        <source>Set new sequence origin...</source>
+        <translation>Установить точку отсчета...</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="118"/>
+        <source>Toggle circular views</source>
+        <translation>Переключить круговые виды</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="273"/>
+        <source>Remove circular view</source>
+        <translation>Удалить круговой вид</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="283"/>
+        <source>Show circular view</source>
+        <translation>Показать круговой вид</translation>
+    </message>
+</context>
+<context>
+    <name>U2::CircularViewImageExportController</name>
+    <message>
+        <location filename="../src/CircularViewImageExportTask.cpp" line="143"/>
+        <source>Sequence</source>
+        <translation>Последовательность</translation>
+    </message>
+</context>
+<context>
+    <name>U2::CircularViewPlugin</name>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="74"/>
+        <source>CircularView</source>
+        <translation>Круговой вид</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewPlugin.cpp" line="74"/>
+        <source>Enables drawing of DNA sequences using circular representation</source>
+        <translation>Круговой вид ДНК последовательности</translation>
+    </message>
+</context>
+<context>
+    <name>U2::CircularViewRenderArea</name>
+    <message>
+        <location filename="../src/CircularView.cpp" line="384"/>
+        <source>circular view size %1 %2</source>
+        <translation>Размер кругового вида %1 %2</translation>
+    </message>
+</context>
+<context>
+    <name>U2::CircularViewSettingsWidget</name>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="64"/>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="112"/>
+        <source>Inside</source>
+        <translation>Внутри</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="67"/>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="115"/>
+        <source>Outside</source>
+        <translation>Снаружи</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="70"/>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="121"/>
+        <source>Inside/Outside</source>
+        <translation>Внутри/Снаружи</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="73"/>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="118"/>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="130"/>
+        <source>Title</source>
+        <translation>Название</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="133"/>
+        <source>Ruler</source>
+        <translation>Шкала</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSettingsWidget.cpp" line="136"/>
+        <source>Annotations</source>
+        <translation>Аннотации</translation>
+    </message>
+</context>
+<context>
+    <name>U2::CircularViewSplitter</name>
+    <message>
+        <location filename="../src/CircularViewSplitter.cpp" line="49"/>
+        <location filename="../src/CircularViewSplitter.cpp" line="51"/>
+        <source>Zoom In</source>
+        <translation>Уменьшить</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSplitter.cpp" line="54"/>
+        <location filename="../src/CircularViewSplitter.cpp" line="56"/>
+        <source>Zoom Out</source>
+        <translation>Увеличить</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSplitter.cpp" line="58"/>
+        <location filename="../src/CircularViewSplitter.cpp" line="60"/>
+        <source>Fit To Full View</source>
+        <translation>Полный размер</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSplitter.cpp" line="62"/>
+        <location filename="../src/CircularViewSplitter.cpp" line="64"/>
+        <source>Save circular view as image</source>
+        <translation>Сохранить круговой вид как изображение</translation>
+    </message>
+    <message>
+        <location filename="../src/CircularViewSplitter.cpp" line="66"/>
+        <location filename="../src/CircularViewSplitter.cpp" line="68"/>
+        <source>Show/hide restriction sites map</source>
+        <translation>Показать/скрыть карту сайтов рестрикции</translation>
+    </message>
+</context>
+<context>
+    <name>U2::RestrctionMapWidget</name>
+    <message>
+        <location filename="../src/RestrictionMapWidget.cpp" line="65"/>
+        <location filename="../src/RestrictionMapWidget.cpp" line="75"/>
+        <source>site</source>
+        <translation>участок</translation>
+    </message>
+    <message>
+        <location filename="../src/RestrictionMapWidget.cpp" line="65"/>
+        <location filename="../src/RestrictionMapWidget.cpp" line="75"/>
+        <source>sites</source>
+        <translation>участки</translation>
+    </message>
+    <message>
+        <location filename="../src/RestrictionMapWidget.cpp" line="97"/>
+        <source>Restriction Sites Map</source>
+        <translation>Карта сайтов рестрикции</translation>
+    </message>
+</context>
+<context>
+    <name>U2::ShiftSequenceStartTask</name>
+    <message>
+        <location filename="../src/ShiftSequenceStartTask.cpp" line="42"/>
+        <source>ShiftSequenceStartTask</source>
+        <translation>ShiftSequenceStartTask</translation>
+    </message>
+    <message>
+        <location filename="../src/ShiftSequenceStartTask.cpp" line="48"/>
+        <source>New sequence origin is the same as the old one</source>
+        <translation>New sequence origin is the same as the old one</translation>
+    </message>
+    <message>
+        <location filename="../src/ShiftSequenceStartTask.cpp" line="54"/>
+        <source>Sequence start position is out of range</source>
+        <translation>Sequence start position is out of range</translation>
+    </message>
+    <message>
+        <location filename="../src/ShiftSequenceStartTask.cpp" line="59"/>
+        <source>Document is locked</source>
+        <translation>Документ заблокирован</translation>
+    </message>
+</context>
+</TS>

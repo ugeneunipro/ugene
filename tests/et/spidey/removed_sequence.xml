@@ -1,0 +1,4 @@
+<multi-test>
+    <!-- #1949: the input sequences and the annotation table disappear while Spidey is running. -->
+    <spidey-removed-sequence/>
+</multi-test>

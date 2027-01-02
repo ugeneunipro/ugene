@@ -1,0 +1,15 @@
+<multi-test>
+    <run-cmdline task="!common_data_dir!cmdline/find-pattern/find-ptrn.uws"
+                 in="!common_data_dir!fasta/Nucl_dna_ext_al_seq.fa"
+                 out="!tmp_data_dir!find_pattern_009.gb"
+                 ptrn="AGTCGCRXBDGNDYRACWGG"
+                 support-ambig-bases="true"
+    />
+
+    <load-document index="doc1" url="find_pattern_009.gb" io="local_file" format="genbank" dir="temp"/>
+    <load-document index="input" url="fasta/Nucl_dna_ext_al_seq.fa" io="local_file" format="fasta"/>
+
+    <!-- X is outside the IUPAC nucleotide alphabet. No hit on either strand. -->
+    <check-num-objects doc="doc1" value="1"/>
+    <compare-sequences-in-two-objects doc="input" value="doc1"/>
+</multi-test>

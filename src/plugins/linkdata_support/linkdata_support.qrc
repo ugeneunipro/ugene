@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="linkdata_support/" >
+       <file>src/linkdata.js</file>
+    </qresource>
+</RCC>

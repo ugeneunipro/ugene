@@ -1,0 +1,6 @@
+<unittest>
+
+    SequenceObjectUnitTests
+    + getSequenceName
+
+</unittest>
