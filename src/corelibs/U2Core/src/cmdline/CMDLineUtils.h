@@ -37,8 +37,9 @@ public:
     // in case '-t "a b" c' return {a, b, c} not {"a b", c}
     static QStringList getParameterValuesByWords(const QString& paramName, int startWith = 0);
     // return list of all values that doesn't have keys ("", paramValue)
-    // search starts at startWithIdx, stops at first (paramKey, paramValue) pair
+    // search starts at startWithIdx
     // by default, search starts at 1 because at params[0] is usually ("", programName) pair
+    // positional values are collected regardless of their position relative to options
     static QStringList getPureValues(int startWithIdx = 1);
     // Returns the path to the UGENE command line executable
     static QString getCmdlineUgenePath();

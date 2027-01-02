@@ -83,9 +83,10 @@ QStringList CMDLineRegistryUtils::getPureValues(int startWithIdx) {
         const StrStrPair& currentPair = params[i];
         if (currentPair.first.isEmpty()) {
             res << currentPair.second;
-        } else {
-            break;
         }
+        // Option pairs are skipped: positional values are collected no matter
+        // whether they were placed before or after an option
+        // (e.g. 'ugeneui --ini-file=UGENE.ini file.gb').
     }
     return res;
 }
