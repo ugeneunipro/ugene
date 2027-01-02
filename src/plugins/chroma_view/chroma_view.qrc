@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/chroma_view">
+        <file>images/bars.png</file>
+
+        <file>images/light/cv.png</file>
+        <file>images/light/traces.png</file>
+
+        <file>images/dark/cv.png</file>
+        <file>images/dark/traces.png</file>
+    </qresource>
+</RCC>

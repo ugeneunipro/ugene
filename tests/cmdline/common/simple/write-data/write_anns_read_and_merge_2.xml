@@ -1,0 +1,15 @@
+<multi-test>
+
+    <run-cmdline
+            task="!common_data_dir!cmdline/read-write/write/ann-ann.uwl"
+            in="!common_data_dir!cmdline/read-write/write/ann3.gb;"
+            out="!tmp_data_dir!write_anns_merge_2.gb"
+            mode="1"
+    />
+
+    <load-document index="doc1" url="write_anns_merge_2.gb" io="local_file" format="genbank" dir="temp"/>
+    <load-document index="doc2" url="cmdline/read-write/write/ann3_result.gb" io="local_file" format="genbank"/>
+
+    <compare-annotations-in-two-objects doc="doc1" value="doc2"/>
+
+</multi-test>

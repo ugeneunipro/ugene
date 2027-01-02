@@ -1,0 +1,12 @@
+<multi-test>
+    <!-- Convert SAM to SAM test -->
+    <run-cmdline
+            task="!common_data_dir!cmdline/read-write/read_assembly_write_assembly.uwl"
+            in="!common_data_dir!sam/example.sam"
+            out="!tmp_data_dir!convert_assembly_0001.sam"
+            out_format="sam"
+    />
+
+    <compare-sam-by-length file1="convert_assembly_0001.sam" file2="sam/example_converted.sam"/>
+
+</multi-test>

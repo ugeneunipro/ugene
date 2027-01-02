@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="dna_flexibility/" >
+        <file>images/light/flexibility.png</file>
+
+        <file>images/dark/flexibility.png</file>
+    </qresource>
+</RCC>
