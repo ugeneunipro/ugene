@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="umuscle/" >
+       <file>images/muscle.png</file>
+    </qresource>
+</RCC>

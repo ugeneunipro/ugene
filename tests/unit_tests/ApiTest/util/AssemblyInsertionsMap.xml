@@ -1,0 +1,34 @@
+<unittest>
+
+    AssemblyInsertionsMapUnitTests
+    + noReadsGiveNoColumns
+    + insertionInTheMiddleOfTheRead
+    + widestInsertionDefinesTheWidth
+    + insertionAtTheReadStart
+    + trailingInsertionIsIgnored
+    + softClipIsNotAnInsertion
+    + hugeInsertionIsTruncated
+    + insertionOutsideTheRegionIsIgnored
+    + columnsAndPositionsMatchEachOther
+    + insertionOfTheFirstPositionIsKept
+    + insertionColumnsAreToldFromTheReferenceOnes
+    + insertedLettersOutvoteTheGaps
+    + gapsOutvoteTheInsertedLetters
+    + everyInsertionColumnIsCountedOnItsOwn
+    + theMostFrequentInsertedLetterWins
+    + incrementalBuildMatchesTheBatchOne
+    + readIteratorReportsInsertedLetters
+    + readIteratorSkipsInsertionsBeforeStartPos
+    + filterThresholds
+    + filterNeedsEnoughReads
+    + filterNeedsEnoughShareOfTheCoverage
+    + distinctInsertionsAreCountedSeparately
+    + columnsOfPassedInsertionsHoldEveryRead
+    + coordinatesAfterFiltering
+    + filteredIncrementalBuildMatchesTheBatchOne
+    + insertionOfTheFirstPositionNextToOtherTokens
+    + regionsToAddOfTheMovedMap
+    + movedMapMatchesTheBuiltOne
+    + insertionsFilterSettings
+
+</unittest>

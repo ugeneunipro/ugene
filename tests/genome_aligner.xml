@@ -1,0 +1,5 @@
+<suite name="Genome Aligner Tests">
+
+    <test-dir test-format="XML" test-ext="*.xml" path="genome_aligner"/>
+
+</suite>

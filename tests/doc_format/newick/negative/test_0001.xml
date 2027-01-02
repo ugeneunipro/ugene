@@ -1,0 +1,4 @@
+<multi-test>
+    <!-- 2 sets of branches to connected into a single tree. -->
+    <load-broken-document index="doc" url="newick/broken.nwk" io="local_file" format="newick"/>
+</multi-test>

@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="sitecon/" >
+        <file>images/dark/sitecon.png</file>
+
+        <file>images/light/sitecon.png</file>
+    </qresource>
+</RCC>

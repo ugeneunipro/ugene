@@ -1,0 +1,4 @@
+<unittest>
+    MsaObjectUnitTests
+    + failedReloadPreservesAlignment
+</unittest>
