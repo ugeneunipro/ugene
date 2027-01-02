@@ -23,6 +23,7 @@
 
 #include <QCryptographicHash>
 #include <QDir>
+#include <QFile>
 #include <QProcess>
 
 #include <U2Core/AppContext.h>
@@ -80,7 +81,21 @@ SettingsImpl::SettingsImpl(QSettings::Scope scope) {
         fileName = findKey(envList, U2_SYSTEM_INI);
     }
     bool isInTestMode = qgetenv("UGENE_GUI_TEST") == "1";
-    QSettings::Format format = isInTestMode || !isOsMac() ? QSettings::IniFormat : QSettings::NativeFormat;
+    // On macOS QSettings defaults to the native plist format, which silently
+    // ignores an existing plain-text ini file (--ini-file, UGENE_USER_INI or a
+    // local UGENE.ini next to the working directory). Use QSettings::IniFormat
+    // when UGENE_FORCE_INI_FORMAT=1 is set or when the settings file exists and
+    // is a plain-text ini (not an XML plist).
+    bool forceIniFormat = qgetenv("UGENE_FORCE_INI_FORMAT") == "1";
+    bool useIniFormat = isInTestMode || forceIniFormat || !isOsMac();
+    if (!useIniFormat && !fileName.isEmpty()) {
+        QFile file(fileName);
+        if (file.open(QIODevice::ReadOnly)) {
+            const QByteArray head = file.peek(64).trimmed();
+            useIniFormat = !head.startsWith("<?xml") && !head.startsWith("bplist");
+        }
+    }
+    QSettings::Format format = useIniFormat ? QSettings::IniFormat : QSettings::NativeFormat;
     if (fileName.isEmpty()) {
         settings = new QSettings(format, scope, U2_ORGANIZATION_NAME, U2_PRODUCT_NAME, this);
     } else {
